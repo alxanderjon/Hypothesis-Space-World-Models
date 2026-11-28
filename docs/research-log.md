@@ -12254,3 +12254,13 @@ held-out systems replaced). Held-out solved under option B per round (of 10):
   stalls at 5–7 while the blend arm reaches 8. Noted for a comparison against the mastered rungs if a later rung drops
   off; no change made (one change at a time).
 - e12r started 09:07 UTC (gen 180 of 180 in 19 min; vet replaced 3 unjudgeable held-out systems), all 8 GPUs.
+
+**e12r (re-climb, 3 variables, 3 terms, the constant and x^3): MASTERED by every arm** (28 November, 08:26–21:50
+UTC; 3 unjudgeable held-out systems replaced). Held-out solved under option B (of 10): blend 9 / 10 / 9; network 6 then
+9 / 8 / 10; fresh 8 / 10 / 10 (all round 1 except network seed 1, round 2). Recordings alone 10 of 10 everywhere.
+- First-wake training solves: blend 37 / 29 / 30, network 35 / 28 / 28, fresh 0 / 0 / 0 of 50 (lower for the learners
+  than on earlier rungs: two new pieces; Reanalyse added about 18 systems per lineage). Median structures before a
+  training solution: blend 27 / 76 / 30, network 29 / 22 / 25, fresh 792 / 1,046 / 1,162. Held-out median tries per
+  solution in round 1: blend 13 / 12 / 23, network 17 / 10 / 20, fresh 20 / 12 / 27; paired (network seed 1) 17 → 10.
+- Look-alike rate: blend 7%, network 18%, fresh 7% (cr was 24 / 38 / 28%).
+- p8r started 21:59 UTC (2 variables, 1–2 terms, x/(K+x^2); gen 180 of 180; vet replaced 1), all 8 GPUs.
