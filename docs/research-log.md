@@ -12280,3 +12280,18 @@ network 8 / 10 / 10, fresh 9 / 9 / 10. Look-alike rate 7% for every arm.
   before a training solution: blend 3 / 9 / 5, network 4 / 6 / 4, fresh 378 / 347 / 227. Held-out median tries per
   solution: blend 2 / 2 / 3, network 2 / 2 / 3, fresh 3 / 2 / 4.
 - q23r started 09:06 UTC (all ten pieces, 2 variables, 3 terms; gen 180 of 180; vet replaced 2), all 8 GPUs.
+
+**q23r (re-climb, all ten pieces, 2 variables, 3 terms): MASTERED by every arm** (29 November, 08:50–16:57 UTC; 2
+unjudgeable held-out systems replaced). Held-out solved under option B (of 10), all in round 1: blend 8 / 10 / 8,
+network 8 / 9 / 9, fresh 10 / 9 / 8. Look-alike rate: blend 13%, network 13%, fresh 10%.
+- First-wake training solves: blend 46 / 48 / 48, network 48 / 49 / 45, fresh 3 / 4 / 3 of 50. Median structures before
+  a training solution: blend 28 / 26 / 49, network 30 / 47 / 52, fresh 616 / 336 / 410.
+- **Against accumulation, reported as such:** held-out median tries per solution (round 1, after each arm's training):
+  blend 30 / 24 / 38, network 28 / 12 / 25, **fresh 21 / 17 / 18**: the fresh network, trained on this rung's dreams and
+  its own Reanalyse, needs fewer tries on held-out systems than the learners. On earlier rungs the learners were lower
+  (cr: blend 12 / 10 / 16, network 10 / 14 / 32, fresh 18 / 20 / 34) or level (e12r, p8r, p10r). The learners' lead
+  remains in the first wake. To watch on the next rungs; no change during the climb (one change at a time).
+- The 5 tracebacks in `ladder_q23r_run.log` are Python's multiprocessing cleanup at shutdown (semaphores already gone);
+  they come after every lineage finished and affect no result.
+- q31r started 17:46 UTC (all ten pieces, 3 variables, 1–2 terms; gen 180 of 180; vet replaced 4), GPUs 4–7 (another
+  user, zeyu, holds 0–3).
