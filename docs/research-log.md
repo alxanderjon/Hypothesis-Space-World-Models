@@ -12272,3 +12272,11 @@ under option B in round 1; look-alike rate 0% for every arm.
   before a training solution: blend 6 / 11 / 10, network 8 / 9 / 8, fresh 291 / 296 / 347. Held-out median tries per
   solution: blend 4 / 2 / 4, network 4 / 2 / 4, fresh 4 / 3 / 5.
 - p10r started 04:33 UTC (Hill x^2/(K+x^2) at 2 variables, 1–2 terms; gen 180 of 180; vet replaced 1), GPUs 0–6.
+
+**p10r (re-climb, Hill x^2/(K+x^2) at 2 variables, 1–2 terms): MASTERED by every arm** (29 November, 04:20–08:50 UTC;
+1 unjudgeable held-out system replaced). Held-out solved under option B (of 10), all in round 1: blend 9 / 9 / 10,
+network 8 / 10 / 10, fresh 9 / 9 / 10. Look-alike rate 7% for every arm.
+- First-wake training solves: blend 50 / 49 / 50, network 49 / 49 / 50, fresh 37 / 31 / 30 of 50. Median structures
+  before a training solution: blend 3 / 9 / 5, network 4 / 6 / 4, fresh 378 / 347 / 227. Held-out median tries per
+  solution: blend 2 / 2 / 3, network 2 / 2 / 3, fresh 3 / 2 / 4.
+- q23r started 09:06 UTC (all ten pieces, 2 variables, 3 terms; gen 180 of 180; vet replaced 2), all 8 GPUs.
