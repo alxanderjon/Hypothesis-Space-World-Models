@@ -12264,3 +12264,11 @@ UTC; 3 unjudgeable held-out systems replaced). Held-out solved under option B (o
   solution in round 1: blend 13 / 12 / 23, network 17 / 10 / 20, fresh 20 / 12 / 27; paired (network seed 1) 17 → 10.
 - Look-alike rate: blend 7%, network 18%, fresh 7% (cr was 24 / 38 / 28%).
 - p8r started 21:59 UTC (2 variables, 1–2 terms, x/(K+x^2); gen 180 of 180; vet replaced 1), all 8 GPUs.
+
+**p8r (re-climb, x/(K+x^2) at 2 variables, 1–2 terms): MASTERED by every arm, 10 of 10 in every seed** (28–29
+November, 21:50–04:20 UTC; 1 unjudgeable held-out system replaced). All nine lineages solved all 10 held-out systems
+under option B in round 1; look-alike rate 0% for every arm.
+- First-wake training solves: blend 41 / 46 / 45, network 40 / 45 / 47, fresh 29 / 33 / 29 of 50. Median structures
+  before a training solution: blend 6 / 11 / 10, network 8 / 9 / 8, fresh 291 / 296 / 347. Held-out median tries per
+  solution: blend 4 / 2 / 4, network 4 / 2 / 4, fresh 4 / 3 / 5.
+- p10r started 04:33 UTC (Hill x^2/(K+x^2) at 2 variables, 1–2 terms; gen 180 of 180; vet replaced 1), GPUs 0–6.
