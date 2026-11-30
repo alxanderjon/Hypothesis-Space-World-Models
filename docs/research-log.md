@@ -12295,3 +12295,12 @@ network 8 / 9 / 9, fresh 10 / 9 / 8. Look-alike rate: blend 13%, network 13%, fr
   they come after every lineage finished and affect no result.
 - q31r started 17:46 UTC (all ten pieces, 3 variables, 1–2 terms; gen 180 of 180; vet replaced 4), GPUs 4–7 (another
   user, zeyu, holds 0–3).
+
+**q31r (re-climb, all ten pieces, 3 variables, 1–2 terms): MASTERED by every arm** (29–30 November, 16:57–02:14 UTC;
+4 unjudgeable held-out systems replaced). Held-out solved under option B (of 10): blend 7 then 9 / 8 / 9; network 7
+then 8 / 9 / 9; fresh 8 / 10 / 9 (seed 1 of each learner arm needed a second round). Look-alike rate: blend 18%,
+network 18%, fresh 10%.
+- First-wake training solves: blend 42 / 46 / 43, network 40 / 45 / 41, fresh 21 / 25 / 22 of 50. Median structures
+  before a training solution: blend 2 / 3 / 3, network 2 / 3 / 3, fresh 316 / 370 / 194. Held-out median tries per
+  solution: 2–3 for every arm (paired 3 → 3 where two rounds ran): level, not lower, for the learners.
+- No tracebacks. q33gr (all ten pieces, 3 variables, 3 terms) generation started 02:14 UTC.
