@@ -12304,3 +12304,15 @@ network 18%, fresh 10%.
   before a training solution: blend 2 / 3 / 3, network 2 / 3 / 3, fresh 316 / 370 / 194. Held-out median tries per
   solution: 2–3 for every arm (paired 3 → 3 where two rounds ran): level, not lower, for the learners.
 - No tracebacks. q33gr (all ten pieces, 3 variables, 3 terms) generation started 02:14 UTC.
+
+**q33gr (re-climb, all ten pieces, 3 variables, 3 terms): MASTERED** (30 November, 02:14–20:34 UTC; 6 unjudgeable
+held-out systems replaced). Held-out solved under option B (of 10): blend 10 / 7, 5, 7 / 10 (2 of 3 seeds); network
+10 / 8 / 8 (3 of 3); fresh 9 / 6, 8 / 8 (3 of 3). Look-alike rate: blend 19%, network 13%, fresh 18% (cr 24 / 38 /
+28%).
+- First-wake training solves: blend 45 / 42 / 43, network 47 / 37 / 42, fresh 0 / 0 / 0 of 50. Median structures
+  before a training solution: blend 35 / 42 / 27, network 37 / 45 / 27, fresh 1,010 / 41 / 925 (seed 2 after its
+  round-2 training). Held-out median tries per solution in round 1: blend 16 / 31 / 20, network 14 / 32 / 15, fresh
+  26 / 22 / 22 (learners level or lower); paired tries rose for blend seed 2 (31 → 35) and fell for fresh seed 2
+  (22 → 19).
+- q41r started 21:19 UTC (all ten pieces, 4 variables, 1–2 terms; gen 180 of 180 in 13 min; vet replaced 2), all 8
+  GPUs.
