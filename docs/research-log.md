@@ -12461,3 +12461,36 @@ range shaded; below, the gap from the true trajectory on a log scale with the ro
 - **Noise:** the cost check runs one checkpoint (q41r blend seed 1) twice on the whole set; verdicts that differ
   between the two identical runs give the noise level for "lost".
 - **Cost check first:** time per search and per judgement, extrapolated to the full run, reported before it starts.
+
+**5. Forgetting test: the cost check** (one checkpoint, q41r blend seed 1, on all 28 systems, twice, 16 workers while
+q43r's generation ran): search wall time 73 and 52 minutes; judging 13 minutes; seconds per search median 577, 90th
+percentile 2,334, max 4,113. Solved 23 and 23 of 28; **verdicts that differ between the two identical runs: 0** (so
+the noise level for "lost" is low at a fixed checkpoint). Full run: 84 checkpoints x 28 systems = 2,352 searches,
+about 37.7 hours on 16 workers at the measured 922 s per search (about 14 hours on 44 free workers), plus about 2
+hours of judging. Disk: small (search records, MB).
+
+**6. Hindsight dreams, check only** (`hindsight_check.py`; nothing built for training).
+- **Searches:** 12 training systems (6 from q41r, 6 from q33gr; never held-out), searched with the q41r blend seed 1
+  checkpoint (where q43r's hindsight arm would start) at 3,000 tries (at most 20 minutes per system in this check;
+  0–2 equations per system hit that cap). 13–19 minutes per system on 12 workers.
+- **Failed candidates per search** (evaluated, not plausibly exact, finite fitted constants, not degenerate, not the
+  true structure): median 1,456, range 1,112–1,944 (about 95% of what a search evaluates). By how far their fit was
+  from the data: within 1e-2 about 48%, 1e-2 to 1e-1 about 10%, worse about 42%. 23% of all failures are supersets of
+  the true structure (the true terms plus extra ones).
+- **Simulated sample** (72, a fixed random 24 per band): **19 usable (26%)**: bounded from all 20 test starts over the
+  horizon, and judgeable (the hindsight structure refitted from its own recordings passes the recording checks, one
+  step at 20 starts and 2,000 states and rollouts within 1e-6, raised bars under 1e-8 / 1e-5). By band: within 1e-2:
+  4 of 24 (18 equivalent to the true equation: 12 rewrites, 6 supersets; 2 blow up); 1e-2 to 1e-1: 5 of 24 (7 blow
+  up, 9 rejected by the generator's cost rules, 3 unjudgeable); worse than 1e-1: 10 of 24 (7 blow up, 7 rejected by
+  cost rules). The generator's cost rules: too stiff (more than 64 reference substeps) 11, diverged 3, too many
+  interval halvings 2.
+- **"Equivalent to the true equation"** was tested structurally: the candidate structure, fitted to the true equation's
+  own rates (no noise), is exact. This drops rewrites (another form of the same function class) and supersets (which
+  can set the extra coefficients to zero). A failed candidate with its own fitted constants is never the same function
+  as the truth (it failed the data), so a functional test would drop none; the structural one is the stricter reading.
+- **Cost:** median 22 s of CPU per simulated candidate (equivalence test 12.5 s, simulation 1.1 s, boundedness 3.5 s,
+  judgement 24 s for those reaching it), 90th percentile 88 s. At 26% usable: about 85 CPU-seconds per usable
+  hindsight dream; 300 dreams per lineage per round would take about 7 CPU-hours (about 10–20 minutes on a shared
+  44-worker pool).
+- **Pieces of the usable ones** (term occurrences): x 9, x*y 4, x^2 1, 1/(K+x) 3, 1/(K+x^2) 2, the constant 4, Hill 2,
+  terms outside the named pieces 12: piece balancing is possible, with some pieces rare.
