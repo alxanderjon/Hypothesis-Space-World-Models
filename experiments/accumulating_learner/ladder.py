@@ -438,6 +438,41 @@ def make_prior(spec):
     return ConfidencePrior(base, {int(d): np.load(p) for d, p in spec[2].items()})
 
 
+def classify_misses(t, recs, solved):
+    """Owner, 1 Dec: why each held-out miss failed. Per system not solved (solved: ids solved under the rung's
+    definition), per equation: (a) the true structure is not in the system's vocabulary, or was never tried; (b) it was
+    tried and its fit failed; (c) a look-alike: a different structure was exact on the recordings; or the equation's found
+    structure is the true one. The system's class: (c) when every equation had an exact structure, else the classes of
+    its unsolved equations."""
+    out = []
+    for y in t:
+        if y["id"] in solved:
+            continue
+        if y["status"] != "done":
+            out.append({"id": y["id"], "class": "search did not finish", "status": y["status"]})
+            continue
+        truth = [sorted(e["keys"] if isinstance(e, dict) else e) for e in recs[y["id"]]["structure"]]
+        eqs = []
+        for e in y["equations"]:
+            tr, i = e.get("truth") or {}, int(e["eq"])
+            if e["first_exact"] is not None:
+                cls = "correct" if sorted(e["solution"] or []) == truth[i] else "c: look-alike"
+            elif tr.get("in_vocab") is False:
+                cls = "a: not in the vocabulary"
+            elif not tr:
+                cls = "a or b: not logged"
+            elif not tr.get("tried"):
+                cls = "a: never tried"
+            else:
+                cls = "b: tried, fit failed"
+            eqs.append({"eq": i, "class": cls, "time_capped": bool(e.get("time_capped")), "truth": tr or None})
+        unsolved = [q["class"] for q in eqs if not q["class"].startswith(("c:", "correct"))]
+        cls = "; ".join(sorted(set(unsolved))) if unsolved else ("c: look-alike" if any(q["class"].startswith("c:") for q in eqs)
+                                                                   else "true structure, failed the check")
+        out.append({"id": y["id"], "class": cls, "equations": eqs})
+    return out
+
+
 def search_job(args):
     rec, spec, seed, budget, cap = args
     import signal
@@ -453,9 +488,12 @@ def search_job(args):
     signal.signal(signal.SIGALRM, C._alarm)
     signal.alarm(int(2 * C.TIME_CAP + 600))
     try:
-        res = SG.search_system(np.array(rec["bursts"]), make_prior(spec), budget=budget, thorough_cap=cap, time_cap=C.TIME_CAP, seed=seed)
+        truth = [e["keys"] if isinstance(e, dict) else e for e in rec["structure"]]       # logging only (1 Dec)
+        res = SG.search_system(np.array(rec["bursts"]), make_prior(spec), budget=budget, thorough_cap=cap, time_cap=C.TIME_CAP, seed=seed,
+                               truth=truth)
         out["equations"] = [{"eq": e["eq"], "first_exact": e["effort"]["first_exact"], "structures": e["effort"]["structures"],
-                             "time_capped": e["effort"]["time_capped"], "solution": e["solution"]["keys"] if e.get("solution") else None}
+                             "time_capped": e["effort"]["time_capped"], "solution": e["solution"]["keys"] if e.get("solution") else None,
+                             "truth": e.get("truth")}
                             for e in res["equations"]]
     except C._Limit:
         out["status"] = "safety limit"
@@ -861,6 +899,12 @@ class Lineage:
             t = self.search(self.dir / f"r{rnd}_test.json", test, *test_budget)
             ok_rec = sum(y["solved"] for y in t)
             ok = self.strict(rnd, t, test) if not SMOKE else ok_rec          # owner, 22 Nov: the restored definition of solved
+            solved_ids = {y["id"] for y in t if (y.get("solved_strict") if not SMOKE else y["solved"])}
+            misses = classify_misses(t, {r["id"]: r for r in test}, solved_ids)      # owner, 1 Dec: why each miss failed
+            (self.dir / f"r{rnd}_misses.json").write_text(json.dumps(misses, default=float))
+            from collections import Counter as _Counter
+            miss_counts = dict(_Counter(m["class"] for m in misses))
+            log(f"{self.rung} {self.name} round {rnd}: held-out misses {miss_counts or 'none'}")
             mastered = ok >= MASTERY
             another = not mastered and rnd < len(budgets) and bool(todo)
             pool_ = [s for s in self.unsolved(self.tried) if not (another and s in todo)]
@@ -872,7 +916,7 @@ class Lineage:
             yld = {"re_searched": len(pool_), "new_equations": new_eq, "new_systems": new_sys,
                    "structures": sum(e["structures"] for x in ra if x["status"] == "done" for e in x["equations"])}
             self.rec["rounds"].append({"round": rnd, "budget": budget, "wake": w, "test": t, "test_solved": ok, "test_solved_recordings": ok_rec,
-                                       "reanalyse": yld,
+                                       "reanalyse": yld, "misses": miss_counts,
                                        "seconds": time.time() - t_round})
             log(f"{self.rung} {self.name} round {rnd}: training solved {sum(y['solved'] for y in w)} of {len(w)} tried; held-out "
                 f"{ok} of {len(t)}; Reanalyse {len(pool_)} re-searched, {new_eq} equations and {new_sys} systems newly solved")

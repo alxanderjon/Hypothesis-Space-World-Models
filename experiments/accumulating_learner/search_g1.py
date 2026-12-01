@@ -421,10 +421,28 @@ def system_context(bursts, seed=1):
     return ctx
 
 
-def search_system(bursts, prior_fn, budget=1000, thorough_cap=200, time_cap=float("inf"), seed=1, ctx=None, probes=None):
+def truth_record(se, ctx, keys):
+    """Logging only (owner, 1 Dec: why each miss failed): after an equation's search, whether its true structure is in
+    the system's vocabulary, whether the search evaluated it, at which try, and how its fit came out. Looked up in the
+    finished search's table; the truth never reaches the prior or the search."""
+    idx = ctx["vocab"].index
+    if not all(k in idx for k in keys):
+        return {"in_vocab": False, "tried": False}
+    node = se.table.get(tuple(sorted(idx[k] for k in keys)))
+    if node is None:
+        return {"in_vocab": True, "tried": False}
+    num = lambda v: float(v) if v is not None and math.isfinite(v) else None
+    return {"in_vocab": True, "tried": True, "at_try": int(node["k"]), "exact": bool(node["exact"]),
+            "degenerate": bool(node["degenerate"]), "rel_rate": num(node["res"] / se.yn) if node["res"] is not None else None,
+            "rel_t": num(node["rel_t"]), "rel_v": num(node["rel_v"]), "tau": num(se.tau)}
+
+
+def search_system(bursts, prior_fn, budget=1000, thorough_cap=200, time_cap=float("inf"), seed=1, ctx=None, probes=None,
+                  truth=None):
     """Search every equation of one system. Returns per equation: effort, the simplest plausibly exact structure (keys,
     constants, coefficients, held-back error) and the number of plausibly exact structures found. probes: per equation,
-    the true structure's keys, passed to the prior for counting only (Stage 2a's shortlist probe); never used to search."""
+    the true structure's keys, passed to the prior for counting only (Stage 2a's shortlist probe); never used to search.
+    truth: per equation, the true structure's keys, for logging only (truth_record), never used to search."""
     t0 = time.perf_counter()
     ctx = ctx or system_context(bursts, seed=seed)
     setup = time.perf_counter() - t0
@@ -439,6 +457,8 @@ def search_system(bursts, prior_fn, budget=1000, thorough_cap=200, time_cap=floa
         se = EquationSearchL1(i, ci, budget, prior_fn, fitter, rng, time_cap=time_cap / d, thorough_cap=thorough_cap).run()
         sols = se.solutions()
         rec = {"eq": i, "effort": dict(se.eff), "n_exact": len(sols)}
+        if truth is not None:
+            rec["truth"] = truth_record(se, ctx, truth[i])
         if sols:
             b = sols[0]
             rec["solution"] = {"keys": list(b["keys"]), "thetas": [list(t.theta) for t in b["terms"]],

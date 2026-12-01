@@ -12385,3 +12385,36 @@ log before each run, 3 seeds, one change at a time, never modify a module a runn
 network mastered cr in 2 of 3 seeds (10 and 8); the network arm is the one that missed cr (1 of 3: 7, 8, 6). The fresh
 network mastered all 14 re-climb rungs. The sentence above is corrected in place, with a pointer here. (The same error
 was in my message to the owner.)
+
+**1. Tries per solve** (from the saved logs, no new runs; `reclimb_tables.py`; full table in `docs/reclimb_tries.md`:
+every rung, round, arm and seed). Tries per solve were logged: each held-out equation's search saves `first_exact`,
+the structures evaluated before its first plausibly exact structure. Taken over the equations of the systems solved
+under option B.
+- Median tries per solve in round 1 (seeds 1 / 2 / 3), blend; network; fresh: cL5s–cL7s 2–3 for every arm; a1wr
+  10/8/9; 10/8/8; 10/9/8; a2r 16/11/14; 12/10/20; 17/12/14; br 2–3; cr 12/10/22; 11/14/68; 21/18/53; e12r 14/12/24;
+  16/10/20; 21/12/27; p8r 2–4; p10r 2–3; q23r 32/24/29; 28/12/25; 21/17/33; q31r 2–3; q33gr 16/31/20; 14/44/15;
+  21/24/22; q41r 3 for every lineage.
+- So after each arm's training on a rung, tries per solve are the same for every arm on 9 of 14 rungs (2–4 tries, a
+  floor), and differ only on the hardest (3 terms at 2–3 variables): the learners need fewer at cr and e12r, about the
+  same at a1wr, a2r and q33gr, and more than fresh at q23r seed 1.
+- **Pass rule (b)** (13 lineages ran two or more rounds): holds in 9 (tries on the same equations did not rise), fails
+  in 4: cr blend seed 3 (22 → 34), cr network seeds 1 and 2 (11 → 12, 14 → 16), q33gr blend seed 2 (31 → 66).
+
+**2. Why each miss failed** (from the logs; `reclimb_tables.py`). 195 held-out misses (system, lineage, round) in the
+re-climb:
+- **(c) a look-alike was found: 185.** Every equation had an exact structure on the recordings, but the system failed
+  option B (a found equation differs from the truth). By rung: cL5s 9, cL6s 5, cL7s 2, a1wr 23, a2r 4, br 6, cr 63,
+  e12r 11, p8r 0, p10r 6, q23r 11, q31r 17, q33gr 20, q41r 8.
+- **(a) or (b): 10** (an equation with no exact structure at all): a2r 2, cr 2, q33gr 4, q41r 2; 4 of the 10 equations
+  were time-capped. **The logs cannot tell (a) from (b):** the searches saved no candidate lists, so whether the true
+  equation was tried is not recorded.
+- **Inference (not the log; no search re-run):** the true structure of each of those 10 equations fitted alone on its
+  system's recordings is exact in all 10. So the fit does not fail on the truth; these misses were most likely (a), the
+  true equation never tried (subject to the search's warm starts and thorough-fit cap, which a standalone fit lacks).
+- **From now on logged for every miss:** `search_g1.search_system` takes the true structure for logging only (never
+  given to the prior or the search) and records, after each equation's search, whether the truth is in the system's
+  vocabulary, whether it was tried, at which try, and its fit; `ladder.py` saves it with every search and writes
+  `r<round>_misses.json` after each held-out test with each miss's class: (a) not in the vocabulary / never tried, (b)
+  tried and the fit failed, (c) a look-alike. Tested on two held-out systems.
+- **Islands flag:** misses where the true equation was (most likely) never tried do occur: 10 of 195, at a2r, cr, q33gr
+  and q41r. Reported to the owner as asked.
