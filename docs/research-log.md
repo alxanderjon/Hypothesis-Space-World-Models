@@ -12441,3 +12441,23 @@ range shaded; below, the gap from the true trajectory on a log scale with the ro
   reference.
 - Visual check done on two rendered pages (a cr solved case: gaps about 1e-14 throughout, level with the refitted truth;
   a cr look-alike: gap about 1e-14 until the trajectory enters an unrecorded region, then a jump to about 1e-2).
+
+**5. Forgetting test, rebuilt under option B: the fixed set and the rules (written before any run)** (`forget_probe.py`).
+- **The set** (28 held-out systems, 2 per re-climb level, drawn at random with a fixed seed among each level's
+  judgeable held-out systems, whose true structure refitted from the recordings passes the recording checks and stays
+  under the ceilings, per the vet step): cL5s-s1-test-2, cL5s-s1-test-4; cL6s-s1-test-9, cL6s-s1-test-7;
+  cL7s-s3-test-3, cL7s-s3-test-5; a1wr-s1-test-5, a1wr-s2-test-0; a2r-s1-test-3, a2r-s1-test-0; br-s2-test-9,
+  br-s1-test-4; cr-s2-test-8, cr-s3-test-8; e12r-s3-test-7, e12r-s2-test-2; p8r-s3-test-8, p8r-s2-test-6;
+  p10r-s2-test-2, p10r-s1-test-0; q23r-s2-test-4, q23r-s2-test-2; q31r-s2-test-9, q31r-s1-test-11; q33gr-s1-test-3,
+  q33gr-s3-test-3; q41r-s3-test-1, q41r-s1-test-3. (Stored in `g2h/forget/probe_set.json`.)
+- **Checkpoints:** the saved state after each of the 14 levels, blend and network arms, 3 seeds: 84. Each searches every
+  system of the set at 3,000 tries (thorough cap 600, the ladder's test budget; the lineage's seed; time cap 10,800 s);
+  each found solution is judged under option B.
+- **Measures per checkpoint:** systems solved; median tries per solve; misses by class ((a) never tried or not in the
+  vocabulary, (b) tried and the fit failed, (c) look-alike).
+- **Forgetting (the owner's definition):** a system that a lineage's checkpoint after the system's own level solves,
+  and a later checkpoint of the same lineage fails, or needs clearly more tries for: **more than twice the tries and at
+  least 20 more** (median over the system's equations).
+- **Noise:** the cost check runs one checkpoint (q41r blend seed 1) twice on the whole set; verdicts that differ
+  between the two identical runs give the noise level for "lost".
+- **Cost check first:** time per search and per judgement, extrapolated to the full run, reported before it starts.
