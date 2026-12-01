@@ -12358,10 +12358,30 @@ seeds); look-alike rate (held-out solutions exact on the recordings that fail op
 - **Accumulation, measured two ways:** (1) on new training systems, before any training on the rung, the learners
   solve 30–50 of 50 where the fresh network solves 0–33, with 4–100 times fewer structures; (2) on held-out systems
   after each arm's training on the rung, tries per solution are mostly level with the fresh network (cr: learners
-  lower; q23r: fresh lower; elsewhere level), and the fresh network also masters every rung but cr. So the learners'
+  lower; q23r: fresh lower; elsewhere level), and the fresh network also masters every rung, cr included (2 of 3
+  seeds: 10 and 8; corrected 1 December, see below — the arm that missed cr is the network arm). So the learners'
   experience shows as a large head start on each new rung, not (yet) as fewer tries once every arm has trained on it.
 - **Not yet measured on the re-climb:** the fixed probe set (accumulation and forgetting across rungs), which was built
   under the old definition.
 - **Look-alikes:** rise at 3 variables with 3 terms (cr 24–38%, q33gr 13–19%) and are 0–18% elsewhere; the network
   arm's rate is the highest at a1wr, cr and e12r.
 - The launcher stopped before q43r, to ask whether q43r reuses q43s's strict systems.
+
+### Owner, 1 December: q43r with new systems, a rebuilt forgetting test, and seven items before q43r
+
+*"Thanks. Answers: yes to drawing new q43r systems, and yes to rebuilding the forgetting test. Please do the items below
+in order, then report and wait for my approval before launching q43r. [...] 0. Correction. Your summary says fresh
+masters every rung except cr. The table shows fresh mastered cr (7/10/8, 2 seeds) and the network arm is the one that
+missed it (7/8/6, 1 seed). Fix this in the log. 1. Tries-per-solve table, from existing logs, no new runs. [...] 2. Why
+each miss failed [(a) never tried, (b) tried but the fit failed, (c) a look-alike] [...] From now on, log this for every
+miss in every run. 3. Trajectory plots [...] 4. q43r systems [strict generator, vetted; q43s untouched]. 5. Forgetting
+test [2 per level, random, judgeable, true equation passing; list in the log before running; cost check first; every
+saved checkpoint at 3,000 tries]. 6. Hindsight dreams, check only for now. [...] Then propose q43r with five arms [...]
+Islands: do not build them yet. If the miss breakdown in item 2 starts showing misses where the true equation was never
+tried, tell me."* (Full text in the conversation; usual rules: minutes-scale check with cost first, pass rules in the
+log before each run, 3 seeds, one change at a time, never modify a module a running job imports, stage files by name.)
+
+**0. Correction (done):** the re-climb summary said the fresh network masters every rung but cr. Wrong: the fresh
+network mastered cr in 2 of 3 seeds (10 and 8); the network arm is the one that missed cr (1 of 3: 7, 8, 6). The fresh
+network mastered all 14 re-climb rungs. The sentence above is corrected in place, with a pointer here. (The same error
+was in my message to the owner.)
