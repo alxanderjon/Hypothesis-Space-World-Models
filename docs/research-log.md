@@ -12427,3 +12427,17 @@ held-out systems replaced by top-up draws from new seed indices). q43s untouched
   vetting (about 1 hour at 4 variables). CPU only; files of a few MB.
 - **Pass rule:** every seed has 50 training and 10 judgeable held-out systems, all new against every earlier set
   (identical or repeated: 0).
+
+**3. Trajectory plots: `docs/figures/reclimb_trajectories.pdf`** (90 pages, 7.9 MB; `plot_reclimb.py`). Contents page;
+a summary page (training systems solved on each level's first search, learners against fresh, every seed); then one
+page per case: 88 held-out cases drawn at random with a fixed seed per level, 4 solved (last round, distinct systems),
+up to 2 look-alikes and up to 2 misses per level (fewer where a level had fewer; p8r had none of either). Each page:
+6 new starts (3 inside the recorded range, 3 at 1.5–2x outside, from the stored test starts) over the full horizon; true
+(black), found law refitted (orange dashed), true equation refitted to the same recordings (blue dotted), recorded
+range shaded; below, the gap from the true trajectory on a log scale with the rollout pass threshold.
+- Cases: 56 solved, 26 look-alikes, 6 misses. Of the 26 look-alikes, **21 drift apart in the rollouts** (gaps up to
+  blow-up; median rollout error 1.2) and **5 do not**: their rollouts stay under the threshold from all 20 starts, and
+  the 2,000-state one-step comparison fails them. A miss has no found law to simulate; its page shows the truth and the
+  reference.
+- Visual check done on two rendered pages (a cr solved case: gaps about 1e-14 throughout, level with the refitted truth;
+  a cr look-alike: gap about 1e-14 until the trajectory enters an unrecorded region, then a jump to about 1e-2).
