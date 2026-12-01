@@ -12316,3 +12316,7 @@ held-out systems replaced). Held-out solved under option B (of 10): blend 10 / 7
   (22 → 19).
 - q41r started 21:19 UTC (all ten pieces, 4 variables, 1–2 terms; gen 180 of 180 in 13 min; vet replaced 2), all 8
   GPUs.
+- **Disk, 1 December 02:53 UTC:** /SSD fell from 11 to 7.9 GB during q41r's first round (4-variable outputs: 845 MB of
+  shared teacher dreams per round, about 200 MB of examples per lineage). Moved finished directories that no running
+  job reads (checked: no open files) to `/home/alex/ssd_overflow/g2h/` with symlinks in place: `ladder/q43` (5.0 GB),
+  `ladder/q41` (2.2 GB), `stageA` (1.4 GB), `pilot` (2.6 GB). /SSD 19 GB free; /home 110 GB.
