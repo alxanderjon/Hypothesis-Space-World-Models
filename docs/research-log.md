@@ -12418,3 +12418,12 @@ re-climb:
   tried and the fit failed, (c) a look-alike. Tested on two held-out systems.
 - **Islands flag:** misses where the true equation was (most likely) never tried do occur: 10 of 195, at a2r, cr, q33gr
   and q41r. Reported to the owner as asked.
+
+**4. q43r systems: generation started** (1 December). Strict generator (wide recordings; 4 variables: starting values
+0.3–2x; bounded from all 20 test starts over 10 time constants), then the `vet` step (references judged; unjudgeable
+held-out systems replaced by top-up draws from new seed indices). q43s untouched (its files are not read or written).
+- **Expected cost (measured, not guessed):** q43s's strict generation at the same shape took 3.4 hours for 180 draws
+  on 40 workers (101 accepted within 1,000 draws each), then 3.8 hours of top-up; so about 6–8 hours on 44 workers, plus
+  vetting (about 1 hour at 4 variables). CPU only; files of a few MB.
+- **Pass rule:** every seed has 50 training and 10 judgeable held-out systems, all new against every earlier set
+  (identical or repeated: 0).
