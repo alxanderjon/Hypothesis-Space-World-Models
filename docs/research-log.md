@@ -12561,3 +12561,54 @@ become common."*
 entry above described one cr case). In the plots, solved cases' rollout gaps range from about 1e-14 to 1e-8, and are
 always level with the true equation refitted to the same recordings: the found law matches what the recordings allow,
 not a fixed precision.
+
+**4. Look-alikes: same terms or different terms** (from the logs; found equations compared with the true structure,
+equation by equation).
+- **The 26 plotted look-alikes: all 26 have different terms** (in one or two equations). The three borderline cases
+  the owner named: cL7s-s2-test-3 (network seed 2): different terms in equation 1; one step 8.2e-13 under its bar
+  1e-12, fails the 2,000 states by a hair (1.1e-12 against 1.0e-12); a2r-s2-test-0 (blend seed 2): different terms in
+  equation 1; fails one step (4.5e-12 against 3.9e-12) and the 2,000 states (6.0e-11 against 4.4e-11);
+  p10r-s1-test-2 (network seed 1): different terms in equation 0; fails one step (1.7e-12 against 1e-12) and the 2,000
+  states (1.8e-12 against 1e-12).
+- **All 185 re-climb look-alikes: 184 different terms, 1 same terms** (84 distinct systems). The one same-terms case,
+  p10r-s1-test-10 (network seed 1, round 1), is a fault of the check, not of the learner: the search found exactly the
+  true structure; the check refitted it after building the reference with the same fitter, whose random state had
+  moved on, and that refit failed the recordings (one step 2.0) while the reference (the same structure) refitted
+  cleanly. **Proposed fix (not applied; for the owner):** a found solution identical to the true structure takes the
+  reference's verdict, since it is the reference.
+- From now on every look-alike is logged as same terms or different terms (with the held-out misses, next round of code
+  changes).
+
+**1. Test set size for q43r: 30 per seed.** Measured: q43s's 4-variable, 3-term searches take 1,409 s on average
+(median 1,120 s); held-out checks 70 s. 20 more held-out systems per seed for 5 arms and 3 seeds is 300 more searches
+and checks per round: about 2.8 hours on 44 workers per round, at most 8.4 hours over 3 rounds; generating and
+vetting 60 more held-out systems about 2–3 hours. In all about 5–11 hours: within the owner's day, so 30 per seed.
+Mastery: at least 80% of the judgeable held-out systems (24 of 30) under option B in at least 2 of 3 seeds.
+
+#### q43r: the pass rules (written before launch)
+
+- **Arms:** blend, network, fresh, hindsight, matched; 3 seeds; hindsight and matched start from the q41r blend
+  checkpoints; blend, hindsight and matched share the first search (round-1 wake). Usual training 4,500 updates per
+  round; hindsight and matched each 1,500 more (hindsight dreams; more of the normal mix). Budgets as before (wake and
+  test 3,000 tries, Reanalyse 1,000; up to 3 rounds).
+- **Mastery:** an arm masters q43r when, in at least 2 of 3 seeds, some round solves at least 24 of the seed's 30
+  judgeable held-out systems under option B. **Drop-off:** none of the four learner arms (blend, network, hindsight,
+  matched) masters it: stop and report.
+- **Hindsight (the owner's rule):**
+  - **Primary (a):** on q43r's held-out systems, hindsight solves more than matched in at least 2 of 3 seeds and fewer
+    in none. Judged on round 1, which both arms always run, from the same first search, differing only in their first
+    training; later rounds reported.
+  - **Primary (b):** on the 28-system forgetting set, run after q43r on the final networks, hindsight solves at least
+    as many as matched in every seed.
+  - **Secondary (reported either way):** on held-out equations of systems solved under option B by both arms in round
+    1 (seeds pooled), median tries per solve, and a one-sided sign test of hindsight against matched (p ≤ 0.05;
+    0.01–0.05 confirmed by a rerun).
+  - **Helps:** both primaries hold. **Hurts:** the mirror image (matched solves more than hindsight in at least 2 of 3
+    seeds and fewer in none, and at least as many on the forgetting set in every seed). Otherwise: no measurable effect.
+- **Learning measures, as before:** first-wake solves (from round 2: round 1 is shared), paired tries (pass rule b),
+  misses by class with whether the true equation was tried, look-alikes as same or different terms.
+- **Forgetting after q43r:** the 28-system set on the final networks of all five arms (fresh for reference): solved and
+  tries per solve; any system an arm solved before that it now fails or needs clearly more tries on (more than twice
+  and at least 20 more).
+- **Plots after q43r:** as for the re-climb, a random sample with a fixed seed of solved cases, look-alikes and misses
+  across all five arms.
