@@ -12320,3 +12320,48 @@ held-out systems replaced). Held-out solved under option B (of 10): blend 10 / 7
   shared teacher dreams per round, about 200 MB of examples per lineage). Moved finished directories that no running
   job reads (checked: no open files) to `/home/alex/ssd_overflow/g2h/` with symlinks in place: `ladder/q43` (5.0 GB),
   `ladder/q41` (2.2 GB), `stageA` (1.4 GB), `pilot` (2.6 GB). /SSD 19 GB free; /home 110 GB.
+
+**q41r (re-climb, all ten pieces, 4 variables, 1–2 terms): MASTERED by every arm, all in round 1** (30 November–1
+December, 20:34–03:58 UTC; 2 unjudgeable held-out systems replaced). Held-out solved under option B (of 10): blend
+10 / 8 / 9, network 9 / 10 / 9, fresh 8 / 9 / 8. Look-alike rate: blend 10%, network 3%, fresh 14%. First-wake training
+solves: blend 49 / 49 / 49, network 49 / 49 / 50, fresh 12 / 10 / 9 of 50. Median structures before a training
+solution: blend 3, network 3, fresh about 388. Held-out median tries per solution: 3 for every lineage. No tracebacks.
+
+### The re-climb through q41r: complete (1 December 2026, 03:58 UTC)
+
+Every rung from curriculum level 5 to q41 re-climbed under the strict rules (wide recordings, bounded systems, option B
+with 10 judgeable held-out systems per seed, cleaned replay). Best held-out round per seed (of 10) and seeds mastered;
+first-wake training solves (mean of 3 seeds, of 50); median structures before a training solution (median of 3
+seeds); look-alike rate (held-out solutions exact on the recordings that fail option B):
+
+| Rung | Blend | Network | Fresh | First wake b / n / f | Structures b / n / f | Look-alike % b / n / f |
+|---|---|---|---|---|---|---|
+| cL5s | 10/8/9 (3) | 10/9/9 (3) | 9/8/9 (3) | 48 / 48 / 28 | 24 / 12 / 284 | 10 / 7 / 13 |
+| cL6s | 10/9/10 (3) | 10/9/9 (3) | 10/9/9 (3) | 50 / 50 / 27 | 6 / 3 / 196 | 3 / 7 / 7 |
+| cL7s | 10/10/10 (3) | 10/9/10 (3) | 9/10/10 (3) | 43 / 46 / 24 | 12 / 8 / 258 | 0 / 3 / 3 |
+| a1wr | 9/8/9 (3) | 8/9/7 (2) | 8/8/9 (3) | 50 / 48 / 6 | 96 / 155 / 670 | 13 / 28 / 17 |
+| a2r | 10/8/10 (3) | 9/9/9 (3) | 10/10/9 (3) | 50 / 49 / 2 | 15 / 16 / 516 | 7 / 7 / 0 |
+| br | 10/9/9 (3) | 9/10/9 (3) | 9/9/10 (3) | 50 / 49 / 25 | 2 / 2 / 345 | 7 / 7 / 7 |
+| cr | 8/8/8 (3) | 7/8/6 (1) | 7/10/8 (2) | 47 / 46 / 0 | 25 / 24 / 30* | 24 / 38 / 28 |
+| e12r | 9/10/9 (3) | 9/8/10 (3) | 8/10/10 (3) | 32 / 30 / 0 | 30 / 25 / 1,046 | 7 / 18 / 7 |
+| p8r | 10/10/10 (3) | 10/10/10 (3) | 10/10/10 (3) | 44 / 44 / 30 | 10 / 8 / 296 | 0 / 0 / 0 |
+| p10r | 9/9/10 (3) | 8/10/10 (3) | 9/9/10 (3) | 50 / 49 / 33 | 5 / 4 / 347 | 7 / 7 / 7 |
+| q23r | 8/10/8 (3) | 8/9/9 (3) | 10/9/8 (3) | 47 / 47 / 3 | 28 / 47 / 410 | 13 / 13 / 10 |
+| q31r | 9/8/9 (3) | 8/9/9 (3) | 8/10/9 (3) | 44 / 42 / 23 | 3 / 3 / 316 | 18 / 18 / 10 |
+| q33gr | 10/7/10 (2) | 10/8/8 (3) | 9/8/8 (3) | 43 / 42 / 0 | 35 / 37 / 925 | 19 / 13 / 18 |
+| q41r | 10/8/9 (3) | 9/10/9 (3) | 8/9/8 (3) | 49 / 49 / 10 | 3 / 3 / 388 | 10 / 3 / 14 |
+
+\* cr's fresh figure includes its later rounds, after training.
+
+- **Every rung mastered by at least one learner arm; no drop-off.** The blend arm mastered all 14 (2 of 3 seeds at
+  q33gr); the network arm 13 (1 of 3 at cr).
+- **Accumulation, measured two ways:** (1) on new training systems, before any training on the rung, the learners
+  solve 30–50 of 50 where the fresh network solves 0–33, with 4–100 times fewer structures; (2) on held-out systems
+  after each arm's training on the rung, tries per solution are mostly level with the fresh network (cr: learners
+  lower; q23r: fresh lower; elsewhere level), and the fresh network also masters every rung but cr. So the learners'
+  experience shows as a large head start on each new rung, not (yet) as fewer tries once every arm has trained on it.
+- **Not yet measured on the re-climb:** the fixed probe set (accumulation and forgetting across rungs), which was built
+  under the old definition.
+- **Look-alikes:** rise at 3 variables with 3 terms (cr 24–38%, q33gr 13–19%) and are 0–18% elsewhere; the network
+  arm's rate is the highest at a1wr, cr and e12r.
+- The launcher stopped before q43r, to ask whether q43r reuses q43s's strict systems.
