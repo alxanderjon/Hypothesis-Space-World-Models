@@ -12494,3 +12494,5 @@ hours of judging. Disk: small (search records, MB).
   44-worker pool).
 - **Pieces of the usable ones** (term occurrences): x 9, x*y 4, x^2 1, 1/(K+x) 3, 1/(K+x^2) 2, the constant 4, Hill 2,
   terms outside the named pieces 12: piece balancing is possible, with some pieces rare.
+- **Forgetting test: full run started** (1 December, about 20:00 UTC; `/tmp/forget_launch.sh`, 32 workers alongside
+  q43r's vetting; resumable): searches, then judging, then the report.
