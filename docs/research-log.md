@@ -12612,3 +12612,14 @@ Mastery: at least 80% of the judgeable held-out systems (24 of 30) under option 
   and at least 20 more).
 - **Plots after q43r:** as for the re-climb, a random sample with a fixed seed of solved cases, look-alikes and misses
   across all five arms.
+
+**4. q43r systems at 10 held-out per seed: done** (1 December, 17:14–22:32 UTC). Each seed: 50 training and 10
+held-out systems, every held-out one vetted judgeable; 5 unjudgeable held-out systems replaced; all new against every
+earlier set (identical 0, repeated 0). q43s untouched. Generation accepted 108 of 180 within 1,000 draws each (1.7
+hours); the rest came from top-up passes.
+
+**q43r: topping up to 30 held-out per seed** (2 December, 00:00 UTC), on the cores the forgetting test leaves free,
+without editing `ladder.py`: a separate process runs the ladder's own vet step with the test size set to 30 in that
+process only (top-up draws from new seed indices, fresh against every earlier set and the removed ones; references
+judged; unjudgeable ones replaced). **Pass rule:** 30 judgeable held-out systems per seed, all new (identical 0,
+repeated 0).
