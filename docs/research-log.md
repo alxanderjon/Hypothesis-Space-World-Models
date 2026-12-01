@@ -12496,3 +12496,44 @@ hours of judging. Disk: small (search records, MB).
   terms outside the named pieces 12: piece balancing is possible, with some pieces rare.
 - **Forgetting test: full run started** (1 December, about 20:00 UTC; `/tmp/forget_launch.sh`, 32 workers alongside
   q43r's vetting; resumable): searches, then judging, then the report.
+
+#### Proposal: q43r with five arms (written 1 December, before any approval; not launched)
+
+- **Arms, 3 seeds each:** blend, network alone, fresh (as on every rung); **hindsight** and **matched**, both starting
+  from the same q41r blend checkpoints as the blend arm. Systems: the new strict q43r systems (item 4), 10 judgeable
+  held-out per seed.
+- **Training per round:** every arm gets the usual training: 4,500 updates on replay, own dreams (1,000, piece-balanced)
+  and the round's shared teacher dreams (1,000, unchanged). Then:
+  - **hindsight:** N = **1,500** extra updates on hindsight dreams only;
+  - **matched:** N = 1,500 extra updates on more of its normal mix (replay, own and teacher dreams in their usual
+    proportions).
+  So hindsight and matched get equal training (6,000 updates per round); blend, network and fresh get 4,500. The
+  hindsight question is only hindsight against matched; their comparison with the other arms is context, not equal
+  training.
+- **Why N = 1,500:** a third more training than the usual round: large enough for hindsight dreams to matter, small
+  enough that the matched arm's extra updates stay a modest change.
+- **Hindsight dreams per lineage per round: 300**, from that round's wake searches of training systems only (never
+  held-out): the search keeps its failed candidates (as in the check); about 25 per search are drawn at random,
+  balanced across piece types; each is simulated with its fitted constants in place of its equation; kept only if
+  bounded and judgeable; dropped if equivalent to the true equation (structural test: rewrites and supersets) or a
+  duplicate (same structure, constants equal to 6 digits). At the measured 26% usable, about 1,250 candidates per
+  lineage per round, about 7 CPU-hours (10–20 minutes on the shared pool).
+- **Shared first wake:** blend, hindsight and matched start from the same checkpoints with the same seeds, so their
+  round-1 wake searches are the same search; run it once and give it to all three, so the three arms differ only in
+  their training.
+- **Disk:** hindsight dream examples about 0.25 GB per lineage per round on /SSD (at most about 2.3 GB for 3 lineages
+  and 3 rounds); candidate lists about 15 MB per lineage per round; each training file on /home about 2–3 GB while it
+  trains (a third larger for the two new arms). q43r's other outputs: about 5 GB for 15 lineages at 4 variables. /SSD
+  has about 19 GB free.
+- **Compute:** 15 lineages instead of 9; about 2–3 days in all.
+- **Pass rule for hindsight helping** (against the matched arm; seeds paired: hindsight seed s with matched seed s):
+  1. **Tries, same equations:** on held-out equations of systems solved under option B by both arms in the same round
+     (shared rounds pooled), median tries per solve lower for hindsight in at least 2 of 3 seeds, and over all paired
+     equations a one-sided sign test favouring hindsight at p ≤ 0.05 (0.01–0.05 confirmed by a rerun);
+  2. **Solved:** held-out systems solved under option B (best round): hindsight at least equal to matched in every seed.
+
+  Hindsight **helps** if 1 and 2 hold. It **hurts** if the mirror of 1 holds for matched, or matched solves more in 2
+  of 3 seeds. Otherwise: no measurable effect. Reported alongside: both against blend (same start, no extra updates),
+  first-wake solves from round 2, the miss classes, and the forgetting probe on the q43r checkpoints.
+- **Implementation waits for approval, and for no running job to import the modules** (`ladder.py`, `search_g1.py`):
+  q43r's vetting and the forgetting test are running.
