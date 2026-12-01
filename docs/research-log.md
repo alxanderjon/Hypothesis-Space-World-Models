@@ -12537,3 +12537,27 @@ hours of judging. Disk: small (search records, MB).
   first-wake solves from round 2, the miss classes, and the forgetting probe on the q43r checkpoints.
 - **Implementation waits for approval, and for no running job to import the modules** (`ladder.py`, `search_g1.py`):
   q43r's vetting and the forgetting test are running.
+
+### Owner, 1 December: q43r approved with five arms, with six changes
+
+*"Approved: q43r with the five arms as you proposed (blend, network, fresh, hindsight, matched; 3 seeds; hindsight and
+matched start from the q41r blend checkpoints; blend, hindsight and matched share the first search), with the changes
+below. As you said, edit ladder.py and search_g1.py only after the q43r vetting and the forgetting test have finished.
+Do a small smoke test of the two new arms before the full launch, and write all pass rules in the log before
+launching. 1. Test set size. [...] Work out the extra cost of 30 per seed for all five arms. If it adds no more than
+about a day, use 30 (mastery stays at 80% of judgeable test systems in 2 of 3 seeds). Otherwise keep 10 and tell me.
+2. Pass rule for hindsight. [...] Primary (a): on q43r's test systems, hindsight solves more than matched in at least 2
+of 3 seeds, and fewer in none. Primary (b): on the 28-system forgetting set, run after q43r, hindsight solves at least
+as many as matched in every seed. Secondary: your sign test on tries, using the same equations solved by both.
+"Helps" means both primaries hold. "Hurts" means the mirror image. Anything else is "no measurable effect." Report the
+secondary either way. 3. Forgetting test after every level from now on. [...] Also send me the full per-checkpoint
+table from the run in progress when it finishes. 4. Look-alikes: same terms or not? [...] Report how many are
+same-terms. 5. Correction for the log. Solved cases don't sit at about 1e-14 throughout. Their rollout gaps range from
+about 1e-14 to 1e-8, always level with the true equation refitted to the same recordings. 6. Plots after q43r. [...]
+Keep logging, for every miss, whether the true equation was tried, and tell me if misses where it was never tried
+become common."*
+
+**5. Correction:** my report said solved cases "sit at about 1e-14 throughout". Wrong as a general statement (the log
+entry above described one cr case). In the plots, solved cases' rollout gaps range from about 1e-14 to 1e-8, and are
+always level with the true equation refitted to the same recordings: the found law matches what the recordings allow,
+not a fixed precision.
