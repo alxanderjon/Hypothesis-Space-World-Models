@@ -12647,3 +12647,12 @@ repeated 0).
   (cL5s 2,891 s, cL6s 3,476 s, cL7s 2,234 s per search on average; a1wr 950 s; later checkpoints faster). About
   1,650 searches remain at about 900 s each on 32 workers: about 13 hours, so finishing about 23:00–02:00 UTC, then
   about 2 hours of judging.
+
+**Side task (owner, 2 December): showcase pages for slides.** `docs/figures/showcase_equations.pdf` (13 pages) and
+`docs/showcase_equations.md` (the same equations, full-precision constants), by `showcase_reclimb.py` on 3 cores (no
+module the forgetting test or q43r imports was changed). Cases drawn at random with a fixed seed within the owner's
+groups: solved at 2 variables (q23r, p8r, cL5s), at 3 variables (br, cr, e12r), at 4 variables (three q41r systems);
+look-alikes: one that drifts (q41r-s2-test-1) and one that fails only the one-step check (a2r-s2-test-0); and the
+owner's oscillating cases e12r-s1-test-6 (solved) and q23r-s2-test-9 (look-alike). Each page: level, pieces, true and
+found equations (4 significant figures; denominators normalized so constants compare; simplified form where the terms
+differ), the verdict with its numbers and what the bars mean, then the trajectory plots.
