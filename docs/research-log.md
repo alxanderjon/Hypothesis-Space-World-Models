@@ -12640,3 +12640,10 @@ repeated 0).
   waits for it (ladder.py and search_g1.py are not edited while it runs).
 - Seed 2 regenerated (36 of 60 accepted, then topped up; all new against earlier sets); the top-up to 30 held-out per
   seed is running.
+- **q43r systems ready: 50 training and 30 held-out per seed, every held-out system vetted judgeable** (2 December,
+  10:15 UTC). 13 unjudgeable held-out systems replaced in all (including seed 2's regeneration); all new against every
+  earlier set (identical 0) and within q43r (repeated 0). Pass rule met.
+- **Forgetting test, re-estimated** (10:15 UTC): 705 of 2,352 searches done; the early checkpoints were the slow ones
+  (cL5s 2,891 s, cL6s 3,476 s, cL7s 2,234 s per search on average; a1wr 950 s; later checkpoints faster). About
+  1,650 searches remain at about 900 s each on 32 workers: about 13 hours, so finishing about 23:00–02:00 UTC, then
+  about 2 hours of judging.
