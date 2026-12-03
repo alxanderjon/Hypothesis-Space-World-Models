@@ -90,11 +90,31 @@ RUNGS.update({
     "q33gr": dict(_RS, d=3, terms=(3, 3), levels=_ALL, after="q31r", change="re-climb: q33g (all ten pieces, 3 variables, 3 terms), strict"),
     "q41r": dict(_RS, d=4, terms=(1, 2), levels=_ALL, after="q33gr", change="re-climb: q41 (all ten pieces, 4 variables, 1-2 terms), strict"),
     "q43r": dict(_RS, d=4, terms=(3, 3), levels=_ALL, after="q41r", change="re-climb: q43 (all ten pieces, 4 variables, 3 terms), strict")})
+RUNGS["q43r"].update(arms=("blend", "net", "fresh", "hind", "match"), n_test=30,          # owner, 1 Dec
+                     change="q43 (all ten pieces, 4 variables, 3 terms), strict; five arms with hindsight and matched; 30 held-out per seed")
 OTHER = 99                                                       # piece type of the learner's terms that are no curriculum piece
 SHARE_REAL = 0.30                                                # real solutions' share of training when rung dreams are used
 SEEDS = (1, 2, 3) if not SMOKE else (1,)
 ARMS = ("blend", "net", "fresh")
-ARM_NAMES = {"blend": "confidence blend", "net": "network alone", "fresh": "fresh network"}
+ARM_NAMES = {"blend": "confidence blend", "net": "network alone", "fresh": "fresh network", "hind": "hindsight",
+             "match": "matched"}
+BLEND_LIKE = ("blend", "hind", "match")                          # the confidence-weighted blend prior, library rebuilt
+LEARNER_ARMS = ("blend", "net", "hind", "match")
+N_EXTRA = 1500                                                   # owner, 1 Dec: hindsight's and matched's extra updates
+N_HINDSIGHT, KEEP_FAILURES = 300, 25                             # hindsight dreams per round; failures kept per equation
+
+
+def arms_of(rung):
+    return RUNGS[rung].get("arms", ARMS)
+
+
+def n_test_of(rung):
+    return RUNGS[rung].get("n_test", 10) if not SMOKE else 2
+
+
+def mastery_of(rung):
+    """Owner, 1 Dec: at least 80% of the judgeable held-out systems (8 of 10; 24 of 30)."""
+    return math.ceil(0.8 * n_test_of(rung)) if not SMOKE else 1
 N_TRAIN, N_TEST = (10, 10) if not SMOKE else (2, 2)
 BUDGETS = ((300, 60), (1000, 200), (3000, 600)) if not SMOKE else ((20, 4), (30, 6), (40, 8))
 TEST_BUDGET = BUDGETS[0]
@@ -359,7 +379,7 @@ def step_gen(workers, rung):
     allowed = {lv: keys[lv] for lv in R["levels"]}
     new = new_keys(rung, keys)
     jobs = [((s, split, k), (f"ladder-{rung}-s{s}-{split}", k, allowed, R["terms"], R["d"], new, False, R.get("max_k"), R.get("strict", False)))
-            for s in SEEDS for split, n in (("train", R.get("n_train", N_TRAIN)), ("test", N_TEST)) for k in range(n)]
+            for s in SEEDS for split, n in (("train", R.get("n_train", N_TRAIN)), ("test", n_test_of(rung))) for k in range(n)]
     t0 = time.time()
     with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
         res = list(ex.map(gen_job, [a for _, a in jobs]))
@@ -467,14 +487,15 @@ def classify_misses(t, recs, solved):
                 cls = "b: tried, fit failed"
             eqs.append({"eq": i, "class": cls, "time_capped": bool(e.get("time_capped")), "truth": tr or None})
         unsolved = [q["class"] for q in eqs if not q["class"].startswith(("c:", "correct"))]
-        cls = "; ".join(sorted(set(unsolved))) if unsolved else ("c: look-alike" if any(q["class"].startswith("c:") for q in eqs)
-                                                                   else "true structure, failed the check")
+        cls = "; ".join(sorted(set(unsolved))) if unsolved else ("c: look-alike, different terms" if any(q["class"].startswith("c:") for q in eqs)
+                                                                   else "c: look-alike, same terms (constants differ)")
         out.append({"id": y["id"], "class": cls, "equations": eqs})
     return out
 
 
 def search_job(args):
-    rec, spec, seed, budget, cap = args
+    rec, spec, seed, budget, cap = args[:5]
+    keep = args[5] if len(args) > 5 else 0
     import signal
     import warnings
     warnings.filterwarnings("ignore")
@@ -490,11 +511,13 @@ def search_job(args):
     try:
         truth = [e["keys"] if isinstance(e, dict) else e for e in rec["structure"]]       # logging only (1 Dec)
         res = SG.search_system(np.array(rec["bursts"]), make_prior(spec), budget=budget, thorough_cap=cap, time_cap=C.TIME_CAP, seed=seed,
-                               truth=truth)
+                               truth=truth, keep_failures=keep)
         out["equations"] = [{"eq": e["eq"], "first_exact": e["effort"]["first_exact"], "structures": e["effort"]["structures"],
                              "time_capped": e["effort"]["time_capped"], "solution": e["solution"]["keys"] if e.get("solution") else None,
-                             "truth": e.get("truth")}
+                             "truth": e.get("truth"), **({"failures": e.get("failures")} if keep else {})}
                             for e in res["equations"]]
+        if keep:
+            out["sig"] = res.get("sig")
     except C._Limit:
         out["status"] = "safety limit"
     except Exception as ex:
@@ -592,6 +615,16 @@ def rung_dream_job(args):
     return []
 
 
+def hindsight_map(jobs):
+    """hindsight.dream_job over jobs in a fresh pool (compiled systems, as dream_map)."""
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    import hindsight as HS
+    with _DREAM_SEM:
+        with ProcessPoolExecutor(DREAM_WORKERS, mp_context=get_context("spawn")) as ex:
+            return list(ex.map(HS.dream_job, jobs))
+
+
 def table_job(args):
     """The library grammar (context-free form; compression plus counting) as log P over the d-variable language."""
     equations, path, d = args
@@ -677,7 +710,8 @@ class Lineage:
         """The lineage's state at the end of the previous rung, or of the curriculum for the first rung."""
         prev = RUNGS[self.rung]["after"]
         if prev:
-            st = json.loads((G2H / "ladder" / prev / f"{self.name}.state.json").read_text())   # the ladder's own folder
+            src = f"blend-s{self.seed}" if self.arm in ("hind", "match") else self.name    # owner, 1 Dec: from blend's state
+            st = json.loads((G2H / "ladder" / prev / f"{src}.state.json").read_text())   # the ladder's own folder
             self.sols = {k: {int(e): v for e, v in d.items()} for k, d in st["sols"].items()}
             self.tried, self.net, self.tables = st["tried"], st["net"], {int(k): v for k, v in st["tables"].items()}
             for f in st["record_files"]:
@@ -711,7 +745,7 @@ class Lineage:
     def spec(self):
         if self.net is None:
             return ("grammar", self.size_tables())
-        if self.arm == "blend":
+        if self.arm in BLEND_LIKE:
             return ("confidence", self.net, self.tables)
         return ("net", self.net)
 
@@ -725,11 +759,27 @@ class Lineage:
             out[d] = str(p)
         return out
 
-    def search(self, path, recs, budget, cap):
+    def search(self, path, recs, budget, cap, keep=0, shared=None):
         if path.exists():
             return json.loads(path.read_text())
+        fpath = path.with_name(path.stem + "_failures.json")
+        if shared is not None:                                   # owner, 1 Dec: blend's first search, shared
+            while not shared.exists():
+                time.sleep(30)
+            sf = shared.with_name(shared.stem + "_failures.json")
+            if sf.exists():
+                fpath.write_text(sf.read_text())
+            res = json.loads(shared.read_text())
+            path.write_text(json.dumps(res, default=float))
+            return res
         spec = self.spec()
-        res = list(self.pool.map(search_job, [(r, spec, self.seed, budget, cap) for r in recs]))
+        res = list(self.pool.map(search_job, [(r, spec, self.seed, budget, cap, keep) for r in recs]))
+        if keep:                                                 # failed candidates kept apart (hindsight dreams)
+            fails = {y["id"]: {"sig": y.pop("sig", None), "equations": [e.pop("failures", None) for e in y.get("equations", [])]}
+                     for y in res}
+            fpath.write_text(json.dumps(fails, default=float))
+        for y in res:
+            y.pop("sig", None)
         path.write_text(json.dumps(res, default=float))
         return res
 
@@ -759,7 +809,19 @@ class Lineage:
         for s, f in futs.items():
             self.examples[s] = {"eqs": sorted(self.sols[s]), "ex": f.result()}
         self.examples_path.write_bytes(pickle.dumps(self.examples))
-        if not Path(out + ".pt").exists():
+        if not Path(out + ".pt").exists() and self.arm == "hind" and self.n_learn == 1:
+            base = str(OUT / self.rung / f"blend-s{self.seed}" / "learn1")        # owner, 1 Dec: shared with blend
+            while not Path(base + ".pt").exists():
+                time.sleep(30)
+            log(f"{self.rung} {self.name} {tag}: usual training shared with blend-s{self.seed} (round 1)")
+            n_x = N_EXTRA if not SMOKE else 10
+            hx = self.hindsight_examples(tag)
+            if not hx:
+                if not SMOKE:
+                    raise RuntimeError(f"{self.rung} {self.name} {tag}: no usable hindsight dream")
+                hx = [e for s in self.sols for e in self.examples[s]["ex"]]
+            self.train_phase(hx, base, out, n_x, tag + "x", f"hindsight: {n_x} more updates on {len(hx)} hindsight-dream examples")
+        elif not Path(out + ".pt").exists():
             usage = {}
             for s, eqs in self.sols.items():
                 dd = len(self.recs[s]["structure"])
@@ -808,31 +870,82 @@ class Lineage:
                 steps = round(STEPS * len(data) / max(len(replay) + len(fant), 1))
             if R.get("steps"):
                 steps = R["steps"] if not SMOKE else 10
-            p = (Path(TMP_TRAIN) / f"{self.rung}-{self.name}-{tag}_examples.pkl") if TMP_TRAIN else self.dir / f"{tag}_examples.pkl"
-
-            def train(g):
-                """The examples file is written only once a GPU slot is held (21 Nov: at 4 variables each is ~2 GB); with
-                LADDER_TMP, on that disk, and only with 2 GB to spare after it (22 Nov)."""
-                import shutil
-                from concurrent.futures import ProcessPoolExecutor
-                from multiprocessing import get_context
-                blob = pickle.dumps(data)
-                while shutil.disk_usage(p.parent).free < len(blob) + 2 * 2 ** 30:
-                    log(f"{self.rung} {self.name} {tag}: waiting for disk space on {p.parent}")
-                    time.sleep(120)
-                p.write_bytes(blob)
-                del blob
-                try:
-                    with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as one:
-                        return one.submit(train_net_job, ([str(p)], self.net, out, g, stable(self.name, self.rung, tag), steps)).result(), g
-                finally:
-                    p.unlink(missing_ok=True)
-            info, g = self.gpus.run(train)
-            log(f"{self.rung} {self.name} {tag}: trained {steps} steps on {len(data)} examples ({len(replay)} replay, {len(fant)} {'own (piece-balanced)' if R.get('own_dreams') else 'general'} dream"
-                f"{', with rung dreams' if R.get('rung_dreams') else ''}) on GPU {g}")
+            what = (f"trained {steps} steps on {len(data)} examples ({len(replay)} replay, {len(fant)} "
+                    f"{'own (piece-balanced)' if R.get('own_dreams') else 'general'} dream{', with rung dreams' if R.get('rung_dreams') else ''})")
+            base = out + "_base" if self.arm in ("hind", "match") else out
+            if self.arm in ("hind", "match") and self.n_learn == 1:
+                # owner, 1 Dec: round 1 starts from the same search as blend; its first training is blend's
+                base = str(OUT / self.rung / f"blend-s{self.seed}" / "learn1")
+                while not Path(base + ".pt").exists():
+                    time.sleep(30)
+                log(f"{self.rung} {self.name} {tag}: usual training shared with blend-s{self.seed} (round 1)")
+            elif not Path(base + ".pt").exists():
+                self.train_phase(data, self.net, base, steps, tag, what)
+            n_x = N_EXTRA if not SMOKE else 10
+            if self.arm == "match":                              # owner, 1 Dec: N more updates of its normal mix
+                self.train_phase(data, base, out, n_x, tag + "x", f"matched: {n_x} more updates of its normal mix ({len(data)} examples)")
+            elif self.arm == "hind":                             # owner, 1 Dec: N more updates on hindsight dreams
+                hx = self.hindsight_examples(tag)
+                if not hx:
+                    if not SMOKE:
+                        raise RuntimeError(f"{self.rung} {self.name} {tag}: no usable hindsight dream")
+                    hx = data
+                self.train_phase(hx, base, out, n_x, tag + "x", f"hindsight: {n_x} more updates on {len(hx)} hindsight-dream examples")
         self.net = out
-        if self.arm == "blend":
+        if self.arm in BLEND_LIKE:
             self.rebuild_library(tag)
+
+    def train_phase(self, data, prev, out, steps, tag, what):
+        """One training phase from prev on data; the examples file is written only once a GPU slot is held (21 Nov: at 4
+        variables each is ~2 GB); with LADDER_TMP, on that disk, and only with 2 GB to spare after it (22 Nov)."""
+        p = (Path(TMP_TRAIN) / f"{self.rung}-{self.name}-{tag}_examples.pkl") if TMP_TRAIN else self.dir / f"{tag}_examples.pkl"
+
+        def train(g):
+            import shutil
+            from concurrent.futures import ProcessPoolExecutor
+            from multiprocessing import get_context
+            blob = pickle.dumps(data)
+            while shutil.disk_usage(p.parent).free < len(blob) + 2 * 2 ** 30:
+                log(f"{self.rung} {self.name} {tag}: waiting for disk space on {p.parent}")
+                time.sleep(120)
+            p.write_bytes(blob)
+            del blob
+            try:
+                with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as one:
+                    return one.submit(train_net_job, ([str(p)], prev, out, g, stable(self.name, self.rung, tag), steps)).result(), g
+            finally:
+                p.unlink(missing_ok=True)
+        info, g = self.gpus.run(train)
+        log(f"{self.rung} {self.name} {tag}: {what} on GPU {g}")
+
+    def hindsight_examples(self, tag):
+        """Owner, 1 Dec: the round's hindsight dreams (hindsight.py) from its wake searches' failures (training systems
+        only, never held-out): a piece-balanced choice of up to 4 x N_HINDSIGHT failures, tried in chunks until
+        N_HINDSIGHT are usable (bounded, judgeable, not equivalent to the true equation, no duplicates)."""
+        import numpy as np
+        import hindsight as HS
+        rnd = self.n_learn
+        fp = self.dir / f"r{rnd}_wake_failures.json"
+        fails = json.loads(fp.read_text()) if fp.exists() else {}
+        entries = [(sid, eq, c, len(self.recs[sid]["structure"])) for sid, f in fails.items() if sid in self.recs
+                   for eq, cands in enumerate(f["equations"]) for c in (cands or [])]
+        target = N_HINDSIGHT if not SMOKE else 4
+        order = HS.select(entries, 4 * target, np.random.default_rng(stable(self.name, self.rung, tag, "hindsight")))
+        ex, verdicts, used = [], Counter(), 0
+        for c0 in range(0, len(order), DREAM_CHUNK):
+            if used >= target:
+                break
+            jobs = [(self.recs[entries[i][0]], entries[i][1], entries[i][2], fails[entries[i][0]]["sig"], i) for i in order[c0:c0 + DREAM_CHUNK]]
+            for e_, v in hindsight_map(jobs):
+                verdicts[v] += 1
+                if e_ and used < target:
+                    ex += e_
+                    used += 1
+        (self.dir / f"r{rnd}_hindsight.json").write_text(json.dumps({"failures": len(entries), "tried": sum(verdicts.values()),
+                                                                     "usable": used, "verdicts": dict(verdicts)}))
+        log(f"{self.rung} {self.name} {tag}: {used} hindsight dreams from {sum(verdicts.values())} failures tried of {len(entries)} "
+            f"({dict(verdicts)}); {len(ex)} examples")
+        return ex
 
     def rebuild_library(self, tag):
         import canon_check as CN
@@ -892,7 +1005,9 @@ class Lineage:
         for k, (budget, cap) in enumerate(budgets):
             rnd = k + 1
             t_round = time.time()
-            w = self.search(self.dir / f"r{rnd}_wake.json", [self.recs[s] for s in todo], budget, cap)
+            keep = KEEP_FAILURES if (self.arm == "hind" or (self.arm == "blend" and rnd == 1 and "hind" in arms_of(self.rung))) else 0
+            shared = (OUT / self.rung / f"blend-s{self.seed}" / "r1_wake.json") if (rnd == 1 and self.arm in ("hind", "match")) else None
+            w = self.search(self.dir / f"r{rnd}_wake.json", [self.recs[s] for s in todo], budget, cap, keep=keep, shared=shared)
             self.add(w)
             todo = self.unsolved(todo)
             self.learn()
@@ -905,7 +1020,7 @@ class Lineage:
             from collections import Counter as _Counter
             miss_counts = dict(_Counter(m["class"] for m in misses))
             log(f"{self.rung} {self.name} round {rnd}: held-out misses {miss_counts or 'none'}")
-            mastered = ok >= MASTERY
+            mastered = ok >= mastery_of(self.rung)
             another = not mastered and rnd < len(budgets) and bool(todo)
             pool_ = [s for s in self.unsolved(self.tried) if not (another and s in todo)]
             ra = self.search(self.dir / f"r{rnd}_reanalyse.json", [self.recs[s] for s in pool_], *reanalyse) if pool_ else []
@@ -943,7 +1058,7 @@ def step_topup(workers, rung, passes=4, rejected=()):
     keys = piece_keys(R["d"])
     allowed = {lv: keys[lv] for lv in R["levels"]}
     new = new_keys(rung, keys)
-    want = {"train": R.get("n_train", N_TRAIN), "test": N_TEST}
+    want = {"train": R.get("n_train", N_TRAIN), "test": n_test_of(rung)}
     out = {s: json.loads((OUT / "gen" / f"{rung}-s{s}.json").read_text()) for s in SEEDS}
     old = earlier_keys(rung)
     seen = {data_key(r["bursts"]) for s in SEEDS for sp in out[s].values() for r in sp}
@@ -1006,7 +1121,7 @@ def step_vet(workers, rung, rounds=4):
             out[s]["test"] = keep
             (OUT / "gen" / f"{rung}-s{s}.json").write_text(json.dumps(out[s]))
         vp.write_text(json.dumps(vet))
-        short = {s: N_TEST - len(out[s]["test"]) for s in SEEDS}
+        short = {s: n_test_of(rung) - len(out[s]["test"]) for s in SEEDS}
         print(f"vet {rung} round {rd + 1}: {len(todo)} judged, {len(bad)} unjudgeable so far; short per seed {short}", flush=True)
         if all(v <= 0 for v in short.values()):
             return
@@ -1025,7 +1140,7 @@ def step_run(workers, rung):
             if only and s not in only:
                 continue
             systems = json.loads((OUT / "gen" / f"{rung}-s{s}.json").read_text())
-            for arm in ARMS:
+            for arm in arms_of(rung):
                 if not (OUT / rung / f"{arm}-s{s}.json").exists():
                     jobs.append((Lineage(arm, s, rung, pool, gpus), systems))
         log(f"ladder rung {rung} ({RUNGS[rung]['change']}): {len(jobs)} lineages; budgets {RUNGS[rung].get('budgets', BUDGETS)}; test {RUNGS[rung].get('test_budget', TEST_BUDGET)}; Reanalyse {RUNGS[rung].get('reanalyse', REANALYSE)}; time cap {C.TIME_CAP:.0f}s per system; workers {workers}")
@@ -1039,9 +1154,9 @@ def step_run(workers, rung):
 
 def step_report(rung):
     import numpy as np
-    lines = [f"== Ladder rung {rung} ({RUNGS[rung]['change']}): held-out systems solved per round (of {N_TEST}); mastery at {MASTERY}"]
+    lines = [f"== Ladder rung {rung} ({RUNGS[rung]['change']}): held-out systems solved per round (of {n_test_of(rung)}); mastery at {mastery_of(rung)}"]
     verdict = {}
-    for arm in ARMS:
+    for arm in arms_of(rung):
         m, rows = 0, []
         for s in SEEDS:
             p = OUT / rung / f"{arm}-s{s}.json"
@@ -1088,7 +1203,7 @@ def step_report(rung):
         new = set(new_keys(rung, keys))
         hill = set(keys[HILL]) if HILL in RUNGS[rung]["new"] else None
         lines.append("   held-out equations solved in the final round: with a new-piece term / without" + ("; Hill equations solved with a Hill term" if hill else ""))
-        for arm in ARMS:
+        for arm in arms_of(rung):
             parts = []
             for s in SEEDS:
                 p = OUT / rung / f"{arm}-s{s}.json"
@@ -1112,8 +1227,8 @@ def step_report(rung):
                             nh += 1; hh += any(DR.role_key(k, i, d) in hill for k in (e["solution"] or []))
                 parts.append(f"s{s} {a}/{na} vs {b}/{nb}" + (f"; Hill form {hh}/{nh}" if hill else ""))
             lines.append(f"   {ARM_NAMES[arm]:>16}: " + "; ".join(parts))
-    drop = not (verdict.get("blend") or verdict.get("net"))
-    lines.append(f"== Rung {rung}: {'DROP-OFF: neither learner arm masters it (stop and report)' if drop else 'mastered by ' + ', '.join(ARM_NAMES[a] for a in ('blend', 'net') if verdict.get(a))}")
+    drop = not any(verdict.get(a) for a in LEARNER_ARMS)
+    lines.append(f"== Rung {rung}: {'DROP-OFF: no learner arm masters it (stop and report)' if drop else 'mastered by ' + ', '.join(ARM_NAMES[a] for a in LEARNER_ARMS if verdict.get(a))}")
     text = "\n".join(lines)
     (OUT / rung / "report.txt").write_text(text)
     print(text)

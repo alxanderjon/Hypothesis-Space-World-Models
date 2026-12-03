@@ -437,8 +437,28 @@ def truth_record(se, ctx, keys):
             "rel_t": num(node["rel_t"]), "rel_v": num(node["rel_v"]), "tau": num(se.tau)}
 
 
+def failures_of(se, truth_keys, k, rng):
+    """Up to k failed candidates of a finished equation search, at random (owner, 1 Dec: hindsight dreams): evaluated,
+    not plausibly exact, finite fitted constants, not degenerate, not the true structure."""
+    out = []
+    for n in se.table.values():
+        if n["exact"] or not n["keys"] or n["coefs"] is None or n["degenerate"]:
+            continue
+        c = [float(v) for v in n["coefs"]]
+        th = [[float(v) for v in t.theta] for t in n["terms"]]
+        if not all(math.isfinite(v) for v in c) or not all(math.isfinite(v) for t in th for v in t):
+            continue
+        if truth_keys is not None and sorted(n["keys"]) == sorted(truth_keys):
+            continue
+        out.append({"keys": list(n["keys"]), "thetas": th, "coefs": c, "k": int(n["k"]),
+                    "rel_rate": float(n["res"] / se.yn) if n["res"] is not None and math.isfinite(n["res"]) else None})
+    if len(out) > k:
+        out = [out[int(j)] for j in sorted(rng.choice(len(out), k, replace=False))]
+    return out
+
+
 def search_system(bursts, prior_fn, budget=1000, thorough_cap=200, time_cap=float("inf"), seed=1, ctx=None, probes=None,
-                  truth=None):
+                  truth=None, keep_failures=0):
     """Search every equation of one system. Returns per equation: effort, the simplest plausibly exact structure (keys,
     constants, coefficients, held-back error) and the number of plausibly exact structures found. probes: per equation,
     the true structure's keys, passed to the prior for counting only (Stage 2a's shortlist probe); never used to search.
@@ -447,7 +467,7 @@ def search_system(bursts, prior_fn, budget=1000, thorough_cap=200, time_cap=floa
     ctx = ctx or system_context(bursts, seed=seed)
     setup = time.perf_counter() - t0
     fitter = FG.make_fitter(ctx, seed=seed)
-    out = {"setup_seconds": setup, "vocabulary": ctx["vocab"].V, "equations": []}
+    out = {"setup_seconds": setup, "vocabulary": ctx["vocab"].V, "equations": [], "sig": [float(v) for v in ctx["view"]["sig"]]}
     d = ctx["W"].shape[1]
     for i in range(d):
         rng = np.random.default_rng([seed, i])
@@ -459,6 +479,8 @@ def search_system(bursts, prior_fn, budget=1000, thorough_cap=200, time_cap=floa
         rec = {"eq": i, "effort": dict(se.eff), "n_exact": len(sols)}
         if truth is not None:
             rec["truth"] = truth_record(se, ctx, truth[i])
+        if keep_failures:
+            rec["failures"] = failures_of(se, truth[i] if truth is not None else None, keep_failures, np.random.default_rng([seed, i, 7]))
         if sols:
             b = sols[0]
             rec["solution"] = {"keys": list(b["keys"]), "thetas": [list(t.theta) for t in b["terms"]],
