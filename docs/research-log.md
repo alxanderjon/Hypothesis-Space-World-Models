@@ -12656,3 +12656,38 @@ look-alikes: one that drifts (q41r-s2-test-1) and one that fails only the one-st
 owner's oscillating cases e12r-s1-test-6 (solved) and q23r-s2-test-9 (look-alike). Each page: level, pieces, true and
 found equations (4 significant figures; denominators normalized so constants compare; simplified form where the terms
 differ), the verdict with its numbers and what the bars mean, then the trajectory plots.
+
+### The forgetting test on the re-climb checkpoints: results (3 December 2026, 00:46 UTC)
+
+**What it measures (end goal: retained knowledge is not lost; fewer tries with experience).** The 28-system set (2
+judgeable held-out systems per re-climb level), searched by all 84 saved checkpoints (14 levels × blend and network × 3
+seeds) at 3,000 tries, every found solution judged under option B. Full table and every event:
+`docs/forget_reclimb.md`; summaries by `forget_summary.py`.
+- **Run:** 2,352 searches (1 December 19:55 to 2 December 22:55 UTC, 32 workers), then judging. **Fault, fixed:**
+  p8r-s3-test-8 had 39 distinct solutions from 83 checkpoints and hit the judge's 1-hour cap, so all 83 were first
+  counted as failed. Re-judged in chunks (`forget_rejudge.py`, the original kept as `judged.before_rejudge.json`): 53
+  of 83 pass, none time out. All numbers below are after the correction.
+- **Solved of 28 per checkpoint** (blend s1–s3 / network s1–s3): cL5s 15 13 16 / 11 16 12; cL6s 11 15 13 / 13 18 14;
+  cL7s 18 17 18 / 19 20 16; a1wr 22 16 20 / 19 19 19; a2r 19 19 20 / 17 22 17; br 17 15 19 / 17 20 16; cr 20 17 18 /
+  18 19 20; e12r 19 21 19 / 19 21 22; p8r 22 22 22 / 22 23 22; p10r 21 24 23 / 23 20 21; q23r 24 25 23 / 20 22 21;
+  q31r 25 24 25 / 21 25 24; q33gr 22 24 23 / 20 25 25; q41r 23 23 22 / 24 23 22. Misses move from never-tried (a: 6–10
+  per checkpoint at cL5s–cL6s) to look-alikes (c: 3–8; almost no (a) from q31r on).
+- **Forgetting events by the rule: 145** (69 lost, 76 more tries), from 61 distinct (lineage, system) pairs (30 with a
+  loss at some later level, 31 with only more tries); a lost system counts once per later level.
+- **Solves: mostly kept; the losses look like search variation on borderline systems.** Between consecutive levels a
+  solved system became unsolved 62 times and an unsolved one solved 55 times. 18 of the 30 pairs with a loss are solved
+  again at q41r. At q41r against each system's own level: 12 lost, 5 gained over the six lineages (each solves 20–22 of
+  the 26 earlier systems at q41r, 21–23 at their own levels); sign test p = 0.14, not significant.
+- **Tries: a measurable loss of efficiency.** On systems solved both at their own level and later, later checkpoints
+  need more tries: one level later 63 more against 31 fewer (p = 0.001, median ratio 1.01); two levels 71 against 21
+  (1.25); four 57 against 21 (1.26); eight 30 against 9 (1.16); q41r against the own level 60 against 26 (p < 0.001).
+  Median tries per lineage on the same systems: 4–8 at the own level, 6–14 at q41r.
+- **Verdict against the end goal:** solves are retained within the variation we can measure (no significant net loss);
+  efficiency is not: earlier levels' systems take about 1.2–1.3 times the tries a few levels later. "No forgetting" is
+  therefore not fully met. Not acted on now (q43r is approved as it stands; one change at a time); the per-level
+  forgetting test from q43r on tracks it, and hindsight's primary (b) uses this set.
+- **Systems behind most events:** a1wr-s1-test-5 (lost by three lineages soon after a1wr, solved only now and then
+  later); cL5s-s1-test-2 (network seed 1, lost from a1wr on); a1wr-s2-test-0, p8r-s3-test-8, e12r-s2-test-2 (more tries
+  only).
+- **Housekeeping (3 December):** 65 idle worker processes of mine, orphaned since a ladder run was stopped on 22
+  November (parent gone; about 26 GB of memory; no GPU), were stopped by their process group.
