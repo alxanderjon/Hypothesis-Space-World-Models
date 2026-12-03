@@ -12674,8 +12674,10 @@ seeds) at 3,000 tries, every found solution judged under option B. Full table an
   per checkpoint at cL5s–cL6s) to look-alikes (c: 3–8; almost no (a) from q31r on).
 - **Forgetting events by the rule: 145** (69 lost, 76 more tries), from 61 distinct (lineage, system) pairs (30 with a
   loss at some later level, 31 with only more tries); a lost system counts once per later level.
-- **Solves: mostly kept; the losses look like search variation on borderline systems.** Between consecutive levels a
-  solved system became unsolved 62 times and an unsolved one solved 55 times. 18 of the 30 pairs with a loss are solved
+- **Solves: mostly kept; the losses are fluctuations between successive networks on borderline systems, both ways.**
+  Between consecutive levels a solved system became unsolved 62 times and an unsolved one solved 55 times. These are
+  not rerun noise (an identical rerun of one checkpoint, the cost check, changed 0 of 28 verdicts): each new network
+  ranks candidates differently, and borderline systems flip in both directions about equally. 18 of the 30 pairs with a loss are solved
   again at q41r. At q41r against each system's own level: 12 lost, 5 gained over the six lineages (each solves 20–22 of
   the 26 earlier systems at q41r, 21–23 at their own levels); sign test p = 0.14, not significant.
 - **Tries: a measurable loss of efficiency.** On systems solved both at their own level and later, later checkpoints

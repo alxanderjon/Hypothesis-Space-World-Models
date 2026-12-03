@@ -42,8 +42,10 @@ In brackets: solved among systems from levels up to this one / their number; the
 - **Events:** 145 by the rule (69 "lost", 76 "more tries"), from 61 distinct (lineage, system) pairs: 30 with a loss
   at some later level, 31 with only more tries. Of the 156 pairs of a lineage and an earlier level's system, 133 were
   solved at the system's own level.
-- **Solves are mostly kept; the losses look like search variation on borderline systems.** Between consecutive levels,
-  a solved system became unsolved 62 times and an unsolved one became solved 55 times. Of the 30 pairs with a loss,
+- **Solves are mostly kept; the losses are fluctuations between successive networks on borderline systems, in both
+  directions.** Between consecutive levels, a solved system became unsolved 62 times and an unsolved one became solved
+  55 times. This is not rerun noise: an identical rerun of one checkpoint (the cost check, q41r blend seed 1) changed 0
+  of 28 verdicts. Each new network ranks candidates differently, and borderline systems flip both ways about equally. Of the 30 pairs with a loss,
   18 are solved again at q41r. At q41r against each system's own level: 12 lost and 5 gained over all six lineages
   (each lineage solves 20–22 of the 26 earlier systems at q41r, against 21–23 at their own levels); two-sided sign
   test p = 0.14, not significant.
