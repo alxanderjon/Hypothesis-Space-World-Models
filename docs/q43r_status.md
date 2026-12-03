@@ -1,17 +1,17 @@
 # q43r status
 
-**Time:** 2026-12-03 18:28 UTC  
+**Time:** 2026-12-03 21:09 UTC  
 **Current stage:** Rerun of clock-stopped equations  
-**Disks:** /SSD (outputs): 15 GB free; /home (training files): 64 GB free  
+**Disks:** /SSD (outputs): 15 GB free; /home (training files): 63 GB free  
 **Errors:** none  
-**Longest single candidate evaluation seen:** 6 CPU-s (rerun net-s2 eq 2; 6 terms)  
-**Reruns of clock-stopped first-search equations:** 3 done; CPU-s per equation median 1450, max 1758
+**Longest single candidate evaluation seen:** 19 CPU-s (rerun net-s2 eq 3; 6 terms)  
+**Reruns of clock-stopped first-search equations:** 106 done; CPU-s per equation median 2893, max 4024
 
 ## Checks
 
 | Check | Expected | Actual (raw counts) | Status |
 |---|---|---|---|
-| (1) Clock hits | none | equations stopped by the limit per arm {'blend': 0, 'net': 0, 'fresh': 0, 'hind': 0, 'match': 0}; searches not finished {'blend': 0, 'net': 0, 'fresh': 0, 'hind': 0, 'match': 0}; reruns stopped or failed 0 of 3; paused lineages 0 (not counted: 143 equations stopped before the relaunch, awaiting their rerun) | OK |
+| (1) Clock hits | none | equations stopped by the limit per arm {'blend': 0, 'net': 0, 'fresh': 0, 'hind': 0, 'match': 0}; searches not finished {'blend': 0, 'net': 0, 'fresh': 0, 'hind': 0, 'match': 0}; reruns stopped or failed 0 of 106; paused lineages 0 (not counted: 143 equations stopped before the relaunch, awaiting their rerun) | OK |
 | (2) First searches: learners above fresh | every learner arm above fresh in every seed | training systems solved of 50, seeds 1/2/3: blend 38/37/41; net 39/26/32; fresh 0/0/0 (before the rerun of clock-stopped equations) | OK |
 | (3) Hindsight dreams and training | about 300 usable per round, about 85 CPU-s each; no training error | no hindsight round yet; training errors in the log: 0 | pending |
 | (4) Round 1 test | blend or network solves at least half in some seed; look-alikes at most 38% per arm | no round-1 test finished yet | pending |
@@ -46,7 +46,7 @@ Equations stopped by the time limit (all searches since the relaunch; hindsight 
 | Stage | Estimate (h) | Started | Elapsed | Status |
 |---|---|---|---|---|
 | Cost check | 2.5 | 2026-12-03 17:57 UTC | 0.5 h | done |
-| Rerun of clock-stopped equations | 5.0 | 2026-12-03 18:27 UTC | 0.0 h | running |
+| Rerun of clock-stopped equations | 5.0 | 2026-12-03 18:27 UTC | 2.7 h | running |
 | Round 1 learning | 7.0 | - | - | not started |
 | Round 1 held-out tests | 12.0 | - | - | not started |
 | Round 1 Reanalyse | 4.0 | - | - | not started |
