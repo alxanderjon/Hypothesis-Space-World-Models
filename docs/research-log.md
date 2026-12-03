@@ -12693,3 +12693,29 @@ seeds) at 3,000 tries, every found solution judged under option B. Full table an
   only).
 - **Housekeeping (3 December):** 65 idle worker processes of mine, orphaned since a ladder run was stopped on 22
   November (parent gone; about 26 GB of memory; no GPU), were stopped by their process group.
+
+#### q43r: code applied, smoke test passed, launched (3 December 2026, 01:54 UTC)
+
+- **Code:** `patches/q43r_arms.py` applied to `ladder.py` and `search_g1.py` at 00:52 UTC, after the forgetting test and
+  its re-judge had finished (no running job imported them); committed as e8bbb38. New scripts for after the run:
+  `forget_after.py` (the 28-system forgetting test on every arm's final checkpoint, fresh included) and
+  `q43r_verdict.py` (hindsight's primary (a) and secondary).
+- **Smoke test** (00:53–01:53 UTC; seed 1; smoke budgets of 20–40 tries; all five arms; in `ladder_smoke`; systems: 4
+  of q43r seed 1's *training* systems, 2 standing in for held-out ones, so the real held-out set was not touched; start
+  from the real q41r checkpoints, read only). **Pass rule: every arm runs all rounds without error and the report
+  covers all five arms. Passed:**
+  - the first search is shared: hindsight and matched received blend's round-1 search and its failed candidates;
+  - hindsight built its dreams in every round (round 1 from blend's failures: 16 tried of 143, 7 usable, 4 kept, 65
+    examples; rounds 2–3 from its own: 16 tried of 200, 9 and 7 usable) and took its extra updates on them; matched took
+    its extra updates on more of its normal mix in every round; both shared blend's first training in round 1;
+  - every arm ran 3 rounds (smoke budgets solve none of these 4-variable systems; the report's "drop-off" is expected
+    at 20–40 tries); misses classified; the report lists all five arms.
+  - Cost seen: the library rebuild canonicalizes every solution inherited from q41r (725 systems, 1,790 equations per
+    blend-like lineage) once per run, about 30 minutes on 16 workers for three lineages; a one-time cost, as at every
+    re-climb rung.
+- **Launch:** 15 lineages (blend, network, fresh, hindsight, matched × seeds 1–3), 36 search workers (another user is
+  using about 11 of the 48 cores), 12 dream workers, time cap 10,800 s per system, training files on /home, outputs
+  on /SSD, 2 GB guard on both disks; the systems files and `vet.json` backed up first. GPUs: only 0 and 6 were free at
+  the start (another user holds 1–5 and 7), so trainings take turns on two GPUs, one at a time each.
+- **Expected time:** round 1 about 12–15 hours (about 900 searches at 3,000 tries on 36 workers, plus trainings queued
+  on two GPUs); rounds 2–3 only for lineages that have not mastered. Hindsight's primary (a) is judged on round 1.
