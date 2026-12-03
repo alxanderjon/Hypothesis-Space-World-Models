@@ -12805,3 +12805,31 @@ hit, pause that part and report. Otherwise keep running unless I say stop. Every
   ones (blend seed 2, network seed 2) and fresh's clock-stopped equation; 3 equations at 3,000 tries, limit 18,000
   CPU-s per equation, 3 cores. Pass rule (written before the result): each equation finishes well under the limit
   (at most a third of it) after scaling its CPU time to the full-machine rate.
+
+#### q43r: the new time limit, the cost check, and the timeline (3 December, 18:30 UTC; written before the relaunch)
+
+- **Cost check (17:57–18:27 UTC, quiet machine; pass rule above): passed.** All three clock-stopped equations finished,
+  none stopped: blend seed 2's equation ran the full 3,000 tries in 1,758 CPU-s (found its solution late); network seed
+  2's equation 1,334 tries, 1,178 CPU-s (solved); fresh seed 2's one clock-stopped equation 2,506 tries, 1,450 CPU-s
+  (now solved). Longest single candidate: 5–6 CPU-s.
+- **Full-machine factor, measured:** the same equations searched for 200 CPU-s each on a full machine (09:33 UTC) and
+  on a quiet one (18:10 UTC), same prior and seeds, reach the same solution at the same try (equation 0 at try 122);
+  per try, the full machine costs 1.55–1.96 times the CPU (two threads per physical core). Scaled with 1.96, the
+  check's equations would need at most 3,446 CPU-s on a full machine (well under a third of the limit below).
+- **What a 3,000-try equation needs on a full machine:** at the slowest rate seen (network prior, 0.88 CPU-s per try
+  quiet, 1.5–1.75 on the full machine this morning), 3,000 tries need about 4,500–5,300 CPU-s; blend's full search here
+  scales to about 3,400.
+- **The limit: 18,000 CPU-s per equation** (G2H_TIME_CAP = 72,000 CPU-s per 4-variable system, divided equally among
+  its equations), about 3.4 times the largest estimated need (5,300 CPU-s). It is a safety net: a search that reaches
+  it is an anomaly (its lineage pauses and the cause is reported). Hard backstop per system: the wall-clock alarm at
+  2 × 72,000 + 600 s.
+- **Revised timeline from the relaunch** (36 search workers; 12 dream workers per pool, 3 pools; GPUs free at the
+  ladder's start; estimates from the measured rates):
+  1. rerun of the other 140 clock-stopped equations and merge: 5 h;
+  2. round 1 learning (training examples, 1,000 own practice systems per lineage, hindsight dreams, library rebuilds,
+     trainings): 7 h;
+  3. round 1 held-out tests and option-B checks (450 searches): 12 h after the last training;
+  4. round 1 Reanalyse: 4 h after the last test;
+  5. rounds 2–3 for lineages that have not mastered q43r (fresh certainly; learners unknown): 20 h (range 9–40);
+  6. report and the forgetting test after q43r (420 searches, judging): 7 h.
+  Round 1's results (hindsight's primary (a)) in about 24 hours; the end in about 55 hours (about 6 December, 02:00 UTC).
