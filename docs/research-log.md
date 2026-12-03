@@ -12719,3 +12719,32 @@ seeds) at 3,000 tries, every found solution judged under option B. Full table an
   the start (another user holds 1–5 and 7), so trainings take turns on two GPUs, one at a time each.
 - **Expected time:** round 1 about 12–15 hours (about 900 searches at 3,000 tries on 36 workers, plus trainings queued
   on two GPUs); rounds 2–3 only for lineages that have not mastered. Hindsight's primary (a) is judged on round 1.
+
+#### q43r: the time limit binds for the network-guided arms (3 December, 09:50 UTC; run continues, owner to decide)
+
+- **Seen at 09:30 UTC** (5 of 9 first searches finished: fresh seeds 1–3, network seeds 1–2). Standing rule (6 Nov):
+  time limits are set from measured timings so that the budget binds, not the clock, and reports say how often a time
+  limit was hit, per arm. **That rule is not met for the network-guided arms:**
+  - network seed 1: 22 of 200 equations stopped by the clock; seed 2: 37 of 200. **Every unsolved training system had
+    a clock-stopped equation** (11 of 11; 24 of 24). Clock-stopped equations had tried a median of about 1,300 of their
+    3,000 structures.
+  - fresh: 1 of 600 equations (its untrained prior proposes cheap candidates).
+  - q43s (the same rung type before the 24 November fitter fixes; launched 24 November): 0 clock-stopped equations in
+    all 9 first searches; network searches 1,144–2,284 s per system (median), against 3,319–4,107 s now.
+- **My error:** the pre-launch cost estimate used q43s's search times, which predate the fitter fixes. It should have
+  been measured with the current fitter. First searches take about twice as long as estimated, so round 1 will take
+  about 24 hours (finishing about 02:00 UTC 4 December), not 12–15.
+- **Quick check (09:33–09:47 UTC, 2 cores):** one unsolved seed-2 training system whose first search hit the clock,
+  searched again with the same prior and seed at 200 s per equation, with the fitter's gate rescue on (as in the run)
+  and off. Thorough fits take about 3.4 s each and use 60–70% of the search time either way (rescue on: 173 thorough
+  fits, 583 of 828 s, 472 structures tried; off: 144, 489 of 826 s, 923 structures). With the rescue on, a
+  network-guided search tries about 0.5–0.6 structures per second on these systems, so 3,000 structures need about
+  5,000–6,000 s per equation (20,000–25,000 s per system) against the limit of 2,700 s per equation (10,800 per system).
+  The server is full (24 physical cores, 48 threads busy: this run's 36 workers and another user's 12), which slows
+  every search.
+- **Options put to the owner:** (1) let q43r finish as is: hindsight against matched stays a fair comparison (both
+  arms are trained and under the same limit), but mastery is judged under a binding clock, and hits are reported per
+  arm; (2) stop and relaunch with about 25,000 s per system (6,250 s per equation), chosen from these timings, so the
+  clock rarely binds; fresh's three finished first searches (1 of 600 equations stopped) can be kept; q43r would take
+  roughly twice as long (round 1 about 2 days); (3) make thorough fits cheaper (fewer per equation, or no gate rescue):
+  a fitter change, which needs approval and its own checks. The run continues until the owner decides.
