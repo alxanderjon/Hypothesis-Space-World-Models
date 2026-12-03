@@ -477,6 +477,8 @@ def classify_misses(t, recs, solved):
             tr, i = e.get("truth") or {}, int(e["eq"])
             if e["first_exact"] is not None:
                 cls = "correct" if sorted(e["solution"] or []) == truth[i] else "c: look-alike"
+            elif e.get("time_capped"):
+                cls = "anomaly: stopped by the time limit"                    # owner, 3 Dec: not an ordinary miss
             elif tr.get("in_vocab") is False:
                 cls = "a: not in the vocabulary"
             elif not tr:
@@ -487,9 +489,21 @@ def classify_misses(t, recs, solved):
                 cls = "b: tried, fit failed"
             eqs.append({"eq": i, "class": cls, "time_capped": bool(e.get("time_capped")), "truth": tr or None})
         unsolved = [q["class"] for q in eqs if not q["class"].startswith(("c:", "correct"))]
+        if any(q["class"].startswith("anomaly") for q in eqs):
+            unsolved = ["anomaly: stopped by the time limit"]
         cls = "; ".join(sorted(set(unsolved))) if unsolved else ("c: look-alike, different terms" if any(q["class"].startswith("c:") for q in eqs)
                                                                    else "c: look-alike, same terms (constants differ)")
         out.append({"id": y["id"], "class": cls, "equations": eqs})
+    return out
+
+
+def timing_of(eff):
+    """Owner, 3 Dec: each equation's CPU and wall seconds, its longest single candidate, and, if the time limit stopped
+    it (an anomaly), the slowest candidates and the totals."""
+    out = {"cpu_seconds": eff.get("cpu_seconds"), "wall_seconds": eff.get("seconds"), "longest_eval_cpu": eff.get("longest_eval_cpu"),
+           "longest_eval_seconds": eff.get("longest_eval_seconds"), "longest_eval_keys": eff.get("longest_eval_keys")}
+    if eff.get("capped_detail"):
+        out["capped_detail"] = eff["capped_detail"]
     return out
 
 
@@ -514,7 +528,7 @@ def search_job(args):
                                truth=truth, keep_failures=keep)
         out["equations"] = [{"eq": e["eq"], "first_exact": e["effort"]["first_exact"], "structures": e["effort"]["structures"],
                              "time_capped": e["effort"]["time_capped"], "solution": e["solution"]["keys"] if e.get("solution") else None,
-                             "truth": e.get("truth"), **({"failures": e.get("failures")} if keep else {})}
+                             "truth": e.get("truth"), **timing_of(e["effort"]), **({"failures": e.get("failures")} if keep else {})}
                             for e in res["equations"]]
         if keep:
             out["sig"] = res.get("sig")
@@ -615,14 +629,21 @@ def rung_dream_job(args):
     return []
 
 
+def hindsight_timed_job(args):
+    """hindsight.dream_job plus its own CPU seconds (owner, 3 Dec: the hindsight check)."""
+    import hindsight as HS
+    c0 = time.process_time()
+    ex_, v = HS.dream_job(args)
+    return ex_, v, time.process_time() - c0
+
+
 def hindsight_map(jobs):
-    """hindsight.dream_job over jobs in a fresh pool (compiled systems, as dream_map)."""
+    """hindsight.dream_job over jobs in a fresh pool (compiled systems, as dream_map); (examples, verdict, CPU seconds)."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
-    import hindsight as HS
     with _DREAM_SEM:
         with ProcessPoolExecutor(DREAM_WORKERS, mp_context=get_context("spawn")) as ex:
-            return list(ex.map(HS.dream_job, jobs))
+            return list(ex.map(hindsight_timed_job, jobs))
 
 
 def table_job(args):
@@ -760,6 +781,26 @@ class Lineage:
         return out
 
     def search(self, path, recs, budget, cap, keep=0, shared=None):
+        return self.check_clock(path, self._search(path, recs, budget, cap, keep=keep, shared=shared))
+
+    def check_clock(self, path, res):
+        """Owner, 3 Dec: a search stopped by the time limit (or by the safety alarm, or an error) is an anomaly: this
+        lineage pauses (others go on) until the owner decides; PAUSED_<file>.json holds the details; it resumes when
+        that file is renamed ACCEPTED_<file>.json."""
+        bad = [{"id": y["id"], "status": y["status"], "eq": e["eq"], "detail": e.get("capped_detail")}
+               for y in res for e in (y.get("equations") or [{"eq": None}]) if y["status"] != "done" or e.get("time_capped")]
+        bad = [b for b in bad if b["status"] != "done" or b["eq"] is not None]
+        pf, af = self.dir / f"PAUSED_{path.stem}.json", self.dir / f"ACCEPTED_{path.stem}.json"
+        if bad and not af.exists():
+            pf.write_text(json.dumps(bad, default=float, indent=1))
+            log(f"{self.rung} {self.name}: ANOMALY in {path.name}: {len(bad)} equation(s) stopped by the time limit or searches "
+                f"not finished; lineage paused ({pf.name})")
+            while pf.exists() and not af.exists():
+                time.sleep(60)
+            log(f"{self.rung} {self.name}: resumed after the anomaly in {path.name}")
+        return res
+
+    def _search(self, path, recs, budget, cap, keep=0, shared=None):
         if path.exists():
             return json.loads(path.read_text())
         fpath = path.with_name(path.stem + "_failures.json")
@@ -931,20 +972,23 @@ class Lineage:
                    for eq, cands in enumerate(f["equations"]) for c in (cands or [])]
         target = N_HINDSIGHT if not SMOKE else 4
         order = HS.select(entries, 4 * target, np.random.default_rng(stable(self.name, self.rung, tag, "hindsight")))
-        ex, verdicts, used = [], Counter(), 0
+        ex, verdicts, used, cpu, t0 = [], Counter(), 0, 0.0, time.time()
         for c0 in range(0, len(order), DREAM_CHUNK):
             if used >= target:
                 break
             jobs = [(self.recs[entries[i][0]], entries[i][1], entries[i][2], fails[entries[i][0]]["sig"], i) for i in order[c0:c0 + DREAM_CHUNK]]
-            for e_, v in hindsight_map(jobs):
+            for e_, v, c_ in hindsight_map(jobs):
                 verdicts[v] += 1
+                cpu += c_
                 if e_ and used < target:
                     ex += e_
                     used += 1
+        per = cpu / used if used else float("inf")
         (self.dir / f"r{rnd}_hindsight.json").write_text(json.dumps({"failures": len(entries), "tried": sum(verdicts.values()),
-                                                                     "usable": used, "verdicts": dict(verdicts)}))
+                                                                     "usable": used, "verdicts": dict(verdicts), "cpu_seconds": cpu,
+                                                                     "cpu_per_usable": per, "wall_seconds": time.time() - t0}))
         log(f"{self.rung} {self.name} {tag}: {used} hindsight dreams from {sum(verdicts.values())} failures tried of {len(entries)} "
-            f"({dict(verdicts)}); {len(ex)} examples")
+            f"({dict(verdicts)}); {len(ex)} examples; {cpu:.0f} CPU-s in all, {per:.0f} per usable dream")
         return ex
 
     def rebuild_library(self, tag):

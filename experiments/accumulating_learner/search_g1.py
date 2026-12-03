@@ -205,14 +205,17 @@ class EquationSearchL1:
         self.eff = {"structures": 0, "fit_seconds": 0.0, "prior_seconds": 0.0, "first_exact": None, "first_exact_seconds": None,
                     "tau": self.tau, "floor_rel": self.floor / self.yn, "precise": 0, "precise_seconds": 0.0, "pruned": 0,
                     "seconds": 0.0, "stalls": 0, "thorough": 0, "thorough_seconds": 0.0, "thorough_capped": 0,
-                    "thorough_best_rel": float("inf"), "thorough_exact": 0, "forced": 0, "time_capped": False}
-        self._t = time.perf_counter()
+                    "thorough_best_rel": float("inf"), "thorough_exact": 0, "forced": 0, "time_capped": False,
+                    "cpu_seconds": 0.0, "longest_eval_cpu": 0.0, "longest_eval_seconds": 0.0, "longest_eval_keys": None}
+        self._t, self._c = time.perf_counter(), time.process_time()
         self.root = self.evaluate((), None)
         self.eff["seconds"] += time.perf_counter() - self._t
+        self.eff["cpu_seconds"] += time.process_time() - self._c
 
     @property
     def exhausted(self):
-        return self.eff["structures"] >= self.budget or self.eff["seconds"] >= self.time_cap or self.eff["stalls"] > 2000
+        # owner, 3 Dec: the time limit is a safety net for stuck searches, on the search's own CPU time (not wall time)
+        return self.eff["structures"] >= self.budget or self.eff["cpu_seconds"] >= self.time_cap or self.eff["stalls"] > 2000
 
     def keys_of(self, S):
         return tuple(self.vocab.keys[k] for k in S)
@@ -220,6 +223,7 @@ class EquationSearchL1:
     def evaluate(self, S, parent):
         y, floor, yn, i, eff, W = self.y, self.floor, self.yn, self.i, self.eff, self.W
         keys = self.keys_of(S)
+        t_ev, c_ev = time.perf_counter(), time.process_time()             # owner, 3 Dec: the longest single candidate
         warm = {}
         if parent is not None:
             for k, term in zip(parent["keys"], parent["terms"]):
@@ -282,6 +286,9 @@ class EquationSearchL1:
         node = {"idx": S, "keys": keys, "terms": terms, "coefs": coefs, "res": res, "rel_t": rel_t, "rel_v": rel_v,
                 "value": v - self.lam * len(S), "n": 0, "k": eff["structures"], "degenerate": degen,
                 "best": v - self.lam * len(S), "prior": None, "exact": bool(rel_v <= self.tau and rel_t <= self.tau and not degen)}
+        node["eval_seconds"], node["eval_cpu"], node["thorough_now"] = time.perf_counter() - t_ev, time.process_time() - c_ev, thorough_now
+        if node["eval_cpu"] > eff["longest_eval_cpu"]:
+            eff["longest_eval_cpu"], eff["longest_eval_seconds"], eff["longest_eval_keys"] = node["eval_cpu"], node["eval_seconds"], list(keys)
         self.table[S] = node
         if node["exact"] and thorough_now:
             eff["thorough_exact"] += 1
@@ -395,16 +402,26 @@ class EquationSearchL1:
         """Search until the budget or the time cap, or until a plausibly exact structure has been found and
         max(min_extra, extra_after_exact * k) more structures have been tried (structure_search.EquationSearch.run)."""
         eff = self.eff
-        self._t = time.perf_counter()
+        self._t, self._c = time.perf_counter(), time.process_time()
         while not self.exhausted:
             if not self.prune and eff["first_exact"] is not None and \
                     eff["structures"] >= eff["first_exact"] + max(min_extra, extra_after_exact * eff["first_exact"]):
                 break
             self.step()
-            now = time.perf_counter()
+            now, cnow = time.perf_counter(), time.process_time()
             eff["seconds"] += now - self._t
-            self._t = now
-        eff["time_capped"] = eff["seconds"] >= self.time_cap
+            eff["cpu_seconds"] += cnow - self._c
+            self._t, self._c = now, cnow
+        eff["time_capped"] = eff["cpu_seconds"] >= self.time_cap
+        if eff["time_capped"]:                                   # owner, 3 Dec: an anomaly, reported with its cause
+            slow = sorted(self.table.values(), key=lambda n: -n.get("eval_cpu", 0.0))[:5]
+            last = max(self.table.values(), key=lambda n: n["k"])
+            eff["capped_detail"] = {
+                "structures": eff["structures"], "cpu_seconds": eff["cpu_seconds"], "seconds": eff["seconds"],
+                "fit_seconds": eff["fit_seconds"], "thorough": eff["thorough"], "thorough_seconds": eff["thorough_seconds"],
+                "slowest": [{"keys": list(n["keys"]), "cpu": n.get("eval_cpu"), "wall": n.get("eval_seconds"),
+                             "thorough": n.get("thorough_now")} for n in slow],
+                "last": {"keys": list(last["keys"]), "cpu": last.get("eval_cpu"), "wall": last.get("eval_seconds")}}
         return self
 
     def solutions(self):

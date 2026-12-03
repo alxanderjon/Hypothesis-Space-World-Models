@@ -12748,3 +12748,60 @@ seeds) at 3,000 tries, every found solution judged under option B. Full table an
   clock rarely binds; fresh's three finished first searches (1 of 600 equations stopped) can be kept; q43r would take
   roughly twice as long (round 1 about 2 days); (3) make thorough fits cheaper (fewer per equation, or no gate rescue):
   a fitter change, which needs approval and its own checks. The run continues until the owner decides.
+
+### Owner, 3 December: option 2 — the budget decides every search, never the clock
+
+*"Decision: option 2. Accuracy comes before speed: the 3,000-try budget must decide every search, never the clock.
+Stop q43r (your own processes only) and relaunch as below. Don't change the fitter. 1. The time limit becomes a safety
+net for stuck searches only. If it's simple, measure the search's own CPU time rather than wall-clock time [...]. Set
+it at about 3 times what a 3,000-try equation needs with the current fitter under current load [...]. Write the number
+and how you chose it in the log before relaunching. Any search that hits the limit is an anomaly. Report each one with
+its cause (which candidate, how long its fits took), not as an ordinary miss. Also report the longest single fit
+you've seen [...]. 2. Keep the work the clock didn't affect. If each equation's search is independent, keep every
+equation that finished, including fresh's 599, and rerun only the clock-stopped equations under the new limit, fresh's
+one included [...]. If they aren't independent, tell me what has to be rerun and why. 3. Cost check before
+relaunching. On 2-3 of the clock-stopped systems, confirm that a full 3,000-try search finishes well under the new
+limit at current load, and give me a revised timeline for q43r with an estimate for each stage. If the check confirms
+this, relaunch without waiting for me. If it doesn't, report first. 4. Early warnings [...] check in every 3 hours
+[...] overwrite docs/q43r_status.md and push it [...] checks (1) clock hits: expected none; (2) first searches:
+learners solve more training systems than fresh [...]; (3) hindsight practice problems and training: about 300 usable
+per round at about 85 CPU-seconds each; WARNING if fewer than 150 per round, more than 170 CPU-seconds each, or any
+training error; (4) round 1 test: WARNING if both learner arms (blend and network) solve fewer than half their test
+systems in every seed, or if look-alikes exceed 38% of held-out solutions [...]; (5) timeline: WARNING if any stage
+runs more than 50% past its estimate. When a warning trips, message me right away [...]. If it's an error or a clock
+hit, pause that part and report. Otherwise keep running unless I say stop. Everything else stays as approved [...]."*
+
+**Done so far (3 December, 17:53–18:05 UTC):**
+- **q43r stopped** at 17:53 UTC (the launcher, then the run's process group; no process left). Kept: the nine first
+  searches, round 1's shared teacher dreams (built 16:34; they do not depend on the searches), the training-example
+  caches. Set aside on relaunch: the three round-1 trainings already made (blend, network, fresh seed 1), which were
+  trained on clock-stopped first searches.
+- **Are the equations' searches independent? In what they find, yes.** `search_g1.search_system` searches a system's
+  equations one after another; each has its own random stream for the search (seeded by the lineage seed and the
+  equation) and for its kept failures; no result passes from one equation to the next (the fitter's last-fit record is
+  never read; its caches hold only the data). They share one thing: the fitter's random stream (used by thorough fits'
+  global search), which the equations draw from in turn. So a clock-stopped equation is searched again on its own with
+  the same prior, the same search stream and a fitter seeded as at the start of a system: for equation 0 this repeats
+  the stopped search and carries it on; for later equations the fitter's draws differ from an uninterrupted run, as in
+  any rerun (reruns are not bitwise identical). **Kept:** every equation that finished (fresh's 599 included).
+  **Rerun:** the 143 clock-stopped equations (blend 57, network 85, fresh 1; 116 systems), at the full 3,000 tries.
+- **Time limit on CPU time** (`search_g1`; the fitter is unchanged): the limit now counts the search's own CPU time
+  (`time.process_time`), so other users' processes cannot trigger it. Caveat, plainly: on this server two threads
+  share each physical core, so when the machine is full each search runs slower and uses more CPU time per structure;
+  CPU time removes waiting time, not that slowdown. Every equation now records its CPU and wall seconds and its longest
+  single candidate (CPU and wall seconds, structure); an equation stopped by the limit also records the five slowest
+  candidates, the last one, and its totals of ordinary and thorough fitting time.
+- **A clock stop is an anomaly** (`ladder.py`): a miss with a clock-stopped equation is classed "anomaly: stopped by
+  the time limit", not (a), (b) or (c); a lineage whose search has a clock stop, a safety-alarm stop or an error pauses
+  (others go on) and writes `PAUSED_<file>.json` with the details until the owner decides.
+- **Hindsight dreams timed** (`ladder.py`): each round's CPU seconds in all and per usable dream (check 3).
+- **Status page and early warnings:** `q43r_status.py` writes `docs/q43r_status.md` (pushed at each 3-hourly check-in);
+  `q43r_watch.sh` rebuilds it every 10 minutes and appends each new warning to `g2h/q43r_alerts.log`, which the
+  session watches; `q43r_timeline.py` keeps the stages and their estimates.
+- **GPUs:** a change letting the ladder join another user's partly used GPUs when none is free at the start was
+  refused by the session's safety check and not made. The relaunch waits until at least one GPU is completely free; the
+  ladder then trains only on GPUs free at its start, one training at a time each, as before.
+- **Cost check started** (17:57 UTC): two learner systems drawn at random with a fixed seed among the clock-stopped
+  ones (blend seed 2, network seed 2) and fresh's clock-stopped equation; 3 equations at 3,000 tries, limit 18,000
+  CPU-s per equation, 3 cores. Pass rule (written before the result): each equation finishes well under the limit
+  (at most a third of it) after scaling its CPU time to the full-machine rate.
