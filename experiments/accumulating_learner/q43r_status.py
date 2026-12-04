@@ -164,7 +164,9 @@ def main():
             h = load(DIR / f"hind-s{s}" / f"r{rnd}_hindsight.json")
             if h is not None:
                 hs.append((s, rnd, h.get("usable"), h.get("cpu_per_usable")))
-    train_err = len(re.findall(r"(?i)train\w*[^\n]*(error|exception)|CUDA out of memory|RuntimeError", log))
+    # real errors only: tracebacks and their exception lines, CUDA memory errors (not the hindsight summary line, whose
+    # verdict counts name exception types, e.g. 'rejected: RuntimeError')
+    train_err = len(re.findall(r"Traceback|CUDA out of memory|^\w*Error: ", log, flags=re.M))
     if hs or train_err:
         bad = [x for x in hs if (x[2] or 0) < 150 or (x[3] or 0) > 170] or train_err
         checks.append(("(3) Hindsight dreams and training", "about 300 usable per round, about 85 CPU-s each; no training error",
