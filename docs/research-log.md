@@ -12851,3 +12851,20 @@ hit, pause that part and report. Otherwise keep running unless I say stop. Every
   fail. No errors, no clock hits. The run continues (owner: keep running unless told to stop).
 - **Fresh's round 1 held-out results** (option B, of 30): seed 1 21, seed 2 24 (masters), seed 3 20. Misses mostly
   "never tried" (5–7 per seed) with 1–3 look-alikes: as expected for a network trained once on practice problems.
+
+#### q43r: WARNING, check 3 (hindsight dreams), 4 December 10:27 UTC
+
+- **Hindsight seed 3, round 1: 147 usable hindsight dreams** (expected about 300; warning below 150) from 1,200
+  failed candidates tried (the most allowed: 4 times the 300 wanted, from 5,000 kept), **249 CPU-s per usable dream**
+  (expected about 85; warning above 170); 2,468 examples; 36,676 CPU-s in all, 3.1 hours on the shared pools.
+- **Where the candidates went:** rejected while building the simulation (too stiff: more than 64 reference substeps or
+  4 interval halvings; or the provisional transient diverged) 542 (45%); equivalent to the true equation 277 (23%);
+  blow up from a test start 163 (14%); unjudgeable 64 (5%); unbounded 6; timed out 1; usable 147 (12%). The
+  pre-launch check (72 candidates from a sample) had 26% usable, 22% rejected by the cost rules and 22 s median CPU
+  per candidate; here 31 s per candidate on a full machine (the full-machine factor 1.55–1.96 explains most of the
+  difference in time). The rejection rules are structural (substeps, halvings, divergence), not wall-clock, so the load
+  is not what lowers the usable share; the q43r failures are simply stiffer and more often near-true than the check's.
+- **Consequence:** hindsight seed 3 takes its 1,500 extra updates on 147 dreams (2,468 examples) instead of about 300
+  (about 5,000): the same number of updates, each dream seen about twice as often. Seeds 1–2 follow the same rule and
+  will likely get about 150 too. The hindsight-against-matched comparison still runs as specified; hindsight's dose of
+  distinct dreams is about half the planned one. No error; the run continues (owner: keep running unless told to stop).
