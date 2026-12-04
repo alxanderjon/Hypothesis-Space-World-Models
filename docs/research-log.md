@@ -12833,3 +12833,21 @@ hit, pause that part and report. Otherwise keep running unless I say stop. Every
   5. rounds 2–3 for lineages that have not mastered q43r (fresh certainly; learners unknown): 20 h (range 9–40);
   6. report and the forgetting test after q43r (420 searches, judging): 7 h.
   Round 1's results (hindsight's primary (a)) in about 24 hours; the end in about 55 hours (about 6 December, 02:00 UTC).
+
+#### q43r: early timeline warning (4 December, 05:35 UTC)
+
+- **Round 1 learning** (estimate 7 h, started 21:47 UTC) is projected at about 15 hours: it will pass 1.5 times its
+  estimate at 08:17 UTC (check 5). Messaged the owner now rather than at the threshold.
+- **Cause:** building practice problems ("own dreams", 1,000 per lineage) is about three times slower per dream than in
+  q41r. Each 100-dream batch takes 20–25 minutes on a pool of 12 workers (about 145 s per dream per worker). The
+  server is oversubscribed (load 70–85 on 48 threads): this run's 36 dream workers and 36 search workers (busy with
+  fresh's held-out tests and later rounds) and other users' jobs; on a full machine each dream also costs more CPU
+  (two threads per core). q43r also has more practice sets than q41r (9 learner sets and 3 fresh, against 6). Done so
+  far: fresh 3 of 3, matched seeds 2–3 and network seed 3 (practice problems); fresh 3 and network seed 3 trained.
+  Remaining on the critical path: blend's practice problems and training, then hindsight's dreams and extra training
+  (they wait for blend's training).
+- **Not a cause for concern about results:** the share of practice problems with usable examples (88–90% for the
+  learners) is the same as in the earlier q43 run on 23 November (88–91%), so the load is not making the dreams
+  fail. No errors, no clock hits. The run continues (owner: keep running unless told to stop).
+- **Fresh's round 1 held-out results** (option B, of 30): seed 1 21, seed 2 24 (masters), seed 3 20. Misses mostly
+  "never tried" (5–7 per seed) with 1–3 look-alikes: as expected for a network trained once on practice problems.
