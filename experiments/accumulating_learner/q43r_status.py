@@ -196,7 +196,8 @@ def main():
                        "held-out solved under option B / exact on the recordings / look-alikes, of 30: " + "; ".join(
                            f"{a}-s{s} {v[0]}/{v[1]}/{v[2]}" for (a, s), v in sorted(t1.items())) + "; look-alike rate per arm: " +
                        ", ".join(f"{a} {l}/{n}" + (f" = {100 * l / n:.0f}%" if n else "") for a, (l, n) in rates.items()),
-                       "WARNING" if both_low or hi else "OK"))
+                       "WARNING" if both_low or hi else ("OK" if all((a, s_) in t1 for a in ("blend", "net") for s_ in SEEDS)
+                                                          else "OK so far (learner arms not all tested yet)")))
     else:
         checks.append(("(4) Round 1 test", "blend or network solves at least half in some seed; look-alikes at most 38% per arm",
                        "no round-1 test finished yet", "pending"))
