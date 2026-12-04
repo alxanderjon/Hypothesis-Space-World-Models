@@ -238,7 +238,10 @@ def main():
     current = next((r[0] for r in tl_rows if r[4] == "running"), "none running")
     for name, exp, act, ok in checks:
         if ok == "WARNING":
-            alerts.append(f"{name}: {act}")
+            if name.startswith("(5)"):      # one alert per late stage, not one per elapsed-time update
+                alerts.append(f"{name}: past 1.5x their estimate: {', '.join(l.split(' (')[0] for l in late)}")
+            else:
+                alerts.append(f"{name}: {act}")
     for e in errors:
         alerts.append(f"error: {e}")
 
