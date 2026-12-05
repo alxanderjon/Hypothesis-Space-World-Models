@@ -22,8 +22,14 @@ RUNG = "q43r"
 
 
 def round1(arm, s):
-    rec = json.loads((LD.OUT / RUNG / f"{arm}-s{s}.json").read_text())
-    return next(r for r in rec["rounds"] if r["round"] == 1)
+    """Round 1's held-out searches, each marked solved_strict from the round's option-B check (r1_rollout.json); read
+    from the round's own files, so the verdict is available before the lineage finishes its later rounds."""
+    d = LD.OUT / RUNG / f"{arm}-s{s}"
+    t = json.loads((d / "r1_test.json").read_text())
+    passed = {r["id"] for r in json.loads((d / "r1_rollout.json").read_text()) if r.get("passes")}
+    for y in t:
+        y["solved_strict"] = y["id"] in passed
+    return {"test": t}
 
 
 def main():

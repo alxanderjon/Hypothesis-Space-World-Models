@@ -12882,3 +12882,17 @@ hit, pause that part and report. Otherwise keep running unless I say stop. Every
   equations solved by both) will be reported as specified.
 - **Context:** hindsight's dose was smaller than planned (147–218 usable dreams per seed against about 300; check 3
   warning), and hindsight seed 3 had the smallest dose (147) and the lowest score (18, with 10 never-tried misses).
+
+#### q43r: hindsight against matched, round 1 complete (5 December, 04:45 UTC)
+
+- **Primary (a), held-out systems solved under option B in round 1** (of 30; hindsight against matched): seed 1 20
+  against 23 (fewer); seed 2 25 against 23 (more); seed 3 18 against 24 (fewer). Hindsight more in 1 seed, fewer in
+  2: neither "helps" (more in at least 2, fewer in none) nor "hurts" (matched more in at least 2, fewer in none) holds.
+  **Verdict: no measurable effect** (owner's rule), with hindsight below matched in 2 of 3 seeds (63 against 70 in
+  all).
+- **Secondary (reported either way):** 224 held-out equations of systems solved by both arms in round 1, seeds pooled:
+  median tries per solve hindsight 28, matched 20; hindsight fewer on 85, more on 108, ties 31; one-sided sign test
+  for "hindsight needs fewer tries" p = 0.96 (two-sided p = 0.11): no evidence that hindsight dreams make the network
+  find solutions sooner; if anything the reverse, not significant.
+- **Primary (b)** (the 28-system forgetting set on the final networks) follows after q43r; it cannot change the verdict.
+- `q43r_verdict.py` now reads round 1 from the round's own files, so it runs before lineages finish later rounds.
