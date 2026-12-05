@@ -1,6 +1,6 @@
 # q43r status
 
-**Time:** 2026-12-05 06:09 UTC  
+**Time:** 2026-12-05 09:09 UTC  
 **Current stage:** Rounds 2-3  
 **Disks:** /SSD (outputs): 13 GB free; /home (training files): 41 GB free  
 **Errors:** none  
@@ -25,20 +25,20 @@ Equations stopped by the time limit (all searches since the relaunch; hindsight 
 
 | Lineage | Progress |
 |---|---|
-| blend-s1 | r1: wake 42/50, trained, held-out 21/30 (recordings 25), Reanalyse done; r2: wake 5/8 |
+| blend-s1 | r1: wake 42/50, trained, held-out 21/30 (recordings 25), Reanalyse done; r2: wake 5/8, trained |
 | blend-s2 | r1: wake 39/50, trained, held-out 25/30 (recordings 29), Reanalyse done; mastered in 1 round(s) |
 | blend-s3 | r1: wake 43/50, trained, held-out 24/30 (recordings 26), Reanalyse done; mastered in 1 round(s) |
-| net-s1 | r1: wake 44/50, trained, held-out 22/30 (recordings 26), Reanalyse done; r2: wake 3/6 |
+| net-s1 | r1: wake 44/50, trained, held-out 22/30 (recordings 26), Reanalyse done; r2: wake 3/6, trained |
 | net-s2 | r1: wake 36/50, trained, held-out 24/30 (recordings 28), Reanalyse done; mastered in 1 round(s) |
-| net-s3 | r1: wake 38/50, trained, held-out 20/30 (recordings 24), Reanalyse done; r2: wake 8/12, trained, held-out 17/30 (recordings 25), Reanalyse done |
+| net-s3 | r1: wake 38/50, trained, held-out 20/30 (recordings 24), Reanalyse done; r2: wake 8/12, trained, held-out 17/30 (recordings 25), Reanalyse done; r3: wake 0/4 |
 | fresh-s1 | r1: wake 0/50, trained, held-out 21/30 (recordings 23); r2: wake 42/50, trained, held-out 24/30 (recordings 26), Reanalyse done; mastered in 2 round(s) |
 | fresh-s2 | r1: wake 0/50, trained, held-out 24/30 (recordings 25), Reanalyse done; mastered in 1 round(s) |
 | fresh-s3 | r1: wake 0/50, trained, held-out 20/30 (recordings 23); r2: wake 36/50, trained, held-out 24/30 (recordings 24), Reanalyse done; mastered in 2 round(s) |
-| hind-s1 | r1: wake 42/50, trained, held-out 20/30 (recordings 21), Reanalyse done |
+| hind-s1 | r1: wake 42/50, trained, held-out 20/30 (recordings 21), Reanalyse done; r2: wake 2/8 |
 | hind-s2 | r1: wake 39/50, trained, held-out 25/30 (recordings 27), Reanalyse done; mastered in 1 round(s) |
 | hind-s3 | r1: wake 43/50, trained, held-out 18/30 (recordings 20), Reanalyse done; r2: wake 0/7 |
 | match-s1 | r1: wake 42/50, trained, held-out 23/30 (recordings 26), Reanalyse done; r2: wake 4/8 |
-| match-s2 | r1: wake 39/50, trained, held-out 23/30 (recordings 28), Reanalyse done; r2: wake 2/11, trained |
+| match-s2 | r1: wake 39/50, trained, held-out 23/30 (recordings 28), Reanalyse done; r2: wake 2/11, trained, held-out 17/30 (recordings 26), Reanalyse done |
 | match-s3 | r1: wake 43/50, trained, held-out 24/30 (recordings 25), Reanalyse done; mastered in 1 round(s) |
 
 ## Timeline
@@ -50,5 +50,5 @@ Equations stopped by the time limit (all searches since the relaunch; hindsight 
 | Round 1 learning | 7.0 | 2026-12-03 21:47 UTC | 23.4 h | done |
 | Round 1 held-out tests | 12.0 | 2026-12-04 21:12 UTC | 7.5 h | done |
 | Round 1 Reanalyse | 4.0 | 2026-12-05 04:44 UTC | 0.7 h | done |
-| Rounds 2-3 | 20.0 | 2026-12-05 05:29 UTC | 0.7 h | running |
+| Rounds 2-3 | 20.0 | 2026-12-05 05:29 UTC | 3.7 h | running |
 | Report and forgetting test | 7.0 | - | - | not started |
