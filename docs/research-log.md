@@ -12868,3 +12868,17 @@ hit, pause that part and report. Otherwise keep running unless I say stop. Every
   (about 5,000): the same number of updates, each dream seen about twice as often. Seeds 1–2 follow the same rule and
   will likely get about 150 too. The hindsight-against-matched comparison still runs as specified; hindsight's dose of
   distinct dreams is about half the planned one. No error; the run continues (owner: keep running unless told to stop).
+
+#### q43r round 1 results; hindsight's primary (a) decided (5 December, 00:41 UTC)
+
+- **Held-out systems solved under option B in round 1** (of 30; seeds 1 / 2 / 3; mastery 24): blend 21 / 25 / 24
+  (masters q43r: seeds 2 and 3); network 22 / 24 / 20; matched 23 / 23 / 24; hindsight pending / 25 / 18; fresh 21 /
+  24 / 20 (fresh seed 3 then solved 24 in round 2, so fresh also masters q43r). Look-alike rates per arm 8–15% (check
+  4: OK). Not mastered in round 1 go on to round 2.
+- **Hindsight against matched, primary (a):** seed 2 hindsight 25 against matched 23 (more); seed 3 hindsight 18
+  against matched 24 (fewer). "Helps" needs more in at least 2 of 3 seeds and fewer in none, and "hurts" the mirror
+  image; with one seed each way neither can hold, whatever seed 1 shows. **Verdict under the owner's rule: no
+  measurable effect.** Seed 1's round-1 result, primary (b) (the forgetting set after q43r) and the secondary (tries on
+  equations solved by both) will be reported as specified.
+- **Context:** hindsight's dose was smaller than planned (147–218 usable dreams per seed against about 300; check 3
+  warning), and hindsight seed 3 had the smallest dose (147) and the lowest score (18, with 10 never-tried misses).
