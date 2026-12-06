@@ -123,6 +123,8 @@ that were wrong off the recordings.)
 - **Plain language.** Reports say what was tested, the deciding number, and pass or fail.
 - **Faithful.** A failure is reported as a failure, with what was tried. A proxy is reported as a proxy.
 - **Check in before every new trial; record the owner's decisions in the log.**
+- **Plots** (owner, 6 December 2026). Every plot page shows the true equations and the found equations at the top. For
+  look-alikes, the page includes the starting states where they fail worst.
 
 **Repository hygiene:**
 - Never commit `src/hypothesis_space_world_models.egg-info/PKG-INFO` or

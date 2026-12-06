@@ -12987,3 +12987,51 @@ All arms and rounds: systems missed 276; never-tried equations 204; fit failed 0
   awaits the owner.
 - **Owner, 6 December:** *"stop the 3 hour check in for now"*. The 3-hourly q43r check-in is paused (disabled, not
   deleted; it can be turned back on). The status watcher (`q43r_watch.sh`) is still running and idle.
+
+### Owner, 6 December: decisions after q43r; the final exam and islands to propose
+
+*"Decisions (record them in the log): 1. Hindsight is dropped for now: no measurable effect at q43r, worse in later
+rounds, and the most forgetting. Keep the code, switched off. 2. Stop the 3-hourly check-ins and the warning watcher
+now. Start them again only when a test is running. 3. The fitter, replacing your proposed fix for identical equations.
+The real problem in p10r-s1-test-10 is that the fitter can get stuck from an unlucky random start even on the true
+equation [...] Fitting once and sharing the result would hide that, and on real systems a stuck fit would make the
+learner throw away a correct equation. So: a. Measure first: refit the true equation of every judged held-out system
+(re-climb and q43r) several times from different random starts, and report how often a single fit fails to match its
+own recordings. Cost check first. b. Retry rule in the checker: if a fit doesn't match its own recordings, refit from
+several new random starts and keep the best before calling the equation wrong. Same rule for the reference, the found
+equation, and every equation. Propose the number of retries from (a), with its cost. Apply it once I approve, re-judge
+p10r-s1-test-10, and report whether earlier verdicts could change and what re-judging them would cost. c. The search:
+report what it does when a quick fit misses the recordings badly (not only narrowly). If it gives up, propose the same
+retry rule for the search, but don't apply it before I approve. 4. Plots, a standing rule from now on (add it to
+CLAUDE.md under Reporting): every plot page shows the true equations and the found equations at the top. For
+look-alikes, include the starting states where they fail worst. Redo the q43r plots this way, and explain two pages:
+page 5 [...] and page 13 [...]. Next trial: the final exam, step g of the ladder plan I set on 15 November: the
+existing reaction-network and flow test sets (test2, 40 systems per field), compared with step 2's results. Propose the
+design, pass rule and cost, write the pass rule in the log, and wait for my approval before launching. [Baseline
+first: re-judge step 2's results under the current definition; same protocol as step 2 (10 then 30 training systems
+per field, own solutions and own practice problems, no practice problems from the fields' generators, Reanalyse, tests
+at 10 and 30); arms blend and network from their final q43r checkpoints, fresh, and a made-up-systems control with
+matched training; 3 seeds; budgets 3,000 and Reanalyse 1,000, also report within 300 tries; report systems and
+equations solved, 3-term and 4-term equations separately, misses by type, tries per solve, first-search results, the
+28-system forgetting test after the exam; check and report any use of the test2 sets beyond step 2 and claim run 2; a
+retake after a new 4-term level must use newly drawn test systems.] Alongside: islands, a new idea from the papers, to
+see whether they solve the never-tried cases. Build it as a separate copy of the search so nothing the exam uses
+changes. The exam has priority on the server. [First a quick check with no search: for q43r's never-tried misses, how
+far down the network's list were the true terms, compared with solved systems? Report this before going on. Then the
+standard design: split the 3,000 tries into a few independent searches with different random streams, keep any
+verified solution; optionally restart weaker searches from the best partial equations of stronger ones; choose the
+number of searches on q43r's missed training systems; compare normal search against islands on q43r's held-out systems
+with the final q43r networks (blend, matched, network alone; 3 seeds) at equal total tries; measure held-out systems
+solved under the strict definition, never-tried misses and cost; pass rule in the log before running.]"*
+
+**Recorded and done (6 December, 08:55 UTC):**
+1. **Hindsight dropped for now; code kept, switched off.** It runs only in rungs whose arm list names it (only q43r
+   does), so no future rung uses it unless the owner turns it back on.
+2. **The 3-hourly check-in and the warning watcher are stopped** (the check-in disabled, not deleted; the watcher's
+   process group stopped). They restart only when a test is running.
+3. **The fitter:** the proposed "identical equation takes the reference's verdict" fix is withdrawn. Steps (a) measure,
+   (b) retry rule in the checker (proposal, then apply after approval), (c) report on the search, in that order.
+4. **Plots rule added to CLAUDE.md** (Reporting). The q43r plots are to be redone this way, with pages 5 and 13
+   explained.
+- **Next trial:** the final exam (step g); proposal, pass rule and cost to come, not launched before approval.
+- **Alongside:** islands, as a separate copy of the search; first the no-search rank check.
