@@ -13035,3 +13035,91 @@ solved under the strict definition, never-tried misses and cost; pass rule in th
    explained.
 - **Next trial:** the final exam (step g); proposal, pass rule and cost to come, not launched before approval.
 - **Alongside:** islands, as a separate copy of the search; first the no-search rank check.
+
+#### Item 3, the fitter: measurements, the cause in p10r-s1-test-10, and the retry rule (proposal; not applied)
+
+**(a) Measured** (`fit_retry_measure.py`, `fit_order_measure.py`; every judgeable held-out system of the re-climb and
+q43r: 510 systems, 1,410 equations; each true structure fitted exactly as the check fits a structure,
+`evaluate_structure`, each fit from a fresh fitter):
+- **Cost check:** 12 systems x 10 fits in 43 s on 12 workers; median 0.0 CPU-s per fit (most true structures fit at
+  the noise floor at once), 90th percentile 1.4-2 s.
+- **Random starts, terms in the listed order (30 fits per equation):** 104 of 42,300 single fits do not match their
+  own recordings (0.25%; 0.68% of whole-system fits). They come from 9 equations (fail 3-24 of 30 times each); 1,401
+  equations always match; none never matches. Every failing equation has two or more nonlinear terms; its ordinary fit
+  is close (rate error 8e-7 to 7e-4) and the thorough fit's random global search sometimes misses the basin.
+- **Term order (every order of each equation's terms, cold):** 24 of 5,709 cold fits fail (0.42%); 16 equations fail
+  in some orders, none in every order; 3 of 1,410 fail in the true structure's own listed order. Failures again only
+  with two or more nonlinear terms (2: 17 of 882 fits; 3: 7 of 84).
+- **The cause in p10r-s1-test-10 is the term order, not a random start.** The ordinary fit sweeps the nonlinear terms
+  one at a time in the listed order. In the order the search wrote the terms (vocabulary order) the cold fit lands in a
+  wrong basin (rate error 0.23, beyond the rescue threshold 0.1, so no thorough fit is tried); in the true structure's
+  listed order it fits to 3e-14. The search itself had found it exact because a search fit starts warm from its parent
+  structure's constants; the check fits cold.
+**(b) Proposed retry rule for the checker (every equation: the reference, the found equations, calibration refits):**
+when a fit does not match its own recordings, refit up to **5** more times, each with a new order of the terms and a
+new random stream, and keep the best; call the equation wrong only if none matches. Expected from (a): with 5 retries,
+about 0.07 (orders) to 0.35 (random starts) of the 1,410 true equations would still fail, against 24 single failures
+now. Cost: retries happen only on a failed fit; a fit costs a median 0.0 and at most a few CPU-s, against 70-300 s for
+a whole check, so the check's cost is unchanged within noise.
+- **Verdicts that could change:** 23 of 2,161 judged found solutions (17 systems) were counted wrong because the
+  check's refit missed the recordings; 29 references were called unjudgeable for the same reason (those systems were
+  replaced at vetting). Three lineage-rounds could tip: **q43r network seed 1 round 3** (22 of 30; 2 such solutions;
+  24 would give the network arm a second mastered seed, so the network arm would master q43r), q43r matched seed 1 round
+  1 (23; matched masters anyway; hindsight's verdict unchanged), q31r blend seed 1 round 1 (7 of 10; that lineage
+  mastered q31r later anyway). Re-judging all 23 solutions and 29 references: about 1-2 CPU-hours (minutes on the
+  server).
+- Example, q43r-s1-test-51 (plot page 13): its 5-term found equation's refit missed the recordings in the check; refit
+  in 12 other orders and random streams it matches them in 4 (rate 9e-13).
+**(c) The search when a quick fit misses badly:** a structure is fitted once (`evaluate`, warm from its parent): if the
+ordinary fit passes the gate (rate error at most 1e-3 near the noise floor, or at most 1e-2 with two or more nonlinear
+terms) it goes on to the precise stage; if it misses the gate but has two or more nonlinear terms and rate error at most
+0.1, it gets a thorough fit (the 24 November rescue); otherwise **the search gives up on that structure**: it is
+recorded as not exact, valued by its rate error, and never refitted (results are cached). **Proposed (not applied):
+the same retry for the search**: a structure with two or more nonlinear terms whose quick fit misses by more than 0.1
+is refitted cold in up to 2 other term orders (ordinary fits, about 0.04 s each) before being given up; if one comes
+within the gate or the rescue threshold, it continues as usual. Cost: at most 2 x 0.04 s per such structure, up to
+about 5% of a 3,000-try search if every structure qualified (the thorough fits it may unlock stay under the thorough
+cap). In q43r no held-out miss was "tried but the fit failed" (class b: 0), so the expected gain is small; it guards
+against a correct equation being thrown away.
+
+#### Item 4, the plots: pages 5 and 13 explained; plot code defect found
+
+- **Page 5** (blend seed 3, q43r-s3-test-45, look-alike): the found law uses |x2| where the truth has x2 (in dx3/dt).
+  x2 is negative in every recording (-5.0 to -1.5) and every test start (-6.6 to -1.7), so |x2| = -x2 there and the
+  found law, with the opposite coefficient, matches the truth to 1e-14 in one step (and at the 2,000 states). But from
+  19 of the 20 test starts the true trajectory carries x2 above zero within the horizon (at 9-87% of it, median 61%);
+  from that instant the |x2| term has the wrong sign, so the gap jumps from 1e-12 to 1e-3 at one instant in each start.
+  The look-alike verdict is right: the true system's own trajectories reach x2 > 0, so this is not the unreachable
+  values case CLAUDE.md exempts (|x| for an x that never changes sign along the system's trajectories).
+- **Page 13** (fresh seed 1, q43r-s1-test-51, look-alike): **the page drew no found law at all.** The plot code refits
+  the found structure as the check does; that refit (5 terms in dx3/dt) missed the recordings, so the code silently had
+  nothing to simulate and drew only the true system and the reference: that is why it looked as good as the reference.
+  The check judged that stuck refit: one step 1.3e-7 (bar 4.8e-11), 2,000 states 3.9e-5 (bar 9.9e-10), rollouts 1.3e-8
+  (bar 1e-9), recordings not matched. It is one of item 3's stuck fits (4 of 12 retries match the recordings); its
+  verdict will be re-judged under the retry rule once approved.
+- **Redone** (`plot_q43r_v2.py`): every page now prints the true equations and the found equations (refitted, with
+  constants) above the plots; a refit that misses the recordings is drawn as the check judged it and labelled so on the
+  page; look-alike pages show their 3 worst starts (largest rollout gap of the 20 test starts) beside 3 of the usual
+  draw; a miss shows the structures of the equations it did solve.
+
+#### Islands, quick check with no search (6 December): where the network ranked the true terms
+
+`islands_rank_check.py`: q43r round 1, every lineage's round-1 prior (network after training; blend-like arms with
+their library), ranks of each true term among the legal additions (vocabulary: median 3,850 terms). A proxy: ranks do
+not decide solving.
+
+| Equations | Point | True terms | Median rank | 75th percentile | Within top 10 | Within top 100 |
+|---|---|---|---|---|---|---|
+| never tried (85 equations) | empty start | 255 | 22 | 52 | 25% | 83% |
+| never tried | one short | 255 | 13 | 29 | 46% | 96% |
+| solved (600 equations) | empty start | 1,800 | 7 | 22 | 60% | 94% |
+| solved | one short | 1,800 | 1 | 2 | 93% | 100% |
+
+- The worst-ranked true term per equation, one short: median 30 for never-tried equations, 1 for solved ones; all true
+  terms within the top 10 for 12% of never-tried equations against 83% of solved ones; within the top 100 for 92%.
+- The same in every arm (never tried / solved, median one-short rank: blend 12 / 1, network 12 / 1, fresh 13 / 1,
+  hindsight 11 / 1, matched 14 / 1).
+- **Reading:** for never-tried misses the true terms are not deep in the list (almost all within the top 100) but not
+  at the top: a few ranks of 10-30 multiply into thousands of combinations, more than the search reaches by following
+  the network closely. A wider spread of independent searches (islands) could plausibly reach them; awaiting the
+  owner before going on, as asked.
