@@ -12956,3 +12956,8 @@ no errors, no paused lineages; longest single candidate evaluation 19 CPU-s.** F
 | match | 3 | 1 | 9 | 2 (2) | 0 | 7 | 0 | 0 |
 
 All arms and rounds: systems missed 276; never-tried equations 204; fit failed 0; look-alikes with different terms 97, same terms 0; clock anomalies 0
+- **Plots after q43r (owner, 1 Dec, item 6): done** (6 December, 02:48 UTC). `docs/figures/q43r_trajectories.pdf`, 22
+  pages: contents, the first-search summary (now with q43r), and 20 held-out cases drawn at random with a fixed seed per
+  arm (no hand-picking): for each of the five arms, 2 solved (last round), 1 look-alike, 1 miss; same page format as the
+  re-climb plots (true system, found law refitted, true equation refitted on the same recordings, gap on a log scale with
+  the rollout pass threshold). Script: `plot_q43r.py`.
