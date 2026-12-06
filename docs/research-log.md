@@ -13123,3 +13123,80 @@ not decide solving.
   at the top: a few ranks of 10-30 multiply into thousands of combinations, more than the search reaches by following
   the network closely. A wider spread of independent searches (islands) could plausibly reach them; awaiting the
   owner before going on, as asked.
+
+### Proposal: the final exam (step g), for approval (6 December; nothing launched)
+
+**Checks done first.**
+- **Which test sets, and who used them** (every output file searched for the systems' ids): **test2** (40 per field,
+  seeds "g2h-test2-{field}-k") was used only by claim run 2 (`g2h/run2/test`, and its bar (a′′) on the true structures
+  in `g1/bar_a`); a replication on it was proposed on 11 November but skipped by the owner. **Step 2 did not use test2**:
+  it drew its own 40 per field, **test3** (seeds "g2h-test3-{field}-k"), used only by step 2 (`g2h/step2/test`). Neither
+  set has been used by anything else. **Proposed: the exam uses test3**, so it is compared with step 2 on the same
+  systems (the owner's message names test2; to confirm).
+- **Baseline: step 2 re-judged under the current definition** (`step2_rejudge.py`; option B, retroactive rule for
+  systems drawn before 23 November: each test start counted while the true system stays bounded). **Unjudgeable: 0 of
+  40 reaction networks, 0 of 40 flows.** Whole systems solved under option B (of 40, after 10 / 30 tasks; step 2's
+  budget, 300 tries per equation):
+
+  | Field | Blend s1 / s2 | Network s1 / s2 | Made-up control s1 / s2 | Fresh s1 / s2 |
+  |---|---|---|---|---|
+  | reaction networks | 0 / 0, 0 / 0 | 0 / 0, 1 / 5 | 0 / 0, 0 / 0 | 0 / 0, 1 / 0 |
+  | flows | 0 / 0, 1 / 1 | 0 / 0, 0 / 1 | 0 / 0, 0 / 0 | 0 / 0, 0 / 0 |
+
+  (each cell: after 10 tasks for seeds 1, 2, then after 30 tasks for seeds 1, 2). Equations solved on the recordings
+  (a proxy) at 30 tasks: reaction networks 3-term 26-47 of 64, 4-term 18-47 of 96; flows 3-term 29-44 of 76, 4-term
+  28-37 of 84. Option B confirmed every whole system solved on the recordings but one (made-up control, flows seed 2).
+- **Cost check** (`exam_cost_check.py`; 4 training systems per field, 300 tries; final q43r blend and network seed 1,
+  and a fresh network): learner priors 0.3-0.45 CPU-s per try (400-530 CPU-s per system at 300 tries), solving 3-6 of
+  5-11 equations per field; fresh 0.03 CPU-s per try, none solved.
+
+**Design (one change from step 2's protocol: the starting points; budgets as now).**
+- **Fields:** reaction networks and flows, each its own lineage from the starting checkpoint (as in step 2).
+- **Arms, 3 seeds each:** blend and network alone from their final q43r checkpoints (seed s from seed s); a fresh
+  network; a **made-up-systems control** (below). 4 arms x 3 seeds x 2 fields = 24 lineages.
+- **Per lineage (step 2's schedule):** wake on its own 30 of the field's 100 training systems, in its own order (the
+  same draw for every arm of a seed): tasks 1-10, then learning (own solutions replayed and **its own practice
+  problems only**: 1,000 per round built from its own solutions, as on the ladder; no practice problems from the
+  fields' generators and no teacher dreams from any generator), 4,500 updates per round for every arm, library rebuild
+  (blend-like arms), Reanalyse (unsolved training tasks at 1,000 tries), **test at 10 tasks**; then tasks 11-30, the
+  same, **test at 30 tasks**.
+- **Budgets:** 3,000 tries per equation (thorough cap 600) for wakes and tests; Reanalyse 1,000 (cap 200); the CPU
+  time limit 18,000 s per equation as a safety net (hits are anomalies). Systems solved within 300 tries are reported
+  too (step 2's budget).
+- **Judging:** option B on test3 (retroactive rule: these systems were drawn before 23 November), every solution found
+  on the recordings; with the checker's retry rule (item 3b) if approved before launch.
+- **The made-up-systems control, with matched training:** a fresh network of the same architecture trained for the
+  same number of updates as the matching learner seed's whole history (counted from its lineage: seed 1's blend history
+  is 81,000 updates over the re-climb and q43r, plus its curriculum's), stage by stage in the same order of sizes (2,
+  then 3, then 4 variables; the same terms per equation as each rung), on made-up systems: drawn with the ladder
+  generator's sizes, with each equation's terms drawn at random from the whole vocabulary instead of from the pieces,
+  simulated and turned into examples exactly as practice problems are. For the exam it runs blend-like, with a library
+  built from its made-up systems' true structures, matched in number to the blend's library, so it differs from the
+  blend arm only in what its experience contained.
+- **Afterwards:** the 28-system forgetting test on all 24 final checkpoints.
+
+**Pass rule (written before any run).**
+- **Exam passed in a field:** a learner arm (blend or network alone) solves, under option B, at least 80% of the field's
+  judgeable test systems (32 of 40) at 30 tasks in at least 2 of 3 seeds (the rung mastery rule).
+- **Transfer (an accumulation claim; CLAUDE.md requires the made-up control):** in a field, a learner arm shows
+  transfer if, at 30 tasks, it solves more test systems under option B than the fresh network and more than the
+  made-up control in at least 2 of 3 seeds, and fewer in none. Secondary, reported either way: equations solved, a
+  paired sign test over test equations solved by only one of the two arms, seeds pooled (p at most 0.05; 0.01-0.05
+  confirmed by a rerun); the same at 10 tasks; first-search training systems solved before any training on the field.
+- **Against step 2** (reported, not ruled: different starting points and budget): systems and equations solved at 10
+  and 30 tasks within 300 tries and within 3,000, against step 2's re-judged baseline above.
+- **Reported:** whole systems and equations solved; 3-term and 4-term equations separately; misses by type (never
+  tried, fit failed, look-alike with the same or different terms); tries per solve; clock hits per arm.
+- **If 4-term equations are the main failure** and a level for them is added later, the retake uses newly drawn test
+  systems from the same generators (owner, 6 December).
+
+**Cost (estimates from the cost check and q43r; about 36 workers, GPUs as free).**
+- Searches: about 3,000 learner-prior searches at 3,000 tries (wakes, tests, Reanalyse) at about 3,000-6,000 CPU-s
+  each, plus the fresh arm's cheaper first searches: about 10-14 million CPU-s, **3.5-4.5 days**.
+- Practice problems: 1,000 per round per lineage, 48 rounds, at about 85-250 CPU-s each on a busy machine: **1-2 days**
+  of CPU, partly overlapping the searches.
+- The made-up control's matched history: about 12-16 hours (training on 3-4 GPUs; made-up practice problems drawn
+  once per stage and reused).
+- The forgetting test after the exam: about 8-10 hours.
+- **In all about 5-8 days.** Two ways to shorten it if wanted: 100 own practice problems per round as step 2 used
+  (saves about 1-1.5 days), or the 10-task test at 300 tries (step 2's budget; saves about 1 day).
