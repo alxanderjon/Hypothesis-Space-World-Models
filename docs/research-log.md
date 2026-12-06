@@ -12985,3 +12985,5 @@ All arms and rounds: systems missed 276; never-tried equations 204; fit failed 0
   first search (36–44 of 50 training systems against fresh's 0), not as more systems solved after training.
 - **q43r is complete** (6 December, 06:05 UTC): mastered by blend and matched (and fresh); no drop-off. Next trial
   awaits the owner.
+- **Owner, 6 December:** *"stop the 3 hour check in for now"*. The 3-hourly q43r check-in is paused (disabled, not
+  deleted; it can be turned back on). The status watcher (`q43r_watch.sh`) is still running and idle.
