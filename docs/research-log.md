@@ -12896,3 +12896,63 @@ hit, pause that part and report. Otherwise keep running unless I say stop. Every
   find solutions sooner; if anything the reverse, not significant.
 - **Primary (b)** (the 28-system forgetting set on the final networks) follows after q43r; it cannot change the verdict.
 - `q43r_verdict.py` now reads round 1 from the round's own files, so it runs before lineages finish later rounds.
+
+### q43r: results (6 December 2026, 02:34 UTC)
+
+**What was tested:** q43r (4 variables, 3 terms per equation, all ten pieces; strict systems, 30 judgeable held-out per
+seed) with five arms (blend, network, fresh, hindsight, matched), 3 seeds, up to 3 rounds; solved means option B.
+Ladder run 3 December 21:47 UTC to 6 December 02:33 UTC (after the rerun of clock-stopped equations). **No clock hits,
+no errors, no paused lineages; longest single candidate evaluation 19 CPU-s.** Full report: `docs/q43r_report.txt`.
+
+**Held-out systems solved under option B per round** (of 30; mastery: 24 in 2 of 3 seeds):
+
+| Arm | Seed 1 | Seed 2 | Seed 3 | Masters q43r |
+|---|---|---|---|---|
+| blend | 21, 23, 22 | 25 | 24 | yes |
+| matched | 23, 25 | 23, 17, 21 | 24 | yes |
+| fresh | 21, 24 | 24 | 20, 24 | yes (3 of 3) |
+| network | 22, 19, 22 | 24 | 20, 17, 18 | no (1 of 3) |
+| hindsight | 20, 14, 14 | 25 | 18, 14, 16 | no (1 of 3) |
+
+- **The rung is mastered** (blend and matched among the learner arms); no drop-off.
+- **Hindsight (owner's rule):** primary (a) no measurable effect (round 1: 20 / 25 / 18 against matched 23 / 23 / 24);
+  secondary: median tries 28 against 20 on 224 equations solved by both, one-sided sign test p = 0.96. Primary (b)
+  follows from the forgetting test after q43r. In later rounds hindsight declined in both seeds that did not master
+  (to 14–16 of 30), with few usable hindsight dreams (55–141 per round in rounds 2–3, from the few training systems left
+  unsolved) and never-tried misses rising (to 13–15 per lineage); its held-out tries per solution rose (seed 1: 38, 67,
+  42; seed 3: 44, 49, 63). Hindsight training on a small, shrinking dream set appears to narrow what the network
+  proposes (an interpretation; not separately tested).
+- **Network alone:** later rounds did not help (seed 1: 22, 19, 22; seed 3: 20, 17, 18), with many look-alikes (12–13
+  per round across its seeds). The network arm missed q43r as it missed cr.
+- **Misses, all arms and rounds:** 276 held-out systems missed; 204 equations never tried (the true structure was in the
+  system's vocabulary every time); 0 fits failed; 97 look-alikes, all with different terms (0 same terms); 0 clock
+  anomalies. **Never-tried misses are common again at q43r** (from q31r to q41r almost all misses were look-alikes): at 4
+  variables with 3 terms the networks' proposals often do not reach the true structure within 3,000 tries.
+- **First searches (check 2):** learners solved 36–44 of 50 training systems before any training on the rung, fresh 0.
+- **Tries (pass rule b, a proxy):** paired held-out tries fall across rounds for network 3 of 3, fresh 3 of 3, blend 2 of
+  3, matched 2 of 3, hindsight 1 of 3.
+- **Timeline:** rerun of clock-stopped equations 3.3 h (estimate 5); round 1 learning 23.4 h (estimate 7; warning 5,
+  reported); round 1 tests 7.5 h (12); Reanalyse 0.7 h (4); rounds 2–3 21 h (20).
+- **Next (running):** the forgetting test after q43r (the 28-system set on all 15 final checkpoints; hindsight's primary
+  (b)); trajectory plots of 20 cases (4 per arm, fixed seed) to `docs/figures/q43r_trajectories.pdf`.
+
+**Misses by arm and round** (`q43r_misses.py`; systems missed, seeds pooled):
+
+| Arm | Round | Seeds | Systems missed | Never-tried equations (true structure in vocabulary) | Fit failed | Look-alikes, different terms | Look-alikes, same terms | Clock anomalies |
+|---|---|---|---|---|---|---|---|---|
+| blend | 1 | 3 | 20 | 11 (11) | 0 | 10 | 0 | 0 |
+| blend | 2 | 1 | 7 | 7 (7) | 0 | 1 | 0 | 0 |
+| blend | 3 | 1 | 8 | 6 (6) | 0 | 3 | 0 | 0 |
+| net | 1 | 3 | 24 | 12 (12) | 0 | 12 | 0 | 0 |
+| net | 2 | 2 | 24 | 12 (12) | 0 | 13 | 0 | 0 |
+| net | 3 | 2 | 20 | 8 (8) | 0 | 12 | 0 | 0 |
+| fresh | 1 | 3 | 25 | 21 (21) | 0 | 6 | 0 | 0 |
+| fresh | 2 | 2 | 12 | 11 (11) | 0 | 2 | 0 | 0 |
+| hind | 1 | 3 | 27 | 29 (29) | 0 | 5 | 0 | 0 |
+| hind | 2 | 2 | 32 | 31 (31) | 0 | 4 | 0 | 0 |
+| hind | 3 | 2 | 30 | 33 (33) | 0 | 3 | 0 | 0 |
+| match | 1 | 3 | 20 | 12 (12) | 0 | 9 | 0 | 0 |
+| match | 2 | 2 | 18 | 9 (9) | 0 | 10 | 0 | 0 |
+| match | 3 | 1 | 9 | 2 (2) | 0 | 7 | 0 | 0 |
+
+All arms and rounds: systems missed 276; never-tried equations 204; fit failed 0; look-alikes with different terms 97, same terms 0; clock anomalies 0
