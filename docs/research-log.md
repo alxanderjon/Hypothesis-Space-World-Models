@@ -12961,3 +12961,27 @@ All arms and rounds: systems missed 276; never-tried equations 204; fit failed 0
   arm (no hand-picking): for each of the five arms, 2 solved (last round), 1 look-alike, 1 miss; same page format as the
   re-climb plots (true system, found law refitted, true equation refitted on the same recordings, gap on a log scale with
   the rollout pass threshold). Script: `plot_q43r.py`.
+
+#### The forgetting test after q43r, and hindsight's final verdict (6 December 2026, 06:05 UTC)
+
+- **What it measures:** the 28-system set (2 held-out systems from each re-climb level) searched by every arm's final
+  q43r checkpoint (15; fresh for reference) at 3,000 tries, every solution judged under option B. 420 searches in 3.25 h,
+  judged in 15 min, no judged row at the 1-hour cap, no clock stop. Full report: `docs/forget_q43r.md`.
+- **Solved of 28** (seeds 1 / 2 / 3): blend 24 / 23 / 23 (q41r: 23 / 23 / 22); network 21 / 22 / 21 (q41r: 24 / 23 /
+  22); fresh 26 / 23 / 24; hindsight 24 / 24 / 20; matched 25 / 23 / 24. Misses almost all look-alikes. Median tries per
+  solve: blend 6–11, network 6–10, matched 6–8, hindsight 8–19, fresh 10–14.
+- **Hindsight's primary (b)** (hindsight at least as many as matched in every seed): **does not hold** (24 against 25,
+  24 against 23, 20 against 24); the mirror does not hold either. **Final verdict under the owner's rule: no measurable
+  effect** (primary (a): hindsight more in 1 seed, fewer in 2; primary (b): mixed; secondary: no evidence of fewer
+  tries, p = 0.96).
+- **Forgetting events at q43r** (a system the lineage solved at its own level, now lost or needing more than twice the
+  tries and at least 20 more; hindsight and matched against blend's history, which they share): 71 in all, 30 lost and
+  41 more tries. By lineage: hindsight 11 / 5 / 11 (8 lost), network 7 / 4 / 7 (13 lost), blend 4 / 7 / 3 (4 lost),
+  matched 3 / 5 / 4 (5 lost). Hindsight forgot the most (27 against matched's 12 from the same starting history); the
+  network arm lost the most systems outright.
+- **Accumulation, read plainly:** after q43r the fresh network (no history; trained only on q43r's teacher and own
+  practice problems) solves as many of the 28 earlier-level systems as the learners (23–26 against 20–25), with more
+  tries per solve (10–14 against 6–11). The learners' experience shows as fewer tries and as the head start on q43r's
+  first search (36–44 of 50 training systems against fresh's 0), not as more systems solved after training.
+- **q43r is complete** (6 December, 06:05 UTC): mastered by blend and matched (and fresh); no drop-off. Next trial
+  awaits the owner.

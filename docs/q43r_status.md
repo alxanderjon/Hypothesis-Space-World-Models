@@ -1,7 +1,7 @@
 # q43r status
 
-**Time:** 2026-12-06 03:09 UTC  
-**Current stage:** Report and forgetting test  
+**Time:** 2026-12-06 06:08 UTC  
+**Current stage:** none running  
 **Disks:** /SSD (outputs): 12 GB free; /home (training files): 41 GB free  
 **Errors:** none  
 **Longest single candidate evaluation seen:** 19 CPU-s (hind-s1 r1 Reanalyse; 6 terms)  
@@ -51,4 +51,4 @@ Equations stopped by the time limit (all searches since the relaunch; hindsight 
 | Round 1 held-out tests | 12.0 | 2026-12-04 21:12 UTC | 7.5 h | done |
 | Round 1 Reanalyse | 4.0 | 2026-12-05 04:44 UTC | 0.7 h | done |
 | Rounds 2-3 | 20.0 | 2026-12-05 05:29 UTC | 21.1 h | done |
-| Report and forgetting test | 7.0 | 2026-12-06 02:33 UTC | 0.6 h | running |
+| Report and forgetting test | 7.0 | 2026-12-06 02:33 UTC | 3.5 h | done |
