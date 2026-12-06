@@ -13200,3 +13200,8 @@ not decide solving.
 - The forgetting test after the exam: about 8-10 hours.
 - **In all about 5-8 days.** Two ways to shorten it if wanted: 100 own practice problems per round as step 2 used
   (saves about 1-1.5 days), or the 10-task test at 300 tries (step 2's budget; saves about 1 day).
+- **q43r plots redone** (6 December, 10:09 UTC): `docs/figures/q43r_trajectories.pdf`, 21 pages (contents, then the
+  same 20 cases in the standing format). The pages the owner asked about are now page 4 (formerly 5: the |x2|
+  look-alike, gap jumping where x2 crosses zero) and page 12 (formerly 13: the found law drawn, labelled "this refit
+  does NOT match the recordings"; its gap rises past the rollout threshold while the reference stays near 1e-13). The
+  first-search summary page of the earlier version is left out (it is in git history and in the q43r report).

@@ -252,10 +252,17 @@ def main():
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
     from matplotlib.backends.backend_pdf import PdfPages
+    import pickle
+    import matplotlib.pyplot as plt
     workers, out = int(sys.argv[1]), Path(sys.argv[2])
-    entries = PQ.pick_per_arm()
-    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
-        cases = list(ex.map(case_job, [(RUNG, e) for e in entries]))
+    cache = LD.G2H / "plot_q43r_v2_cases.pkl"
+    if cache.exists():
+        cases = pickle.loads(cache.read_bytes())
+    else:
+        entries = PQ.pick_per_arm()
+        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as ex:
+            cases = list(ex.map(case_job, [(RUNG, e) for e in entries]))
+        cache.write_bytes(pickle.dumps(cases))
     PR.ARMS = PQ.ARMS5
     with PdfPages(out) as pdf:
         lines = ["q43r trajectory plots (redone 6 December 2026 in the standing format). Cases drawn at random with a fixed seed per arm.",
@@ -264,10 +271,10 @@ def main():
                  "from the true trajectory on a log scale, rollout pass threshold dashed red. Look-alikes: 3 worst starts first.", ""]
         for i, c in enumerate(cases):
             lines.append(f"page {i + 2}: {c['kind']:10s} {c['id']:20s} {c['arm']:6s} seed {c['seed']} round {c['round']}")
-        fig = matplotlib.pyplot.figure(figsize=(11, 8.5))
+        fig = plt.figure(figsize=(11, 8.5))
         fig.text(0.03, 0.97, "\n".join(lines), va="top", ha="left", family="monospace", fontsize=8)
         pdf.savefig(fig)
-        matplotlib.pyplot.close(fig)
+        plt.close(fig)
         for c in cases:
             page(pdf, c)
     print(f"wrote {out} ({out.stat().st_size / 2 ** 20:.1f} MB, {len(cases) + 1} pages)")
