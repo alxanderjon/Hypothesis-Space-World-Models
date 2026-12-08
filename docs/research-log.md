@@ -13471,3 +13471,25 @@ training of mine per GPU; never touch another user's processes; nvidia-smi befor
 with each training. Implemented in `exam_ctrl.FreeGPUs` (used by the exam and the made-up control's history; lock files
 count the shared GPUs across both processes). The smoke test was stopped (my own process groups), the allocator changed,
 and the smoke test restarted at 03:28 UTC (its finished searches reused).
+
+### The final exam: smoke test passed; launched 8 December 04:14 UTC
+
+**Smoke test** (restarted 03:28 UTC with GPU sharing; 1 field, 1 seed, the 4 arms, budgets 100/50/20 tries, 4 practice
+problems, 10 updates per training): **passed**. Every arm ran both rounds without an error: searches (with the search
+retry counted in the records), own practice problems (21 of 24 usable), trainings (all on GPUs shared with another
+user's job under the owner's standing rule: GPUs 2, 4 and 5, each 8-29% used with 13.5-14.3 GB free), library rebuilds
+(blend and made-up control), Reanalyse, tests and the check under the definition; the made-up control's history (5
+training phases, its library and state) and its lineage, run blend-like. The fresh network solved nothing at 100 tries
+and skipped training as designed. The report and status scripts ran on the smoke's files.
+- Seen in the smoke test: a lineage's first library rebuild canonicalizes all of its ~778 solved systems' equations at
+  once (the ladder did the same at each rung's first learning); those jobs fill the shared pool for some minutes and the
+  other lineages' searches wait behind them. Shared by a seed's two field lineages, so it happens 6 times (blend and
+  made-up control, 3 seeds each); expected about 40 minutes of pool time in all.
+
+**Launched 04:14 UTC** (`exam_launch.sh`; `W=30 WC=12`): the exam's 24 lineages on 30 worker processes (exam.py,
+process group 39661) and the made-up control's matched history on 12 (exam_ctrl.py, process group 39662), each under the
+2 GB disk guard; G2H_TIME_CAP 72,000 CPU-s per system (18,000 per equation, the safety net); trainings on free GPUs, or
+sharing at most 2 with room (at least 12 GB free and at most 60% used). The 3-hourly check-ins (status page
+docs/exam_status.md) and the warning watcher (exam_watch.sh, g2h/exam/alerts.log) restarted with it. The islands'
+choice of K runs alongside at nice 10. Estimates from the proposal: 5-8 days; the made-up control's lineages start when
+its history is done (about 240 CPU-hours and 63 trainings).

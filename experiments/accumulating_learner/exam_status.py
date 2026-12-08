@@ -7,7 +7,7 @@ results so far, practice problems and trainings, GPU waits, disk space, errors, 
  (2) first searches (round 1, before any training on the field): WARNING if a learner arm (blend, network alone)
      solves fewer training systems than the fresh network in every seed of a field (a broken prior);
  (3) practice problems and training: about 1,000 own practice problems per round; WARNING below 500 with examples, any
-     training error, or a training waiting more than 6 hours for a completely free GPU;
+     training error, or a training waiting more than 6 hours for a GPU (free, or shared under the owner's standing rule);
  (4) tests: WARNING if a test search did not finish, or an arm's look-alikes exceed 38% of its held-out solutions exact
      on the recordings (the re-climb's highest rate);
  (5) errors: WARNING on any traceback or lineage error in the logs.
@@ -104,10 +104,12 @@ def main():
                  f"Last line: {clog.strip().splitlines()[-1][:200] if clog.strip() else '-'}")
     own = re.findall(r"exam-\S+ (\S+) (learn\d): (\d+) piece-balanced own dreams .*?\((\d+) with examples; (\d+) examples\)", log)
     trained = re.findall(r"exam-\S+ (\S+) (learn\d): trained (\d+) steps on (\d+) examples", log)
-    waits = re.findall(r"^\[([^\]]+)\] (.*): no completely free GPU; waiting", log + "\n" + clog, re.M)
+    waits = re.findall(r"^\[([^\]]+)\] (?:ctrl: )?(.*): no GPU free and none with room to share; waiting", log + "\n" + clog, re.M)
+    shares = re.findall(r"sharing GPU (\d+) with another user's job", log + "\n" + clog)
     lines += ["", "## Practice problems and trainings", "",
               f"Own practice-problem batches: {len(own)}; with examples per batch: {', '.join(x[3] for x in own) or '-'}. "
-              f"Trainings done: {len(trained)} (exam) and {len(phases)} (control history)."]
+              f"Trainings done: {len(trained)} (exam) and {len(phases)} (control history); on a GPU shared with another "
+              f"user's job (the owner's standing rule): {len(shares)}."]
     errs = len(re.findall(r"Traceback|ERROR|CUDA out of memory|^\w*Error: ", log + runlog + clog + blog, re.M))
     du = {p: shutil.disk_usage(p).free / 2 ** 30 for p in ("/SSD", "/home/alex")}
     lines += ["", f"Disk free: /SSD {du['/SSD']:.1f} GB, home {du['/home/alex']:.1f} GB (guard: 2 GB).", "", "## Checks", ""]
@@ -131,7 +133,7 @@ def main():
     still_waiting = len(waits) > 0 and not trained and not phases
     check(3, not low and errs == 0 and not (long_wait and still_waiting),
           f"practice batches under 500 with examples: {len(low)}; errors in the logs: {errs}; GPU waits logged {len(waits)}"
-          + (" (a training has waited over 6 hours for a completely free GPU)" if long_wait and still_waiting else ""))
+          + (" (a training has waited over 6 hours for a GPU)" if long_wait and still_waiting else ""))
     share = {a: look[a] / exact_rec[a] for a in ARMS if exact_rec[a]}
     check(4, not_done == 0 and all(v <= 0.38 for v in share.values()),
           "look-alike share of held-out solutions exact on the recordings: "
