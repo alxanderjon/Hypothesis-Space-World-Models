@@ -13493,3 +13493,25 @@ sharing at most 2 with room (at least 12 GB free and at most 60% used). The 3-ho
 docs/exam_status.md) and the warning watcher (exam_watch.sh, g2h/exam/alerts.log) restarted with it. The islands'
 choice of K runs alongside at nice 10. Estimates from the proposal: 5-8 days; the made-up control's lineages start when
 its history is done (about 240 CPU-hours and 63 trainings).
+
+### Owner, 8 December: a lineage whose own pieces make few usable practice problems practises on what it has
+
+**What happened (exam, round 1).** Two fresh-network lineages stopped before their first training: reaction networks
+seed 1 at 11:00 UTC (its first search solved 2 of 40 training equations, using 4 distinct terms in 2 kinds of piece;
+3 of its 1,000 practice problems were usable, 56 examples) and seed 3 at 17:04 UTC (5 terms in 2 kinds; 13 usable, 222
+examples). Practice problems are built only from a lineage's own solved pieces; 4-variable systems with 3-4 terms per
+equation drawn from 4-5 terms nearly all blow up. The ladder's check for a broken practice batch (fewer than 2 examples
+per problem drawn, meant to catch a broken worker pool, where every lineage's batch fails at once) stopped them. Not a
+broken pool: fresh seed 2 (5 terms in 3 kinds) got 635 of 1,000 in the same run and trained. The warning watcher
+flagged the first at 11:04; it was reported at the 12:09 check-in (the live alert watch had stopped at its time limit),
+the second at once.
+
+*"I'll go with your recommendation and practice on what it has solved."*
+
+Recorded (standing for the exam): a lineage whose own pieces make few usable practice problems trains on what it has:
+its replay plus the practice problems that were usable (here 3 and 13). The check still stops a batch with no usable
+problem at all. The two lineages resume in their own process (`exam_resume.py`, `exam_resume.sh`; ladder.dream_map is
+replaced there by the same function with this rule), because the running exam's workers reload exam.py and ladder.py;
+their cached searches are reused and their practice problems drawn again with the same seeds (the same ones usable;
+about 4-6 hours of one practice pool each). Any later lineage stopped by this check with some usable problems is
+resumed the same way. The status page counts a lineage error as resolved once the lineage is resumed.

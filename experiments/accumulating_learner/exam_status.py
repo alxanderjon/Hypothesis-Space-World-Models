@@ -105,15 +105,25 @@ def main():
     states = re.findall(r"ctrl: s(\d): state written", clog)
     lines.append(f"Training phases done: {len(phases)} of 63 (21 per seed); states written: {sorted(set(states)) or 'none'}. "
                  f"Last line: {clog.strip().splitlines()[-1][:200] if clog.strip() else '-'}")
-    own = re.findall(r"exam-\S+ (\S+) (learn\d): (\d+) piece-balanced own dreams .*?\((\d+) with examples; (\d+) examples\)", log)
+    own = re.findall(r"exam-(\S+) (\S+) (learn\d): (\d+) piece-balanced own dreams .*?\((\d+) with examples; (\d+) examples\)", log)
     trained = re.findall(r"exam-\S+ (\S+) (learn\d): trained (\d+) steps on (\d+) examples", log)
     waits = re.findall(r"^\[([^\]]+)\] (?:ctrl: )?(.*): no GPU free and none with room to share; waiting", log + "\n" + clog, re.M)
     shares = re.findall(r"sharing GPU (\d+) with another user's job", log + "\n" + clog)
     lines += ["", "## Practice problems and trainings", "",
-              f"Own practice-problem batches: {len(own)}; with examples per batch: {', '.join(x[3] for x in own) or '-'}. "
+              f"Own practice-problem batches: {len(own)}; with examples per batch: {', '.join(x[4] for x in own) or '-'}. "
               f"Trainings done: {len(trained)} (exam) and {len(phases)} (control history); on a GPU shared with another "
               f"user's job (the owner's standing rule): {len(shares)}."]
-    errs = len(re.findall(r"Traceback|ERROR|CUDA out of memory|^\w*Error: ", log + runlog + clog + blog, re.M))
+    # lineage errors (one ERROR line each in progress.log); resolved once the lineage is resumed after it (exam_resume.py,
+    # owner, 8 Dec); plus tracebacks of the control's history and of the resume process
+    rlog = (EXAM / "resume.log").read_text() if (EXAM / "resume.log").exists() else ""
+    lin_err = re.findall(r"^\[([^\]]+)\] exam (\S+) (\S+): ERROR", log, re.M)
+    resumed = [(m.group(1), n) for m in re.finditer(r"^\[([^\]]+)\] exam_resume: resuming (.*?) in their own process", log, re.M)
+               for n in m.group(2).split(", ")]
+    open_err = [e for e in lin_err if not any(t_ > e[0] and n_ == f"{e[1]}/{e[2]}" for t_, n_ in resumed)]
+    errs = len(open_err) + len(re.findall(r"Traceback|CUDA out of memory", clog + blog + rlog))
+    if lin_err:
+        lines.insert(4, f"Lineage errors: {len(lin_err)} ({len(lin_err) - len(open_err)} resolved by resuming the lineage, "
+                        f"owner 8 Dec: practice on what it has solved).")
     du = {p: shutil.disk_usage(p).free / 2 ** 30 for p in ("/SSD", "/home/alex")}
     lines += ["", f"Disk free: /SSD {du['/SSD']:.1f} GB, home {du['/home/alex']:.1f} GB (guard: 2 GB).", "", "## Checks", ""]
 
@@ -131,7 +141,8 @@ def main():
             if len(pairs) == len(SEEDS) and all(x < y for x, y in pairs):
                 bad.append(f"{NAMES[a]} in {f}")
     check(2, not bad, f"first searches: learner arms below the fresh network in every seed: {', '.join(bad) or 'none'}")
-    low = [x for x in own if int(x[3]) < 500]
+    resumed_names = {n_ for _, n_ in resumed}                    # owner, 8 Dec: a low yield there is accepted
+    low = [x for x in own if int(x[4]) < 500 and f"{x[0]}/{x[1]}" not in resumed_names]
     long_wait = [w for w in waits if (time.time() - datetime.strptime(w[0], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()) > 6 * 3600]
     still_waiting = len(waits) > 0 and not trained and not phases
     check(3, not low and errs == 0 and not (long_wait and still_waiting),
