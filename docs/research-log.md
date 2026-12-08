@@ -13409,3 +13409,53 @@ for solved equations, the tries each took (in the island that found it, and in a
    systems than one search with all their tries. If (d) solves as many, more tries do what islands do.
 4. **Recommendation rule:** islands are recommended for later tests only if 1 and 3 pass; the restart only if 2 passes as
    well. Reported either way: never-tried misses left, CPU and clock time per extra system solved, tries per solve.
+
+### The search retry is in; the exam is built; its smoke test waits for a free GPU (8 December)
+
+**The search retry** (`search_g1.py`, standing from now on; the islands' copy has it too). In `EquationSearchL1.evaluate`:
+a structure with two or more terms with constants whose quick fit misses badly (rate error above the rescue threshold
+0.1, or no fit at all) is refitted cold in up to 2 other orders of its terms (the terms with constants in reverse order,
+then rotated by one; the others keep their places; two such terms have only one other order) before it is given up; the
+best fit is kept with its terms back in the structure's own order; a refit that comes within the threshold ends the
+retries and the structure goes on as usual (gate, thorough fit). Each equation's record now counts the refits, those
+that came within the threshold, and their seconds (`ladder.timing_of`).
+- **Quick check** (`search_retry_check.py`; 8 q43r training systems, the final blend of seed 1, 300 tries per equation,
+  retry off then on): about 1 structure in 100 qualifies (104 refits in 9,600 tries); 5 of those refits came within
+  the threshold; the refits took 0.3% of the search's CPU time. Equations solved: 29 of 32 both ways (none gained or
+  lost here). CPU per try rose from 0.27 to 0.37 s, but that is the machine: on the 12 equations where the retry never
+  triggered the two searches were identical try for try and still took 1.40 times the CPU (the second half ran while
+  the islands' choice of K, 20 processes, had started). **Cost of the retry itself: about 0.3% of a search.**
+
+**The exam's code** (approved design; nothing new beyond what the proposal names):
+- `exam.py`: the 24 lineages on `ladder.Lineage` (search, learning with piece-balanced own practice problems only, 1,000
+  per round with 3-4 terms per equation, replay of the lineage's solved equations, 4,500 updates, library rebuild for the
+  blend and the made-up control, Reanalyse at 1,000 tries on the field's unsolved tasks, the test at 3,000 tries judged
+  under option B with ROLLOUT_FULL=0, miss classes). Tasks: step 2's draw, `random.Random("step2-<field>-s<seed>")`, 30 of
+  the field's 100 training systems (seed 3 by the same rule). The blend and the network alone start from their final
+  q43r states (solved systems, network, library); their earlier training examples are reused, not rebuilt. A lineage
+  with nothing solved yet (a fresh network after a fully missed first search) has nothing to train on and skips that
+  round's training (logged).
+- `exam_ctrl.py`: the made-up control's matched history. Plan per seed (from the blend lineage's own record): seed 1,
+  82,500 updates in 21 training phases (curriculum levels 1-3 at 500, then cL5s to q43r at 4,500 per round), 775
+  made-up "solved" systems (1,998 equations; the blend has solved 1,987); seeds 2 and 3 the same way (82,500 and 73,500
+  updates). **Cost check of the made-up draw** (12 per size): 2 variables 6-10 CPU-s per accepted problem; 3 variables
+  10-14 s; 4 variables with 1-2 terms 19 s; **4 variables with 3 terms: only 2 of 12 accepted within 200 draws** (most
+  made-up 4-variable systems with three terms per equation blow up). Drawn as practice problems are (200 draws per job),
+  the control would get about a sixth of the blend's practice problems at q43r. **So each stage draws until the
+  blend's number is accepted** (matched training; the accepted set is the first n in seed order, so it does not depend
+  on batching). Estimated cost of the whole history: about 240 CPU-hours (q43r's stage alone about 150), plus 63
+  training phases on GPUs.
+- `exam_status.py` and `exam_watch.sh`: the status page (docs/exam_status.md) and the warning watcher, to restart with
+  the exam.
+
+**The smoke test** (1 field, 1 seed, the 4 arms, budgets 100/50/20 tries, 4 practice problems, 10 updates; started
+02:59 UTC): everything up to training ran: the fresh arm went through both rounds (nothing solved at 100 tries, so it
+skipped training as designed; tests and checks ran); the blend and the network alone searched their first task (blend:
+3 of 4 equations within 100 tries; the retry counts are in the records), loaded their q43r history, built their own
+practice problems (4 of 4 accepted, 70-72 examples); the made-up control drew its first two stages. **All three
+trainings now wait: no GPU is completely free.** All 8 GPUs run another user's jobs, which follow one another (each
+GPU's job is 20-50 minutes old). The owner's GPU rule of 4 November allows sharing 1-2 partly used GPUs, but this
+session's safety check refused that change on 6 December, so trainings wait for a completely free GPU. The full exam
+is not launched until the smoke test's trainings have run.
+
+**The islands' choice of K** started at 02:58 UTC at nice 10 (336 searches of 3,000 tries; estimate 6-10 hours).

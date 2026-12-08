@@ -16,6 +16,7 @@ order (simplest terms first: fewest nodes, then fewest constants), as in the too
 import heapq
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -28,11 +29,32 @@ import structure_search as SS
 MAX_TERMS = 6
 FIT_ERRORS = (RuntimeError, ValueError, TypeError, ZeroDivisionError, IndexError, FloatingPointError, OverflowError)
 WEIGHTS = {"add": 0.45, "remove": 0.15, "swap": 0.40}
+ORDER_RETRIES = int(os.environ.get("SEARCH_ORDER_RETRIES", "2"))  # owner, 8 Dec: the search retry (standing)
 VOCAB_PATH = Path(__file__).resolve().parents[2] / "outputs/accumulating_learner/g1/vocab_d2.json"
 
 
 G1_DIR = VOCAB_PATH.parent
 _ORDERS = {}
+
+
+def other_orders(keys, n=None):
+    """Owner, 8 Dec (the search retry): up to n (ORDER_RETRIES) other orders of a structure's terms for a cold refit. The
+    ordinary fit sweeps the terms with constants one at a time in the listed order, so their order acts as its starting
+    point: the other orders put those terms in reverse order, then rotated by one (terms without constants keep their
+    places). Two terms with constants have one other order; three or more have two."""
+    n = ORDER_RETRIES if n is None else n
+    keys = tuple(keys)
+    pos = [j for j, k in enumerate(keys) if FG.info(k).k > 0]
+    nl = [keys[j] for j in pos]
+    out = []
+    for new in (nl[::-1], nl[1:] + nl[:1]):
+        q = list(keys)
+        for j, k in zip(pos, new):
+            q[j] = k
+        q = tuple(q)
+        if q != keys and q not in out:
+            out.append(q)
+    return out[:n]
 
 
 def vocabulary_order(d=2):
@@ -206,7 +228,8 @@ class EquationSearchL1:
                     "tau": self.tau, "floor_rel": self.floor / self.yn, "precise": 0, "precise_seconds": 0.0, "pruned": 0,
                     "seconds": 0.0, "stalls": 0, "thorough": 0, "thorough_seconds": 0.0, "thorough_capped": 0,
                     "thorough_best_rel": float("inf"), "thorough_exact": 0, "forced": 0, "time_capped": False,
-                    "cpu_seconds": 0.0, "longest_eval_cpu": 0.0, "longest_eval_seconds": 0.0, "longest_eval_keys": None}
+                    "cpu_seconds": 0.0, "longest_eval_cpu": 0.0, "longest_eval_seconds": 0.0, "longest_eval_keys": None,
+                    "order_retries": 0, "order_retry_won": 0, "order_retry_seconds": 0.0}
         self._t, self._c = time.perf_counter(), time.process_time()
         self.root = self.evaluate((), None)
         self.eff["seconds"] += time.perf_counter() - self._t
@@ -240,6 +263,9 @@ class EquationSearchL1:
         rel_rate = res / yn if math.isfinite(res) else float("inf")
         rel_t = rel_v = float("inf")
         superset = any(E < set(S) for E in self.exact_sets)
+        if (ORDER_RETRIES and S and not superset and not rel_rate <= FG.RESCUE_MAX
+                and self.fitter.nonlinear(keys) >= 2):                  # owner, 8 Dec: the search retry
+            terms, res, coefs, rel_rate = self.order_retry(keys, terms, res, coefs, rel_rate)
         gate = bool(S) and self.fitter.precise_gate(keys, res, rel_rate, floor)
         thorough_now = False
         if (not gate and not superset and self.fitter.rescuable(keys, res, rel_rate, floor)
@@ -303,6 +329,29 @@ class EquationSearchL1:
                 eff["first_exact"] = eff["structures"]
                 eff["first_exact_seconds"] = eff["seconds"] + time.perf_counter() - self._t
         return node
+
+    def order_retry(self, keys, terms, res, coefs, rel_rate):
+        """Owner, 8 Dec (standing, every test from then on): a quick fit that misses badly (rate error above the rescue
+        threshold FG.RESCUE_MAX, or no fit) of a structure with two or more terms with constants is refitted cold (no warm
+        start) in up to ORDER_RETRIES other orders of its terms (other_orders) before the structure is given up. The best
+        fit is kept, its terms put back in the structure's own order (children start warm from them); a retry that comes
+        within the rescue threshold ends the retries, and the structure then goes on as usual (gate, thorough fit)."""
+        eff, t0 = self.eff, time.perf_counter()
+        for order in other_orders(keys):
+            eff["order_retries"] += 1
+            try:
+                t2, r2, c2, _ = self.fitter.fit(order, self.W, self.y, {}, floor=self.floor, eq=self.i)
+            except FIT_ERRORS:
+                continue
+            if c2 is not None and math.isfinite(r2) and not r2 >= res:
+                pos = [order.index(k) for k in keys]
+                terms, res, coefs = [t2[j] for j in pos], r2, c2[pos]
+                rel_rate = res / self.yn
+            if rel_rate <= FG.RESCUE_MAX:
+                eff["order_retry_won"] += 1
+                break
+        eff["order_retry_seconds"] += time.perf_counter() - t0
+        return terms, res, coefs, rel_rate
 
     def _expand(self, node):
         if node["prior"] is None:

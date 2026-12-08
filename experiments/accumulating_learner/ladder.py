@@ -501,7 +501,9 @@ def timing_of(eff):
     """Owner, 3 Dec: each equation's CPU and wall seconds, its longest single candidate, and, if the time limit stopped
     it (an anomaly), the slowest candidates and the totals."""
     out = {"cpu_seconds": eff.get("cpu_seconds"), "wall_seconds": eff.get("seconds"), "longest_eval_cpu": eff.get("longest_eval_cpu"),
-           "longest_eval_seconds": eff.get("longest_eval_seconds"), "longest_eval_keys": eff.get("longest_eval_keys")}
+           "longest_eval_seconds": eff.get("longest_eval_seconds"), "longest_eval_keys": eff.get("longest_eval_keys"),
+           "order_retries": eff.get("order_retries"), "order_retry_won": eff.get("order_retry_won"),     # owner, 8 Dec: the
+           "order_retry_seconds": eff.get("order_retry_seconds")}                                      # search retry
     if eff.get("capped_detail"):
         out["capped_detail"] = eff["capped_detail"]
     return out
