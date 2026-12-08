@@ -13241,3 +13241,117 @@ by more than 0.1 is refitted in up to 2 other term orders before being given up)
 on; (3) the exam as proposed, on test3, own practice problems only, 1,000 per round, both tests at 3,000 tries, launched
 after a smoke test with both retries in place; (4) the islands test as above, on a separate copy of the search, the exam
 first on the server.
+
+### The checker's retry rule applied; verdicts re-judged (8 December)
+
+**What was done.** The rule is in `rollout_check.refit()`: every fit the checker makes (the reference, each found
+equation, calibration refits) starts as before; if it does not reproduce its own recordings, the equation is refitted up
+to 5 more times, each time with a new order of its terms and new random starting guesses (a fresh fitter), and the best
+fit is kept; the first refit that matches ends the retries. With 3 or fewer terms every other order is used (cycled, the
+original order last, when there are fewer than 5); with more terms, 5 different other orders drawn with a fixed seed.
+The retries never touch the system's own fitter, so every first fit is exactly as before: in all 23 re-judged
+solutions the first fit missed the recordings again, as stored. The plot code (`plot_q43r_v2.py`) refits the same way.
+Each verdict was re-judged with the same job as before (`retry_rejudge.py`; the system, its seed, the one solution with
+its lineage and round, or the reference alone). Cost: 4.2 CPU-hours in all (median 63 CPU-s per job; the slowest, 52
+minutes, are references whose refit still misses, so their rollouts run long).
+
+**p10r-s1-test-10 (judged first):** old verdict fail (the refit missed the recordings); one refit in the other term
+order matched (equation 2); one step 3.1e-14 (bar 1e-12), 2,000 states 3.3e-14 (bar 1e-12), rollouts 9.7e-12 (bar
+1e-9): **PASS**.
+
+**The 23 found solutions (17 systems) whose check refit missed the recordings:** 19 now match them (16 after one refit,
+2 after two, 1 after three); 4 still miss after 5 refits. **11 now pass** the definition of solved; 8 now match the
+recordings but fail another check (one step, the 2,000 states or the rollouts), so they were look-alikes or imprecise
+fits all along; 4 still fail the recordings. Old and new, side by side (bars are 30 times the reference's error, at
+least 1e-12 one step and 1e-9 rollouts):
+
+| Rung | Lineage, round | System | Old verdict | Refits per equation | Recordings now | One step (bar) | 2,000 states (bar) | Rollout (bar) | New verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a2r | blend-s2 r1 | a2r-s2-test-9 | fail (recordings missed) | 1, 0 | matched | 1.3e-13 (3.7e-12) | 1.7e-13 (4.1e-12) | 4.8e-10 (3.2e-09) | **PASS** |
+| cr | fresh-s3 r1 | cr-s3-test-2 | fail (recordings missed) | 1, 0, 0 | matched | 3.1e-13 (8.0e-12) | 8.4e-11 (2.2e-09) | 2.5e+00 (1.0e-09) | **fail** |
+| cr | net-s3 r1 | cr-s3-test-2 | fail (recordings missed) | 1, 0, 0 | matched | 3.1e-13 (8.0e-12) | 8.4e-11 (2.2e-09) | 6.7e-13 (1.0e-09) | **PASS** |
+| cr | net-s3 r3 | cr-s3-test-2 | fail (recordings missed) | 1, 0, 0 | matched | 3.1e-13 (8.0e-12) | 8.4e-11 (2.2e-09) | 6.7e-13 (1.0e-09) | **PASS** |
+| p10r | fresh-s2 r1 | p10r-s2-test-0 | fail (recordings missed) | 0, 5 | missed | 9.1e-13 (2.3e-12) | 2.6e-09 (1.8e-09) | 8.8e-13 (1.0e-09) | **fail** |
+| p10r | net-s1 r1 | p10r-s1-test-10 | fail (recordings missed) | 0, 1 | matched | 3.1e-14 (1.0e-12) | 3.3e-14 (1.0e-12) | 9.7e-12 (1.0e-09) | **PASS** |
+| q23r | blend-s3 r1 | q23r-s3-test-5 | fail (recordings missed) | 1, 0 | matched | 1.2e-12 (1.4e-11) | 8.3e-10 (6.6e-09) | 7.5e-12 (1.0e-09) | **PASS** |
+| q31r | blend-s1 r1 | q31r-s1-test-3 | fail (recordings missed) | 0, 1, 0 | matched | 2.3e-13 (1.6e-12) | 3.5e-11 (3.7e-12) | 2.8e-12 (1.0e-09) | **fail** |
+| q31r | fresh-s1 r1 | q31r-s1-test-3 | fail (recordings missed) | 0, 1, 0 | matched | 2.3e-13 (1.6e-12) | 3.5e-11 (3.7e-12) | 2.8e-12 (1.0e-09) | **fail** |
+| q31r | net-s1 r2 | q31r-s1-test-3 | fail (recordings missed) | 0, 1, 0 | matched | 2.3e-13 (1.6e-12) | 3.5e-11 (3.7e-12) | 2.8e-12 (1.0e-09) | **fail** |
+| q33gr | blend-s2 r2 | q33gr-s2-test-5 | fail (recordings missed) | 0, 0, 1 | matched | 2.0e-13 (5.1e-12) | 2.7e-13 (8.2e-12) | 2.9e-13 (1.0e-09) | **PASS** |
+| q43r | blend-s2 r1 | q43r-s2-test-45 | fail (recordings missed) | 0, 0, 0, 2 | matched | 6.9e-14 (2.0e-12) | 4.5e-11 (8.9e-10) | 9.6e-13 (1.0e-09) | **PASS** |
+| q43r | fresh-s1 r1 | q43r-s1-test-51 | fail (recordings missed) | 0, 0, 5, 0 | missed | 1.0e-06 (4.8e-11) | 3.8e-04 (9.9e-10) | 1.1e-07 (1.0e-09) | **fail** |
+| q43r | hind-s1 r2 | q43r-s1-test-60 | fail (recordings missed) | 5, 0, 0, 0 | missed | 2.2e-01 (1.7e-11) | 4.0e-01 (6.6e-11) | 9.2e-01 (1.0e-09) | **fail** |
+| q43r | hind-s1 r3 | q43r-s1-test-60 | fail (recordings missed) | 5, 0, 0, 0 | missed | 2.2e-01 (1.7e-11) | 4.0e-01 (6.6e-11) | 9.2e-01 (1.0e-09) | **fail** |
+| q43r | match-s1 r1 | q43r-s1-test-4 | fail (recordings missed) | 0, 0, 1, 0 | matched | 1.2e-13 (6.2e-12) | 1.3e-13 (6.7e-12) | 4.9e-10 (1.0e-09) | **PASS** |
+| q43r | match-s2 r3 | q43r-s2-test-66 | fail (recordings missed) | 0, 2, 0, 0 | matched | 1.2e-09 (1.1e-12) | 2.4e-09 (1.3e-12) | 1.6e-07 (1.0e-09) | **fail** |
+| q43r | net-s1 r3 | q43r-s1-test-4 | fail (recordings missed) | 0, 0, 1, 0 | matched | 1.3e-13 (6.2e-12) | 1.5e-13 (6.7e-12) | 7.1e-01 (1.0e-09) | **fail** |
+| q43r | net-s1 r3 | q43r-s1-test-5 | fail (recordings missed) | 0, 0, 0, 3 | matched | 3.5e-08 (1.0e-12) | 5.1e-08 (1.0e-12) | 1.4e-05 (1.0e-09) | **fail** |
+| q43r | net-s2 r1 | q43r-s2-test-46 | fail (recordings missed) | 1, 0, 0, 0 | matched | 2.3e-14 (1.0e-12) | 6.1e-14 (2.3e-12) | 1.2e-11 (1.0e-09) | **PASS** |
+| q43r | net-s2 r1 | q43r-s2-test-68 | fail (recordings missed) | 0, 0, 1, 0 | matched | 1.4e-08 (1.0e-12) | 2.4e-08 (1.1e-12) | 3.8e-08 (1.0e-09) | **fail** |
+| q43r | net-s3 r1 | q43r-s3-test-0 | fail (recordings missed) | 0, 0, 1, 0 | matched | 1.5e-13 (1.0e-12) | 3.1e-13 (1.1e-12) | 8.2e-11 (2.3e-09) | **PASS** |
+| q43r | net-s3 r2 | q43r-s3-test-72 | fail (recordings missed) | 0, 0, 0, 1 | matched | 4.9e-14 (1.0e-12) | 3.4e-12 (3.4e-11) | 2.6e-13 (1.0e-09) | **PASS** |
+
+**Changes in mastery (the three lineage-rounds named):**
+- **q43r matched, seed 1, round 1: 23 -> 24 of 30, so it now reaches mastery in round 1** (before: round 2). The matched
+  arm masters q43r either way.
+- **q43r network alone, seed 1, round 3: 22 -> 22.** Both of its affected solutions now match the recordings but fail:
+  q43r-s1-test-4's found law is a look-alike whose rollouts leave the true ones by 0.71 (the matched arm's different
+  solution of the same system passes), and q43r-s1-test-5's one-step error is 3.5e-8 against a bar of 1e-12. **The
+  network arm still does not master q43r** (1 of 3 seeds).
+- **q31r blend, seed 1, round 1: 7 -> 7.** Its solution now matches the recordings but fails the 2,000 states (3.5e-11
+  against a bar of 3.7e-12). Unchanged (that lineage mastered q31r in round 2).
+- No other mastery verdict changes on any rung. Other held-out counts that rose (none crosses a mastery line): a2r
+  blend-s2 r1 8 -> 9; cr net-s3 r1 5 -> 6 and r3 6 -> 7; p10r net-s1 r1 8 -> 9; q23r blend-s3 r1 8 -> 9; q33gr blend-s2
+  r2 5 -> 6; q43r blend-s2 r1 25 -> 26; q43r net-s2 r1 24 -> 25; q43r net-s3 r1 20 -> 21 and r2 17 -> 18.
+- The 4 that still miss: p10r-s2-test-0 (fresh seed 2), q43r-s1-test-51 (fresh seed 1; plot page 12: its 5-term
+  equation matched in 4 of 12 tries when measured on 6 December, so 5 retries still miss about 1 time in 8; they missed
+  here) and q43r-s1-test-60 (hindsight seed 1, rounds 2 and 3).
+
+**The 29 references that made held-out systems unjudgeable ("reference fails the recordings"):** 7 now match their
+recordings and **are judgeable** (4 after one refit, 2 after two, 1 after three); 22 still miss after 5 refits and stay
+unjudgeable. These systems were replaced at vetting by new draws, so no test set and no mastery verdict changes: 7
+systems were replaced that could have been kept.
+
+| Rung | System | Old verdict | Refits per equation | Recordings now | New verdict |
+|---|---|---|---|---|---|
+| a2r | a2r-s3-test-2 | unjudgeable | 0, 5 | missed | unjudgeable |
+| a2r | a2r-s3-test-3 | unjudgeable | 0, 5 | missed | unjudgeable |
+| a2r | a2r-s3-test-11 | unjudgeable | 0, 1 | matched | **judgeable** |
+| cL5s | cL5s-s1-test-1 | unjudgeable | 5, 5 | missed | unjudgeable |
+| cL6s | cL6s-s2-test-4 | unjudgeable | 0, 5 | missed | unjudgeable |
+| cL7s | cL7s-s2-test-7 | unjudgeable | 5, 0 | missed | unjudgeable |
+| cL7s | cL7s-s3-test-9 | unjudgeable | 5, 0 | missed | unjudgeable |
+| cL7s | cL7s-s2-test-10 | unjudgeable | 0, 1 | matched | **judgeable** |
+| cr | cr-s3-test-9 | unjudgeable | 5, 0, 0 | missed | unjudgeable |
+| p10r | p10r-s1-test-3 | unjudgeable | 0, 5 | missed | unjudgeable |
+| p8r | p8r-s1-test-4 | unjudgeable | 0, 5 | missed | unjudgeable |
+| q23r | q23r-s1-test-1 | unjudgeable | 0, 5 | missed | unjudgeable |
+| q23r | q23r-s1-test-3 | unjudgeable | 5, 0 | missed | unjudgeable |
+| q31r | q31r-s1-test-6 | unjudgeable | 5, 0, 0 | missed | unjudgeable |
+| q31r | q31r-s1-test-7 | unjudgeable | 0, 5, 0 | missed | unjudgeable |
+| q31r | q31r-s2-test-0 | unjudgeable | 0, 0, 5 | missed | unjudgeable |
+| q31r | q31r-s3-test-5 | unjudgeable | 0, 0, 5 | missed | unjudgeable |
+| q33gr | q33gr-s1-test-6 | unjudgeable | 0, 5, 0 | missed | unjudgeable |
+| q33gr | q33gr-s1-test-9 | unjudgeable | 0, 0, 5 | missed | unjudgeable |
+| q33gr | q33gr-s3-test-0 | unjudgeable | 0, 0, 1 | matched | **judgeable** |
+| q41r | q41r-s2-test-0 | unjudgeable | 0, 0, 5, 0 | missed | unjudgeable |
+| q43r | q43r-s3-test-13 | unjudgeable | 0, 0, 0, 5 | missed | unjudgeable |
+| q43r | q43r-s1-test-61 | unjudgeable | 0, 0, 0, 5 | missed | unjudgeable |
+| q43r | q43r-s2-test-52 | unjudgeable | 0, 0, 0, 2 | matched | **judgeable** |
+| q43r | q43r-s3-test-46 | unjudgeable | 5, 0, 0, 0 | missed | unjudgeable |
+| q43r | q43r-s3-test-47 | unjudgeable | 0, 1, 0, 0 | matched | **judgeable** |
+| q43r | q43r-s3-test-56 | unjudgeable | 0, 0, 0, 3 | matched | **judgeable** |
+| q43r | q43r-s3-test-59 | unjudgeable | 0, 0, 5, 0 | missed | unjudgeable |
+| q43r | q43r-s3-test-75 | unjudgeable | 2, 0, 0, 0 | matched | **judgeable** |
+
+Why the 22 still miss (`retry_ref_why.py`; the true structure refitted as the check fits it, 23 equations):
+- **7 equations: the rate fit misses the gate in all 6 fits.** 5 land far off (rate error 0.14-0.27, above the rescue
+  threshold 0.1, so no thorough fit is tried); one at 0.062 gets the thorough fit and still misses; one at 2.8e-3 has a
+  single term with a constant, so it is not eligible for the thorough fit. The true constants are never found from cold
+  starts. A thorough fit for such misses is not part of the approved rule.
+- **2 equations with no constants at all** (a2r-s3-test-3, cL6s-s2-test-4): the linear fit matches the rates to near the
+  noise floor, but the step-integral error stays at 6e-4 to 9e-4. These recordings do not resolve the dynamics across a
+  sample step, so the true law itself cannot pass the step-integral check.
+- **14 equations pass the rate gate, but their step-integral error stays above the tolerance**: 5 by small factors
+  (2.8e-9 to 5.6e-8 against tolerances of 1e-9 to 6.9e-9; one exactly at its tolerance), 9 by more (1.2e-7 to 0.42).
+None is a term-order or random-start failure that more retries of the same kind would be expected to fix.

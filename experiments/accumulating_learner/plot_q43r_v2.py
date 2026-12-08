@@ -42,6 +42,7 @@ def case_job(args):
     import gen_wide as GW
     import language_g1 as LG
     import precise_fit as PF
+    import rollout_check as RC
     import search_g1 as SG
     rec = {r["id"]: r for r in json.loads((LD.OUT / "gen" / f"{rung}-s{s}.json").read_text())["test"]}[sid]
     desc, d = rec["desc"], rec["desc"]["d"]
@@ -67,9 +68,10 @@ def case_job(args):
         return sp.Add(*out) if out else sp.Integer(0)
 
     def fit(keys_per_eq):
-        """As the check: each equation refitted (evaluate_structure); if every one matches the recordings, the joint
-        precision (shooting) fit; else the per-equation refits as they are (flagged)."""
-        nds = [FG.evaluate_structure(tuple(k), ctx, i, fitter) if k else None for i, k in enumerate(keys_per_eq)]
+        """As the check: each equation refitted (rollout_check.refit: evaluate_structure with the owner's retry rule of
+        8 Dec); if every one matches the recordings, the joint precision (shooting) fit; else the per-equation refits as
+        they are (flagged)."""
+        nds = [RC.refit(k, ctx, i, fitter, s) if k else None for i, k in enumerate(keys_per_eq)]
         exact = [bool(n and n["exact"]) for n in nds]
         if all(n is not None for n in nds) and all(exact):
             tpe = [[(t.key, tuple(t.theta)) for t in n["terms"]] for n in nds]

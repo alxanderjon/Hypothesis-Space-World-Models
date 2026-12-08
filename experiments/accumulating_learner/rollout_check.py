@@ -11,6 +11,9 @@ half-width outside it, every variable):
 A system passes if every equation still passes the recording checks, every one-step error is within ONE_STEP, at least
 one starting state is bounded and every bounded rollout is within ROLLOUT. Also: the conversion between the learner's
 coordinates (x / sigma per variable, time in sample steps) and physical units is checked on the recorded states.
+Every equation's fit (the reference's, a found solution's, a calibration refit's) follows the retry rule (owner, 8
+December; refit()): a fit that does not reproduce its own recordings is refitted up to 5 more times, each with a new order
+of the terms and new random starting guesses, and the best kept; the equation is wrong only if none matches.
 CPU only. Usage: rollout_check.py <workers> <rung> [<rung> ...]"""
 
 import json
@@ -34,10 +37,62 @@ N_DENSE = int(os.environ.get("ROLLOUT_DENSE", "2000"))           # owner, 25 Nov
 FULL = os.environ.get("ROLLOUT_FULL", "1") == "1"               # owner, 23 Nov: the horizon as written (bounded systems only);
                                                                  # ROLLOUT_FULL=0 for the old rungs' retroactive checks
 MAX_CALLS = 200_000                                              # a rollout needing more right-hand-side calls is cut off
+RETRIES = int(os.environ.get("CHECK_RETRIES", "5"))              # owner, 8 Dec: the checker's retry rule
 
 
 class TooLong(Exception):
     pass
+
+
+def refit(keys, ctx, i, fitter, s, retries=None):
+    """One equation's fit on the recordings, as the checker makes every fit (owner, 8 December: the retry rule). The first
+    fit is the usual one (fitter_g1.evaluate_structure with the system's fitter). If it does not reproduce its own
+    recordings (not exact), the equation is refitted up to `retries` (5) more times, each with a new order of its terms
+    and new random starting guesses (a fresh fitter seeded [s, 5000 + r, i]); the first refit that matches is kept, else
+    the best (lowest step-integral error, then rate error). Orders: every other order when there are at most `retries`
+    (cycled, the listed order last, when fewer), else `retries` distinct other orders drawn with a fixed seed. Retries never
+    use the system's fitter, so its random stream, the first fit and every later first fit are as before. The node gains
+    'retries' (refits made), 'first_exact' (the first fit's verdict) and 'order' (the term order of the fit kept)."""
+    import itertools
+    import zlib
+    import numpy as np
+    import fitter_g1 as FG
+    retries = RETRIES if retries is None else retries
+    keys = tuple(keys)
+    nd = FG.evaluate_structure(keys, ctx, i, fitter)
+    nd.update(retries=0, first_exact=bool(nd["exact"]), order=list(keys))
+    if nd["exact"] or not keys or retries <= 0:
+        return nd
+    n = len(keys)
+    if math.factorial(n) - 1 <= retries:
+        others = [p for p in itertools.permutations(keys) if p != keys]
+    else:
+        rng = np.random.default_rng([int(s or 0), 6000, int(i), zlib.crc32(repr(keys).encode())])
+        others, seen = [], {keys}
+        while len(others) < retries:
+            p = tuple(keys[j] for j in rng.permutation(n))
+            if p not in seen:
+                seen.add(p)
+                others.append(p)
+    cycle = others + [keys]
+
+    def score(x):
+        e = max(x["rel_t"], x["rel_v"])
+        return (not x["exact"], e if math.isfinite(e) else math.inf, x["rel_rate"] if math.isfinite(x["rel_rate"]) else math.inf)
+    best = nd
+    for r in range(retries):
+        order = cycle[r % len(cycle)]
+        try:
+            x = FG.evaluate_structure(order, ctx, i, FG.make_fitter(ctx, seed=[int(s or 0), 5000 + r, int(i)]))
+        except (RuntimeError, ValueError, ZeroDivisionError):
+            continue
+        x["order"] = list(order)
+        if score(x) < score(best):
+            best = x
+        if x["exact"]:
+            break
+    best.update(retries=r + 1, first_exact=False)
+    return best
 
 
 def capped(f):
@@ -164,12 +219,16 @@ def check_job(args):
         exact true system from the 20 starts. perturb: (seed, eps) multiplies the precision fit's starting parameters
         by (1 + eps z), for the margin's calibration (a different route to the same structure)."""
         row = {}
-        models, rec_ok = [], True
+        models, rec_ok, first, nref = [], True, [], []
         for i, keys in enumerate(keys_per_eq):
-            nd = FG.evaluate_structure(tuple(keys), ctx, i, fitter)
+            nd = refit(keys, ctx, i, fitter, s)                    # owner, 8 Dec: retried when it misses the recordings
             rec_ok &= bool(nd["exact"])
+            first.append(nd["first_exact"])
+            nref.append(nd["retries"])
             models.append((nd["terms"], np.asarray(nd["coefs"], dtype=float) if nd["coefs"] is not None else None))
         row["recordings_exact"] = rec_ok
+        row["recordings_exact_first_fit"] = all(first)               # the verdict before the retry rule
+        row["refits"] = nref                                         # retries made per equation (0: the first fit matched)
         pmodel = pp = None
         if PRECISE and rec_ok:
             import precise_fit as PF
