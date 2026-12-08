@@ -13355,3 +13355,57 @@ Why the 22 still miss (`retry_ref_why.py`; the true structure refitted as the ch
 - **14 equations pass the rate gate, but their step-integral error stays above the tolerance**: 5 by small factors
   (2.8e-9 to 5.6e-8 against tolerances of 1e-9 to 6.9e-9; one exactly at its tolerance), 9 by more (1.2e-7 to 0.42).
 None is a term-order or random-start failure that more retries of the same kind would be expected to fix.
+
+### The islands test: how the number of islands is chosen, the restart, and the pass rule (8 December; written before any island search runs)
+
+Built on its own copy of the search (`search_islands.py`: `search_g1.py` with the search retry, plus a root structure
+for restarts) and its own driver (`islands.py`); nothing the exam uses changes. What each version measures, in plain
+terms: an "island" is one complete search of one equation (3,000 tries) with its own random choices (which untried moves
+it explores and the random starting guesses of its thorough fits); island 0 uses the normal search's random stream.
+
+**Choosing the number of islands (K), on training systems only.** The final q43r networks of the blend, matched and
+network-alone arms (3 seeds) still miss 56 equations of their own q43r training systems (49 system-lineage pairs; never
+held-out systems). Each is searched by 6 islands without the restart. For k = 1 to 6, the share of the 56 whose true
+structure some island among k found exact on the recordings is computed, averaged over every choice of k of the 6
+islands (a proxy, used only to choose K; the test itself is judged under the definition of solved). **Rule: K is the
+smallest k that recovers at least 80% of the gain 6 islands give over one search; if 6 islands add less than 2
+percentage points over one search, K = 4** (the owner's example), so that the test still measures islands at the size
+the owner named. Cost: about 125 CPU-hours, run at lower priority (nice 10) so that the exam takes the CPUs first once
+it starts (the owner: the exam has priority, the islands use what is free).
+
+**The restart (version c, FunSearch's rule adapted to one equation).** An equation's K islands run side by side in
+steps of 750 tries (a quarter of the budget). After each step (at 750, 1,500 and 2,250 tries) the islands are ranked by
+the best partial equation each has found so far, scored as the search scores structures (how closely its fit matches
+the recordings, less a small charge per term). The weaker half restart: each discards its search tree and starts a new
+tree rooted at the best partial equation of one island in the stronger half (the weakest takes the strongest's, the next
+weakest the next strongest's). A restarted island keeps its own random streams and its count of tries (3,000 in all).
+An island that has found a plausibly exact equation is never restarted (it finishes as a normal search does). Islands
+share nothing else: at a restart only the one partial equation passes from one island to another.
+
+**Versions** (the final q43r networks of the blend, matched and network-alone arms, 3 seeds each, no training; each
+seed's 30 held-out q43r systems; 270 system-lineage pairs):
+- a. one normal search, 3,000 tries per equation, with the search retry (a new run, not the old q43r results);
+- b. K islands without the restart: (a)'s search is island 0, plus K-1 islands with their own random streams;
+- c. the same K islands (the same random streams) with the restart;
+- d. one normal search of K x 3,000 tries (thorough cap K x 600), on the never-tried equations of 10 systems (a) missed
+  as never-tried, chosen at random with a fixed seed; extended to more systems only if it solves some of them.
+Any equation that passes counts: for each system, every combination of the distinct answers the islands gave for its
+equations (each island answers with its simplest plausibly exact structure, as the normal search does) is judged under
+the definition of solved (q43r: strict generator, full horizon), up to 32 combinations; the system is solved if one
+passes.
+
+**Measured:** held-out systems solved under the definition; never-tried misses remaining (the true structure in the
+vocabulary but evaluated by no island); CPU time and clock time (islands in parallel: per step, the slowest island);
+for solved equations, the tries each took (in the island that found it, and in all islands together).
+
+**Pass rule (decisions wait for the results, with the restart run both ways):**
+1. **Islands help (b against a)** if (b) solves more held-out systems than (a) in at least 6 of the 9 lineages and, in
+   all, at least 10% of the systems (a) does not solve. (b) contains (a)'s search, so it cannot solve fewer; the rule
+   asks for a gain worth K times the CPU.
+2. **The restart helps (c against b)** if (c) solves more systems than (b) in at least 6 of the 9 lineages and fewer in
+   at most 1, with a two-sided sign test over the systems solved by only one of the two at p at most 0.05 (between 0.01
+   and 0.05: confirmed by a rerun with new island streams). It hurts if the same holds the other way.
+3. **Islands against more tries (d):** on (d)'s sample, the islands (b or c, whichever solves more) solve more of the 10
+   systems than one search with all their tries. If (d) solves as many, more tries do what islands do.
+4. **Recommendation rule:** islands are recommended for later tests only if 1 and 3 pass; the restart only if 2 passes as
+   well. Reported either way: never-tried misses left, CPU and clock time per extra system solved, tries per solve.
