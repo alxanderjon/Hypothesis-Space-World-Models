@@ -96,7 +96,10 @@ def main():
                         look[a] += sum(1 for x in mi if str(x.get("class", "")).startswith("c:"))
                         exact_rec[a] += sum(y["solved"] for y in t)
                 paused += [p.name for p in d.glob("PAUSED_*.json") if not (d / p.name.replace("PAUSED_", "ACCEPTED_")).exists()]
-                lines.append(f"| {f} | {NAMES[a]} | {s} | {stage(d)} | {' / '.join(tr)} | {' / '.join(ho)} |")
+                st_ = stage(d)
+                if a == "ctrl" and not (EXAM / "ctrl_base" / f"ctrl-s{s}.state.json").exists():
+                    st_ = "waiting for its made-up history"
+                lines.append(f"| {f} | {NAMES[a]} | {s} | {st_} | {' / '.join(tr)} | {' / '.join(ho)} |")
     lines += ["", "## The made-up control's matched history", ""]
     phases = re.findall(r"ctrl: s(\d) (\S+) phase (\d+) of (\d+).*?updates on", clog)
     states = re.findall(r"ctrl: s(\d): state written", clog)
