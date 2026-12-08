@@ -227,41 +227,76 @@ def solved(s, stage, workers):
     return out
 
 
+SHARE = int(os.environ.get("EXAM_SHARE_GPUS", "2"))           # owner, 4 Nov, standing (reconfirmed 8 Dec): share 1-2 GPUs
+SHARE_FREE_MB, SHARE_MAX_UTIL = 12000, 60                        # when none is free: 12 GB free (a training peaks near 10 GB)
+
+
 class FreeGPUs:
-    """Owner's rules: never train on the CPU; one training per GPU; only GPUs completely free (no other process:
-    utilization under 10% and under 1,000 MiB used, read with nvidia-smi before each training); waits until one is.
-    A lock file per GPU (flock) keeps my own processes (the exam, the control's history) to one training per GPU.
+    """The owner's GPU rules: never train on the CPU; one training of ours per GPU; completely free GPUs first (no other
+    process: utilization under 10% and under 1,000 MiB used). If none is free, share a GPU another user is using
+    (owner, 4 November, standing; reconfirmed 8 December: "share GPUs if there's space; this is the standing rule"): at
+    most SHARE (2) shared at once across all my processes, each with at least 12 GB free and at most 60% utilization,
+    the least used first. Never touches another user's processes. nvidia-smi is read before each training and again once
+    the GPU is held. Lock files (flock) keep my processes to one training per GPU and count the shared ones.
     run(fn) returns fn(g), as ladder.GPUs.run does."""
 
     LOCKS = Path(os.environ.get("LADDER_TMP", "/home/alex/ladder_tmp"))
 
-    def __init__(self, exclude=()):
-        self.exclude = set(exclude)
+    def __init__(self, exclude=(), say=None):
+        self.exclude, self.say = set(exclude), say or log
+
+    def _lock(self, name):
+        import fcntl
+        self.LOCKS.mkdir(parents=True, exist_ok=True)
+        fh = open(self.LOCKS / name, "w")
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return fh
+        except OSError:
+            fh.close()
+            return None
+
+    @staticmethod
+    def _unlock(fh):
+        import fcntl
+        if fh is not None:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+            fh.close()
 
     def run(self, fn, what=""):
-        import fcntl
         waited = 0
         while True:
-            for gi, (_, u, m, tot) in sorted(LD.GPUs.rows().items()):
-                if gi in self.exclude or u >= 10 or m >= 1000:
+            rows = LD.GPUs.rows()
+            free = [gi for gi, (_, u, m, tot) in sorted(rows.items()) if u < 10 and m < 1000 and gi not in self.exclude]
+            shared = [] if free or SHARE <= 0 else sorted(
+                (gi for gi, (_, u, m, tot) in rows.items() if u <= SHARE_MAX_UTIL and tot - m >= SHARE_FREE_MB and gi not in self.exclude),
+                key=lambda gi: (rows[gi][1], rows[gi][2]))
+            for gi, share in [(g, False) for g in free] + [(g, True) for g in shared]:
+                gl = self._lock(f"gpu{gi}.lock")
+                if gl is None:                                    # my own training holds it
                     continue
-                self.LOCKS.mkdir(parents=True, exist_ok=True)
-                fh = open(self.LOCKS / f"gpu{gi}.lock", "w")
-                try:
-                    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except OSError:
-                    fh.close()
+                sl = None
+                if share:
+                    sl = next((x for x in (self._lock(f"share{k}.lock") for k in range(SHARE)) if x is not None), None)
+                    if sl is None:                                # already sharing SHARE GPUs
+                        self._unlock(gl)
+                        break
+                _, u2, m2, tot2 = LD.GPUs.rows()[gi]            # still as required once held
+                ok = (u2 <= SHARE_MAX_UTIL and tot2 - m2 >= SHARE_FREE_MB) if share else (u2 < 10 and m2 < 1000)
+                if not ok:
+                    self._unlock(sl)
+                    self._unlock(gl)
                     continue
+                if share:
+                    self.say(f"{what or 'a training'}: no GPU completely free; sharing GPU {gi} with another user's job "
+                             f"({u2}% used, {(tot2 - m2) / 1024:.1f} GB free)")
                 try:
-                    _, u2, m2, _ = LD.GPUs.rows()[gi]               # still free once the lock is held
-                    if u2 >= 10 or m2 >= 1000:
-                        continue
                     return fn(gi)
                 finally:
-                    fcntl.flock(fh, fcntl.LOCK_UN)
-                    fh.close()
+                    self._unlock(sl)
+                    self._unlock(gl)
             if waited % 3600 == 0:
-                log(f"{what}: no completely free GPU; waiting")
+                self.say(f"{what or 'a training'}: no GPU free and none with room to share; waiting")
             time.sleep(60)
             waited += 60
 

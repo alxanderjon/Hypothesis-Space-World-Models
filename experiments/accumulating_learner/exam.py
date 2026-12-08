@@ -204,7 +204,7 @@ def main():
     from multiprocessing import get_context
     workers, step = int(sys.argv[1]), sys.argv[2]
     if step == "run":
-        gpus = XC.FreeGPUs()
+        gpus = XC.FreeGPUs(say=log)
         log(f"the final exam{' (SMOKE)' if SMOKE else ''}: fields {FIELDS}, arms {ARMS}, seeds {SEEDS}; tasks {POINTS}; wake "
             f"{WAKE}, test {TEST}, Reanalyse {REANALYSE}; time limit {LD.C.TIME_CAP:.0f} CPU-s per system; workers {workers}; "
             f"checker retries {os.environ.get('CHECK_RETRIES', '5')}, search order retries {os.environ.get('SEARCH_ORDER_RETRIES', '2')}")

@@ -13459,3 +13459,15 @@ session's safety check refused that change on 6 December, so trainings wait for 
 is not launched until the smoke test's trainings have run.
 
 **The islands' choice of K** started at 02:58 UTC at nice 10 (336 searches of 3,000 tries; estimate 6-10 hours).
+
+### Owner, 8 December: share GPUs when none is free (standing)
+
+*"Yes, share GPUs if there's space. This is the standing rule and shouldn't have to be asked again."*
+
+Recorded: the owner's GPU rule of 4 November stands and is applied without asking: completely free GPUs first; if none
+is free, share up to 2 GPUs another user is using that have room (in the code: at least 12 GB free, since a 4-variable
+training peaks near 10 GB, and at most 60% utilization; the least used first; re-checked once the GPU is held); one
+training of mine per GPU; never touch another user's processes; nvidia-smi before each training; the GPU used is logged
+with each training. Implemented in `exam_ctrl.FreeGPUs` (used by the exam and the made-up control's history; lock files
+count the shared GPUs across both processes). The smoke test was stopped (my own process groups), the allocator changed,
+and the smoke test restarted at 03:28 UTC (its finished searches reused).
