@@ -13205,3 +13205,39 @@ not decide solving.
   look-alike, gap jumping where x2 crosses zero) and page 12 (formerly 13: the found law drawn, labelled "this refit
   does NOT match the recordings"; its gap rises past the rollout threshold while the reference stays near 1e-13). The
   first-search summary page of the earlier version is left out (it is in git history and in the q43r report).
+
+### Owner, 8 December: retry rules approved; the final exam and the islands test approved
+
+*"1. Checker retry rule, approved. When a fit doesn't reproduce its own recordings, refit up to 5 more times, each with
+a new order of the terms and new random starting guesses, and keep the best; call the equation wrong only if none
+match. It applies to every fit: the reference, the found equations, and every other fit the checker makes. Apply it
+now, re-judge p10r-s1-test-10, then the 23 found solutions and 29 references you listed. Log old and new verdicts side
+by side, and report any change in mastery (q43r network seed 1 round 3, q43r matched seed 1 round 1, q31r blend seed 1
+round 1). 2. Search retry, approved as a standing part of the search for every test from now on: when a quick fit
+misses badly, refit in up to 2 other term orders before giving up on the structure, as you proposed. [...] Put it in
+before the exam and the islands test. 3. The final exam, approved as you proposed, with these decisions: Test set:
+test3 [...]. Practice: own only. Each arm trains on its solved equations and its own practice problems built from the
+pieces it has solved. No teacher problems from the ladder or from the fields' generators. No time cuts: 1,000 practice
+problems per round, and the 10-task test at the full 3,000 tries. Use every free resource on the server as it frees up.
+Both retry rules in place before launch. The pass rule as written in the log. Launch it once the retries are in and a
+short smoke test passes. 4. Islands test, approved, alongside the exam on a separate copy of the search. The exam has
+priority, but use free resources fully. Networks: the final q43r networks (blend, matched, network alone; 3 seeds), no
+training. Systems: q43r's held-out systems. Versions: a. One normal search, 3,000 tries per equation. Rerun it with the
+search retry; don't reuse the old q43r results. b. Islands: several separate searches of 3,000 tries each, run in
+parallel, each with its own random choices. Any equation that passes the strict check counts. No restart. c. The same
+islands, with the FunSearch restart: from time to time, the weakest searches restart from the best partial equations of
+the strongest. d. A check with one normal search given as many tries as all the islands together (12,000 if there are
+4). Run it on a few systems only: for example 10 that the normal search missed as never-tried, chosen at random with a
+fixed seed. Extend it to more systems only if it solves some of them; otherwise stop. Choose the number of islands using
+q43r training systems the learner missed, not the test systems. Measure: held-out systems solved under the strict
+definition, never-tried misses remaining, clock time and CPU time, and for solved equations, how many tries each took.
+Send me the number of islands, how the restart works, and the pass rule before the full test runs. Decisions wait for
+the results, with the restart run both ways. Report in plain language. Explain what each check measures and what its
+results mean, and avoid new terms; when one is needed, explain it."*
+
+Recorded: (1) the checker retry rule (5 retries, new term order and new random starting guesses each, keep the best;
+every fit the checker makes); (2) the search retry (a structure with two or more nonlinear terms whose quick fit misses
+by more than 0.1 is refitted in up to 2 other term orders before being given up), standing for every test from now
+on; (3) the exam as proposed, on test3, own practice problems only, 1,000 per round, both tests at 3,000 tries, launched
+after a smoke test with both retries in place; (4) the islands test as above, on a separate copy of the search, the exam
+first on the server.
