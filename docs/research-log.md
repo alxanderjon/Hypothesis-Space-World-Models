@@ -13535,3 +13535,30 @@ page now warns below 5 GB on either disk.
   folder `/home/alex/ladder_tmp` was turned into a link to `/SSD/alex/ladder_tmp`, so every training now writes its file
   to /SSD (10 GB free), with the same 2 GB to spare; nothing of the runs writes to the home disk any more. The guard
   stops the runs below 2 GB on /SSD; the status page warns below 5 GB on /SSD and reports the home disk for information.
+
+### 9 December, 15:00-16:22 UTC: the root disk full; checks and practice problems failed; what was fixed and what remains
+
+**What happened.** The root disk (home and /tmp) reached 0 bytes free at about 15:00 UTC. **Part of it was mine**, which
+I had missed at 11:05 (I had looked only near the top of /tmp and in my home folder): the compile cache that every
+process uses to simulate a system (`synthetic28.py` sets it, since 3 November, to this session's scratch folder under
+/tmp) held **9.1 GB** of compiled libraries left over by runs stopped in mid-build over five weeks. While the disk was
+full, every check under the definition failed to rebuild its true system ("No space left on device") and counted each
+system as not solved, and every practice problem built in that window failed (fewer usable problems).
+
+**Fixed (16:22-16:29 UTC).** The compile cache folder is now a link to /SSD (`/SSD/alex/tmp/t28_synth_cache`; compiled
+files are removed after loading, so it stays near 1 MB), and the 9.1 GB of leftovers (temporary files in my own scratch
+folder) were deleted: the root disk has 9.2 GB free again. Nothing else was touched.
+
+**Affected results and what is done about them.**
+- **Two test rounds judged during the window** (every row failed on the disk): fresh network, reaction networks, seed 2,
+  round 2 (30 systems exact on the recordings, logged as 0 under the definition) and network alone, reaction networks,
+  seed 2, round 1 (24 on the recordings, logged as 0). **Being re-judged** with the same jobs (`exam_rejudge.py`); the
+  failed rows are kept as `r<rnd>_rollout.disk_full.json`. The report reads the rollout files; the lineage records' own
+  counts for these two rounds stay wrong (the running process keeps them in memory) and are not used.
+- **Three round-1 practice batches** finished during or just after the window with fewer usable problems than the
+  learner lineages' 635-770: blend flows seed 1 (494 of 1,000), blend reaction networks seed 3 (469), network alone
+  reaction networks seed 1 (427); the difference is problems that could not be compiled. These lineages are training on
+  them inside the running exam (not changeable without stopping every lineage). **For the owner to decide** whether to
+  rerun these three lineages' round 1 afterwards, or to accept it, reported as is.
+- Not affected: searches (no simulation), trainings (files on /SSD), the made-up control's draws (it draws until its
+  counts are reached; the failed draws only cost time), the resumed lineages (their batches finished before).
