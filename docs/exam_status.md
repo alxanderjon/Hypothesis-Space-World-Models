@@ -1,4 +1,4 @@
-# The final exam: status at 2026-12-09 11:09 UTC
+# The final exam: status at 2026-12-09 12:09 UTC
 
 Started 2026-12-08 04:14:21 UTC. Each lineage: 10 training tasks, learning, Reanalyse, test on 40; then 20 more tasks, the same, test again. Held-out results are counts under the definition of solved.
 
@@ -40,7 +40,7 @@ Training phases done: 56 of 63 (21 per seed); states written: none. Last line: [
 
 Own practice-problem batches: 9; with examples per batch: 635, 704, 642, 3, 722, 13, 1000, 770, 709. Trainings done: 9 (exam) and 56 (control history); on a GPU shared with another user's job (the owner's standing rule): 41.
 
-Disk free: /SSD 10.0 GB, home 1.6 GB (guard: 2 GB).
+Disk free: /SSD 8.9 GB, home 0.6 GB (guard: 2 GB).
 
 ## Checks
 
@@ -49,4 +49,4 @@ Disk free: /SSD 10.0 GB, home 1.6 GB (guard: 2 GB).
 - (3) OK: practice batches under 500 with examples: 0; errors in the logs: 0; GPU waits logged 18
 - (4) OK: look-alike share of held-out solutions exact on the recordings: confidence blend 0%, network alone 10%
 - (5) OK: tracebacks or lineage errors in the logs: 0
-- (6) OK: disk space for the runs: /SSD 10.0 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 1.6 GB free (for information: nothing of the runs writes there)
+- (6) OK: disk space for the runs: /SSD 8.9 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 0.6 GB free (for information: nothing of the runs writes there)
