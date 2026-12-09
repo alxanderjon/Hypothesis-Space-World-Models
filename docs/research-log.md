@@ -13530,3 +13530,8 @@ control's history, the resumed lineages and the islands' choice of K) stops thos
 before; below 2 GB on home it logs (g2h/exam/guard.log) and the runs go on, since nothing of mine writes there then. The
 launchers' own guard loops were stopped (their bash processes only; the runs themselves were not touched). The status
 page now warns below 5 GB on either disk.
+- **11:09 UTC:** the home disk fell below 2 GB (1.7 GB free) a minute after the guard change (the launchers' earlier
+  guard would have stopped the exam then). With no training running or waiting (no GPU lock held), the training-file
+  folder `/home/alex/ladder_tmp` was turned into a link to `/SSD/alex/ladder_tmp`, so every training now writes its file
+  to /SSD (10 GB free), with the same 2 GB to spare; nothing of the runs writes to the home disk any more. The guard
+  stops the runs below 2 GB on /SSD; the status page warns below 5 GB on /SSD and reports the home disk for information.

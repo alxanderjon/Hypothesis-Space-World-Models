@@ -153,8 +153,9 @@ def main():
           "look-alike share of held-out solutions exact on the recordings: "
           + (", ".join(f"{NAMES[a]} {100 * v:.0f}%" for a, v in share.items()) or "no test yet"))
     check(5, errs == 0, f"tracebacks or lineage errors in the logs: {errs}")
-    check(6, min(du.values()) >= 5, "disk space: " + ", ".join(f"{k} {v:.1f} GB free" for k, v in du.items())
-          + " (WARNING below 5 GB; the launchers stop the exam below 2 GB)")
+    check(6, du["/SSD"] >= 5, f"disk space for the runs: /SSD {du['/SSD']:.1f} GB free (all outputs and, since 9 Dec 11:09, "
+          f"the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk {du['/home/alex']:.1f} GB "
+          f"free (for information: nothing of the runs writes there)")
     out.write_text("\n".join(lines) + "\n")
     for a_ in alerts:
         print(a_)
