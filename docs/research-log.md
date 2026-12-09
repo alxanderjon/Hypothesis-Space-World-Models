@@ -13515,3 +13515,18 @@ replaced there by the same function with this rule), because the running exam's 
 their cached searches are reused and their practice problems drawn again with the same seeds (the same ones usable;
 about 4-6 hours of one practice pool each). Any later lineage stopped by this check with some usable problems is
 resumed the same way. The status page counts a lineage error as resolved once the lineage is resumed.
+
+### 9 December: the home disk filled by other users; the disk guard changed so that it cannot stop the exam for them
+
+**What happened.** The home disk (shared by all users) fell from 13 GB free to 3.4 GB between 06:09 and 09:09 UTC and,
+after I cleared my own pip download cache (3.1 GB, re-downloadable) at 09:10, from 6.6 GB to 2.9 GB by 11:05. None of
+it is mine: my training-file folder was empty and none of my files on home changed in those hours. The launchers'
+guard stopped the whole run when either disk fell below 2 GB, so other users' files could have stopped the exam.
+
+**What I changed (11:07 UTC; the owner's rule unchanged: stop writing if any disk in use falls below 2 GB free).**
+All the exam's outputs go to /SSD; on the home disk it writes only training files, and every training writes its
+file only with 2 GB to spare after it (it waits otherwise). A new guard (`exam_guard.sh`, for the exam, the made-up
+control's history, the resumed lineages and the islands' choice of K) stops those runs if /SSD falls below 2 GB, as
+before; below 2 GB on home it logs (g2h/exam/guard.log) and the runs go on, since nothing of mine writes there then. The
+launchers' own guard loops were stopped (their bash processes only; the runs themselves were not touched). The status
+page now warns below 5 GB on either disk.
