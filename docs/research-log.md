@@ -13578,3 +13578,6 @@ are drawn again with the same seeds, now that the disk is fine). The results rep
   under the definition (30 exact on the recordings; 1 look-alike, 10 never tried), not 0; network alone, reaction
   networks, seed 2, round 1 (10 tasks): **23 of 40** (24 on the recordings; 1 look-alike, 16 never tried), not 0. The
   failed rows are kept as `r<rnd>_rollout.disk_full.json`.
+- **The three reruns started:** blend reaction networks seed 3 and network alone reaction networks seed 1 at 16:53 UTC
+  (their old copies stopped at 16:45 and 16:53), blend flows seed 1 at 18:10 UTC (its old copy stopped at 18:10, once its
+  library check finished). Old folders kept as `<name>.disk_full`.
