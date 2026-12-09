@@ -13562,3 +13562,19 @@ folder) were deleted: the root disk has 9.2 GB free again. Nothing else was touc
   rerun these three lineages' round 1 afterwards, or to accept it, reported as is.
 - Not affected: searches (no simulation), trainings (files on /SSD), the made-up control's draws (it draws until its
   counts are reached; the failed draws only cost time), the resumed lineages (their batches finished before).
+
+### Owner, 9 December: the three lineages whose practice the full disk cut short are rerun
+
+*"They should be rerun."*
+
+Recorded: blend flows seed 1, blend reaction networks seed 3 and network alone reaction networks seed 1 are rerun from
+their round-1 learning (their first searches, 8 December 06:25-07:25 UTC, ran before the disk filled and
+are kept, with their replay examples). How (16:43 UTC): their folders were made read-only, so the running exam's copies
+of these three stop at their next new file (an ERROR line each; no other lineage is touched); once all three have
+stopped, the folders are moved aside (`<name>.disk_full`, kept for the record), new folders get the first searches and
+replay examples back, and the three run in their own process (`exam_resume.sh`, the same code; the practice problems
+are drawn again with the same seeds, now that the disk is fine). The results reported for them are the reruns'.
+- **Re-judged (17:00 UTC; `exam_rejudge.py`):** fresh network, reaction networks, seed 2, round 2 (30 tasks): **29 of 40**
+  under the definition (30 exact on the recordings; 1 look-alike, 10 never tried), not 0; network alone, reaction
+  networks, seed 2, round 1 (10 tasks): **23 of 40** (24 on the recordings; 1 look-alike, 16 never tried), not 0. The
+  failed rows are kept as `r<rnd>_rollout.disk_full.json`.
