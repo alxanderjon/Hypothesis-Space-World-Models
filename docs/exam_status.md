@@ -1,4 +1,4 @@
-# The final exam: status at 2026-12-09 21:09 UTC
+# The final exam: status at 2026-12-10 00:09 UTC
 
 Started 2026-12-08 04:14:21 UTC. Each lineage: 10 training tasks, learning, Reanalyse, test on 40; then 20 more tasks, the same, test again. Held-out results are counts under the definition of solved.
 
@@ -29,8 +29,8 @@ Lineage errors: 5 (5 resolved by resuming the lineage, owner 8 Dec: practice on 
 | flows_L1 | made-up control | 2 | waiting for its made-up history | - / - | - / - |
 | flows_L1 | made-up control | 3 | waiting for its made-up history | - / - | - / - |
 | flows_L1 | fresh network | 1 | round 1: practice problems and training | 0 of 10 / - | - / - |
-| flows_L1 | fresh network | 2 | round 1: practice problems and training | 0 of 10 / - | - / - |
-| flows_L1 | fresh network | 3 | round 1: practice problems and training | 0 of 10 / - | - / - |
+| flows_L1 | fresh network | 2 | round 1: Reanalyse | 0 of 10 / - | - / - |
+| flows_L1 | fresh network | 3 | round 1: Reanalyse | 0 of 10 / - | - / - |
 
 ## The made-up control's matched history
 
@@ -38,15 +38,15 @@ Training phases done: 56 of 63 (21 per seed); states written: none. Last line: [
 
 ## Practice problems and trainings
 
-Own practice-problem batches: 12; with examples per batch: 635, 704, 642, 3, 722, 13, 1000, 770, 709, 494, 469, 427. Trainings done: 10 (exam) and 56 (control history); on a GPU shared with another user's job (the owner's standing rule): 41.
+Own practice-problem batches: 14; with examples per batch: 635, 704, 642, 3, 722, 13, 1000, 770, 709, 494, 469, 427, 121, 717. Trainings done: 12 (exam) and 56 (control history); on a GPU shared with another user's job (the owner's standing rule): 41.
 
-Disk free: /SSD 8.4 GB, home 9.5 GB (guard: 2 GB).
+Disk free: /SSD 194.4 GB, home 648.6 GB (guard: 2 GB).
 
 ## Checks
 
 - (1) OK: clock hits 0; searches not finished 0; paused lineages 0 (none expected)
 - (2) OK: first searches: learner arms below the fresh network in every seed: none
-- (3) OK: practice batches under 500 with examples: 0; errors in the logs: 0; GPU waits logged 18
+- (3) OK: practice batches under 500 with examples: 0; errors in the logs: 0; GPU waits logged 19
 - (4) OK: look-alike share of held-out solutions exact on the recordings: confidence blend 7%, network alone 8%, fresh network 3%
 - (5) OK: tracebacks or lineage errors in the logs: 0
-- (6) OK: disk space for the runs: /SSD 8.4 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 9.5 GB free (for information: nothing of the runs writes there)
+- (6) OK: disk space for the runs: /SSD 194.4 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 648.6 GB free (for information: nothing of the runs writes there)

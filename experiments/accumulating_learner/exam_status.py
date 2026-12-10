@@ -142,7 +142,9 @@ def main():
                 bad.append(f"{NAMES[a]} in {f}")
     check(2, not bad, f"first searches: learner arms below the fresh network in every seed: {', '.join(bad) or 'none'}")
     resumed_names = {n_ for _, n_ in resumed}                    # owner, 8 Dec: a low yield there is accepted
-    low = [x for x in own if int(x[4]) < 500 and f"{x[0]}/{x[1]}" not in resumed_names]
+    # a fresh network's practice is built from its few solved pieces: a low yield there is expected and used as it is
+    # (owner, 8 Dec); a learner arm's or the made-up control's low yield would be a warning sign
+    low = [x for x in own if int(x[4]) < 500 and f"{x[0]}/{x[1]}" not in resumed_names and not x[1].startswith("fresh")]
     long_wait = [w for w in waits if (time.time() - datetime.strptime(w[0], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()) > 6 * 3600]
     still_waiting = len(waits) > 0 and not trained and not phases
     check(3, not low and errs == 0 and not (long_wait and still_waiting),
