@@ -103,7 +103,7 @@ def main():
     lines += ["", "## The made-up control's matched history", ""]
     phases = re.findall(r"ctrl: s(\d) (\S+) phase (\d+) of (\d+).*?updates on", clog)
     states = re.findall(r"ctrl: s(\d): state written", clog)
-    lines.append(f"Training phases done: {len(phases)} of 63 (21 per seed); states written: {sorted(set(states)) or 'none'}. "
+    lines.append(f"Training phases done: {len(phases)} of 61 (21, 21 and 19 for seeds 1-3); states written: {sorted(set(states)) or 'none'}. "
                  f"Last line: {clog.strip().splitlines()[-1][:200] if clog.strip() else '-'}")
     own = re.findall(r"exam-(\S+) (\S+) (learn\d): (\d+) piece-balanced own dreams .*?\((\d+) with examples; (\d+) examples\)", log)
     trained = re.findall(r"exam-\S+ (\S+) (learn\d): trained (\d+) steps on (\d+) examples", log)
