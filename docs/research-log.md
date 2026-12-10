@@ -13581,3 +13581,11 @@ are drawn again with the same seeds, now that the disk is fine). The results rep
 - **The three reruns started:** blend reaction networks seed 3 and network alone reaction networks seed 1 at 16:53 UTC
   (their old copies stopped at 16:45 and 16:53), blend flows seed 1 at 18:10 UTC (its old copy stopped at 18:10, once its
   library check finished). Old folders kept as `<name>.disk_full`.
+
+### 10 December 05:50 UTC: the made-up control's matched history is done
+
+63 training phases (82,500 updates for seeds 1 and 2, 73,500 for seed 3, stage by stage as the blend lineage of the
+same seed), all on made-up systems. The last stage (4 variables, 3 terms per equation) drew 7,640 made-up practice
+problems to accept 2,000 (455,000 CPU-s, 228 per accepted problem; 21.5 hours). States: seed 1, 775 made-up solved
+systems and 1,998 library equations (blend seed 1: 775 and 1,987); seeds 2 and 3, 778 and 2,006 (blend: 778 each). The
+control's six exam lineages start from these states (they waited for them).
