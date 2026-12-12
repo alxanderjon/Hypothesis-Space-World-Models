@@ -13640,7 +13640,7 @@ shows our own runs caused it, tell me first."*
 **Done (04:21-04:24 UTC).**
 - **Resumed:** the 16 lineages run in 4 processes of 4 lineages (`exam_resume.sh`, the same code, with the owner's rule
   for practice problems that are mostly unusable). Each process has 8 search workers and one practice-problem pool of 8
-  workers (`LADDER_DREAM_POOLS=1`), 64 workers in all; before the kill the main process and the rerun had 71. Each
+  workers (`LADDER_DREAM_POOLS=1`), 64 workers in all; at the kill the main process and the rerun had 63 (55 and 8). Each
   lineage first replays its saved steps (the round-1 results they re-print match the earlier ones) and then redoes the
   step it was in.
   - pid 2433835: blend reactions s1, made-up control reactions s1, made-up control flows s1, network alone reactions s1;
