@@ -1,4 +1,4 @@
-# The final exam: status at 2026-12-12 06:09 UTC
+# The final exam: status at 2026-12-12 09:09 UTC
 
 Started 2026-12-08 04:14:21 UTC. Each lineage: 10 training tasks, learning, Reanalyse, test on 40; then 20 more tasks, the same, test again. Held-out results are counts under the definition of solved.
 
@@ -18,7 +18,7 @@ Lineage errors: 5 (5 resolved by resuming the lineage, owner 8 Dec: practice on 
 | reactions_L1 | made-up control | 3 | round 1: Reanalyse | 0 of 10 / - | - / - |
 | reactions_L1 | fresh network | 1 | done | 0 of 10 / 0 of 20 | 0 / 0 |
 | reactions_L1 | fresh network | 2 | done | 0 of 10 / 0 of 20 | 0 / 29 |
-| reactions_L1 | fresh network | 3 | round 2: test search (40 systems) | 0 of 10 / 0 of 20 | 0 / - |
+| reactions_L1 | fresh network | 3 | done | 0 of 10 / 0 of 20 | 0 / 1 |
 | flows_L1 | confidence blend | 1 | done | 3 of 10 / 12 of 20 | 20 / 28 |
 | flows_L1 | confidence blend | 2 | round 2: practice problems and training | 2 of 10 / 14 of 20 | 14 / - |
 | flows_L1 | confidence blend | 3 | done | 3 of 10 / 11 of 20 | 14 / 24 |
@@ -40,7 +40,7 @@ Training phases done: 61 of 61 (21, 21 and 19 for seeds 1-3); states written: ['
 
 Own practice-problem batches: 38; with examples per batch: 635, 704, 642, 3, 722, 13, 1000, 770, 709, 494, 469, 427, 121, 717, 695, 696, 662, 721, 716, 698, 11, 740, 443, 778, 709, 651, 424, 873, 745, 919, 962, 753, 717, 691, 820, 911, 860, 967. Trainings done: 35 (exam) and 61 (control history); on a GPU shared with another user's job (the owner's standing rule): 43.
 
-Disk free: /SSD 185.7 GB, home 622.4 GB (guard: 2 GB).
+Disk free: /SSD 185.7 GB, home 622.5 GB (guard: 2 GB).
 
 ## Checks
 
@@ -49,6 +49,6 @@ Disk free: /SSD 185.7 GB, home 622.4 GB (guard: 2 GB).
 - (3) OK: practice batches under 500 with examples: 0; errors in the logs: 0; GPU waits logged 19
 - (4) OK: look-alike share of held-out solutions exact on the recordings: confidence blend 5%, network alone 6%, fresh network 6%
 - (5) OK: tracebacks or lineage errors in the logs: 0
-- (6) OK: disk space for the runs: /SSD 185.7 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 622.4 GB free (for information: nothing of the runs writes there)
-- (7) OK: processes: unfinished lineages 17, without a live process 0; islands' choice of K 253 of 336 jobs, running
-- (8) OK: memory: 113 GB of 189 GB available, swap 3 of 8 GB free (WARNING below 15 GB available); my runs: exam_resume.py reactions_L1/fresh-s1 reactions_L1/fresh-s3 (pid 1838554) 5.6 GB; exam_resume.py reactions_L1/blend-s1 reactions_L1/ctrl-s1 flows_L1/ctrl-s1 reactions_L1/net-s1 (pid 2433835) 6.1 GB; exam_resume.py flows_L1/blend-s2 reactions_L1/ctrl-s2 flows_L1/ctrl-s2 reactions_L1/net-s2 (pid 2434814) 7.2 GB; exam_resume.py flows_L1/net-s3 reactions_L1/ctrl-s3 flows_L1/ctrl-s3 flows_L1/fresh-s2 (pid 2434964) 11.5 GB; exam_resume.py flows_L1/fresh-s3 reactions_L1/blend-s2 flows_L1/fresh-s1 flows_L1/net-s2 (pid 2435091) 12.7 GB; islands.py choose (pid 3647113) 11.4 GB; memory log last written 1 min ago
+- (6) OK: disk space for the runs: /SSD 185.7 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 622.5 GB free (for information: nothing of the runs writes there)
+- (7) OK: processes: unfinished lineages 16, without a live process 0; islands' choice of K 268 of 336 jobs, running
+- (8) OK: memory: 115 GB of 189 GB available, swap 3 of 8 GB free (WARNING below 15 GB available); my runs: exam_resume.py reactions_L1/blend-s1 reactions_L1/ctrl-s1 flows_L1/ctrl-s1 reactions_L1/net-s1 (pid 2433835) 13.3 GB; exam_resume.py flows_L1/blend-s2 reactions_L1/ctrl-s2 flows_L1/ctrl-s2 reactions_L1/net-s2 (pid 2434814) 8.2 GB; exam_resume.py flows_L1/net-s3 reactions_L1/ctrl-s3 flows_L1/ctrl-s3 flows_L1/fresh-s2 (pid 2434964) 12.8 GB; exam_resume.py flows_L1/fresh-s3 reactions_L1/blend-s2 flows_L1/fresh-s1 flows_L1/net-s2 (pid 2435091) 13.6 GB; islands.py choose (pid 3647113) 11.2 GB; memory log last written 1 min ago
