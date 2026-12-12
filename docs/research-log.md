@@ -13584,8 +13584,46 @@ are drawn again with the same seeds, now that the disk is fine). The results rep
 
 ### 10 December 05:50 UTC: the made-up control's matched history is done
 
-63 training phases (82,500 updates for seeds 1 and 2, 73,500 for seed 3, stage by stage as the blend lineage of the
-same seed), all on made-up systems. The last stage (4 variables, 3 terms per equation) drew 7,640 made-up practice
+61 training phases (21, 21 and 19 for seeds 1-3: 82,500 updates for seeds 1 and 2, 73,500 for seed 3, stage by stage
+as the blend lineage of the same seed), all on made-up systems. (Corrected 12 December: this entry first said 63.) The last stage (4 variables, 3 terms per equation) drew 7,640 made-up practice
 problems to accept 2,000 (455,000 CPU-s, 228 per accepted problem; 21.5 hours). States: seed 1, 775 made-up solved
 systems and 1,998 library equations (blend seed 1: 775 and 1,987); seeds 2 and 3, 778 and 2,006 (blend: 778 each). The
 control's six exam lineages start from these states (they waited for them).
+
+### 12 December, 03:25 UTC: the server ran out of memory; the exam's main process and one rerun were killed
+
+**What happened.** At about 03:25 UTC the server ran out of memory (188 GB and 7 GB of swap, shared by all users; no
+per-user limit), and the kernel killed processes to free some. Two of them were mine: **the exam's main process**,
+which ran 15 unfinished lineages, and **the rerun process** (network alone, reaction networks, seed 1; the other lineage
+in it, blend reaction networks seed 3, had finished at 00:25). The evidence:
+- the rerun process ended at 03:25:37 with code 137, which means it was killed;
+- the kernel's count for my account shows 5 of my processes killed for lack of memory since my sessions began (108
+  across all users' sessions);
+- the kernel log was written at 03:26 (I cannot read it), and the swap was full afterwards.
+
+The main process wrote its last line at 03:20:54 (flows network alone seed 1 done) and no error message; a killed
+process cannot write one. **Why memory ran out is not established.** After the kill, my processes held 58 GB (41 GB of
+it in the stopped workers below) and another user's jobs 33 GB. The main process itself was not measured; a process
+running one lineage holds about 1 GB.
+
+**Found at the 03:51 check (26 minutes later).** The status page could not see it: it reads the logs and the saved
+files, and a killed process leaves no error line. The 65 worker processes of the two killed processes kept running
+without them; they cannot hand back any result. I stopped them at about 03:53 UTC (their two process groups, all mine and
+without a parent), which freed about 41 GB of memory, about 26 cores and GPU 0.
+
+**What is kept and what is lost.**
+- **Kept:** every finished step, saved on disk (searches of a phase, trainings, library builds, checks), and all
+  finished lineages.
+- **Not affected:** fresh network, reaction networks, seed 3 (its own process) and the islands' choice of K.
+- **One training finished in its orphaned worker** (fresh network, flows, seed 2, round 2, 03:32 UTC). Its files are
+  complete and a resumed lineage uses them.
+- **Lost:** the step each of the 16 lineages was in. A phase's searches are saved only when the whole phase ends, and a
+  practice batch is kept in memory until its training. Each of these steps is redone with the same seeds when the
+  lineage resumes (as for the reruns; not bitwise identical).
+
+**Paused until the owner decides** (the check-in rule: pause the part with an error and message the owner). Proposed:
+1. Resume the 16 lineages from their saved steps with `exam_resume.sh`: the same code, with the owner's low-yield rule.
+   Run them as 4 processes of 4 lineages each, each with its own search workers and one practice-problem pool, about
+   as many workers in all as before. Another memory kill would then stop at most 4 lineages.
+2. Before resuming, the status page and its 10-minute watcher get two new checks: every unfinished lineage has a live
+   process, and the machine's available memory (a WARNING below 15 GB, with each of my processes' memory listed).

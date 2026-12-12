@@ -10,7 +10,13 @@ results so far, practice problems and trainings, GPU waits, disk space, errors, 
      training error, or a training waiting more than 6 hours for a GPU (free, or shared under the owner's standing rule);
  (4) tests: WARNING if a test search did not finish, or an arm's look-alikes exceed 38% of its held-out solutions exact
      on the recordings (the re-climb's highest rate);
- (5) errors: WARNING on any traceback or lineage error in the logs.
+ (5) errors: WARNING on any traceback or lineage error in the logs;
+ (6) disk space: WARNING below 5 GB on /SSD (the guard stops the runs below 2 GB);
+ (7) processes (added 12 Dec, after the out-of-memory kill at 03:25 UTC left no line in any log): WARNING if an
+     unfinished lineage has no live process running it (exam.py, or exam_resume.py with the lineage among its
+     arguments), or if the islands' choice of K is unfinished and islands.py is not running;
+ (8) memory (added 12 Dec): WARNING if the machine has less than 15 GB of memory available; lists the memory of each of
+     my runs (a main process and its workers).
 Usage: exam_status.py [output path]   (the WARNING lines are also printed, one per line, prefixed ALERT)"""
 
 import json
@@ -59,6 +65,33 @@ def stage(d):
     return "round 1: tasks 1-10 being searched"
 
 
+def my_runs():
+    """My live runs, from /proc: {main pid: (script, arguments, process group)} for exam.py, exam_resume.py and
+    islands.py, and the memory (GB) of every process group."""
+    runs, mem = {}, Counter()
+    for p in Path("/proc").iterdir():
+        if not p.name.isdigit():
+            continue
+        try:
+            argv = [a.decode(errors="replace") for a in (p / "cmdline").read_bytes().split(b"\0") if a]
+            st = (p / "status").read_text()
+            pgrp = int((p / "stat").read_text().rsplit(")", 1)[1].split()[2])
+        except (OSError, IndexError, ValueError):
+            continue
+        if "\nUid:\t1007\t" not in st:
+            continue
+        m = re.search(r"^VmRSS:\s+(\d+) kB", st, re.M)
+        mem[pgrp] += int(m.group(1)) / 2 ** 20 if m else 0
+        if len(argv) >= 2 and Path(argv[1]).name in ("exam.py", "exam_resume.py", "islands.py"):
+            runs[int(p.name)] = (Path(argv[1]).name, argv[2:], pgrp)
+    return runs, mem
+
+
+def mem_available():
+    info = dict(re.findall(r"^(\w+):\s+(\d+) kB", Path("/proc/meminfo").read_text(), re.M))
+    return {k: int(info.get(k, 0)) / 2 ** 20 for k in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree")}
+
+
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/home/alex/Hypothesis-Space-World-Models/docs/exam_status.md")
     alerts, lines = [], [f"# The final exam: status at {utc()}", ""]
@@ -73,6 +106,7 @@ def main():
               "|---|---|---|---|---|---|"]
     clock_hits, paused, not_done, first = 0, [], 0, {}
     look, exact_rec = Counter(), Counter()
+    unfinished = []
     for f in FIELDS:
         for a in ARMS:
             for s in SEEDS:
@@ -99,6 +133,8 @@ def main():
                 st_ = stage(d)
                 if a == "ctrl" and not (EXAM / "ctrl_base" / f"ctrl-s{s}.state.json").exists():
                     st_ = "waiting for its made-up history"
+                if st_ != "done":
+                    unfinished.append(f"{f}/{a}-s{s}")
                 lines.append(f"| {f} | {NAMES[a]} | {s} | {st_} | {' / '.join(tr)} | {' / '.join(ho)} |")
     lines += ["", "## The made-up control's matched history", ""]
     phases = re.findall(r"ctrl: s(\d) (\S+) phase (\d+) of (\d+).*?updates on", clog)
@@ -158,6 +194,25 @@ def main():
     check(6, du["/SSD"] >= 5, f"disk space for the runs: /SSD {du['/SSD']:.1f} GB free (all outputs and, since 9 Dec 11:09, "
           f"the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk {du['/home/alex']:.1f} GB "
           f"free (for information: nothing of the runs writes there)")
+    runs, mem = my_runs()
+    main_alive = any(s_ == "exam.py" for s_, _, _ in runs.values())
+    covered = {n for s_, args, _ in runs.values() if s_ == "exam_resume.py" for n in args[1:]}
+    orphan = [n for n in unfinished if not main_alive and n not in covered]
+    k_done = sum(1 for _ in open(G2H / "islands" / "choose.jsonl")) if (G2H / "islands" / "choose.jsonl").exists() else 0
+    k_jobs = re.search(r"(\d+) equation jobs", (G2H / "islands" / "choose.log").read_text()) if (G2H / "islands" / "choose.log").exists() else None
+    k_open = k_jobs is not None and k_done < int(k_jobs.group(1))
+    islands_alive = any(s_ == "islands.py" for s_, _, _ in runs.values())
+    check(7, not orphan and not (k_open and not islands_alive),
+          f"processes: unfinished lineages {len(unfinished)}, without a live process {len(orphan)}"
+          + (f" ({', '.join(orphan)})" if orphan else "")
+          + f"; islands' choice of K {k_done} of {k_jobs.group(1) if k_jobs else '?'} jobs, "
+          + ("running" if islands_alive else "finished" if not k_open else "NOT running"))
+    mv = mem_available()
+    per = "; ".join(f"{s_} {' '.join(args[1:]) or ' '.join(args)} (pid {pid}) {mem[g]:.1f} GB"
+                    for pid, (s_, args, g) in sorted(runs.items()))
+    check(8, mv["MemAvailable"] >= 15,
+          f"memory: {mv['MemAvailable']:.0f} GB of {mv['MemTotal']:.0f} GB available, swap {mv['SwapFree']:.0f} of "
+          f"{mv['SwapTotal']:.0f} GB free (WARNING below 15 GB available); my runs: {per or 'none'}")
     out.write_text("\n".join(lines) + "\n")
     for a_ in alerts:
         print(a_)
