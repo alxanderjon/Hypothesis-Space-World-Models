@@ -5,7 +5,7 @@ memory runs out again, we can then tell whether it was our runs or someone else'
 Every 120 seconds it appends one JSON line to g2h/exam/memory.jsonl:
   t            UTC time;
   avail, total, swap_free, swap_total   the machine's memory in GB (/proc/meminfo);
-  runs         each of my runs (exam.py, exam_resume.py, islands.py): pid, script, its arguments, the main process's
+  runs         each of my runs (exam.py, exam_resume.py, exam_host.py, islands.py, gpu_hold.py): pid, script, its arguments, the main process's
                own memory (main_gb; the one process of the run that holds the lineages) and that of the main process
                with all its workers (group_gb, procs), in GB of resident memory, plus swap used (swap_gb);
   mine_other_gb  my processes outside those runs (shells, the watcher, this log);
@@ -61,7 +61,7 @@ def sample():
         group_n[g] += 1
     runs, in_runs = [], set()
     for pid, a in sorted(argv.items()):
-        if len(a) >= 2 and Path(a[1]).name in ("exam.py", "exam_resume.py", "islands.py"):
+        if len(a) >= 2 and Path(a[1]).name in ("exam.py", "exam_resume.py", "islands.py", "exam_host.py", "gpu_hold.py"):
             g = pgrp[pid]
             in_runs.add(g)
             runs.append({"pid": pid, "script": Path(a[1]).name, "args": a[2:], "main_gb": round(rss.get(pid, 0), 2),

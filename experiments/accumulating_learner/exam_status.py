@@ -13,8 +13,9 @@ results so far, practice problems and trainings, GPU waits, disk space, errors, 
  (5) errors: WARNING on any traceback or lineage error in the logs;
  (6) disk space: WARNING below 5 GB on /SSD (the guard stops the runs below 2 GB);
  (7) processes (added 12 Dec, after the out-of-memory kill at 03:25 UTC left no line in any log): WARNING if an
-     unfinished lineage has no live process running it (exam.py, or exam_resume.py with the lineage among its
-     arguments), or if the islands' choice of K is unfinished and islands.py is not running;
+     unfinished lineage has no live process running it (exam.py, or exam_resume.py or exam_host.py with the lineage
+     among its arguments), if the islands' choice of K is unfinished and islands.py is not running, or if the GPU
+     holder (owner, 12 Dec) ended without letting its card go; also shows the held GPU and its log's counts;
  (8) memory (added 12 Dec): WARNING if the machine has less than 15 GB of memory available; lists the memory of each of
      my runs (a main process and its workers).
 Usage: exam_status.py [output path]   (the WARNING lines are also printed, one per line, prefixed ALERT)"""
@@ -82,7 +83,7 @@ def my_runs():
             continue
         m = re.search(r"^VmRSS:\s+(\d+) kB", st, re.M)
         mem[pgrp] += int(m.group(1)) / 2 ** 20 if m else 0
-        if len(argv) >= 2 and Path(argv[1]).name in ("exam.py", "exam_resume.py", "islands.py"):
+        if len(argv) >= 2 and Path(argv[1]).name in ("exam.py", "exam_resume.py", "islands.py", "exam_host.py", "gpu_hold.py"):
             runs[int(p.name)] = (Path(argv[1]).name, argv[2:], pgrp)
     return runs, mem
 
@@ -198,17 +199,28 @@ def main():
           f"free (for information: nothing of the runs writes there)")
     runs, mem = my_runs()
     main_alive = any(s_ == "exam.py" for s_, _, _ in runs.values())
-    covered = {n for s_, args, _ in runs.values() if s_ == "exam_resume.py" for n in args[1:]}
+    covered = {n for s_, args, _ in runs.values() if s_ in ("exam_resume.py", "exam_host.py") for n in args[1:]}
+    # the GPU hold (owner, 12 Dec): the held card, its handoffs, and a holder that ended without letting go
+    hold_st = jload(G2H / "gpu_hold.json")
+    hold_log = (G2H / "gpu_hold.log").read_text() if (G2H / "gpu_hold.log").exists() else ""
+    hold_alive = bool(hold_st) and Path(f"/proc/{hold_st.get('pid', 0)}").exists()
+    hold_dead = bool(hold_st) and not hold_alive
+    hold_txt = (f"GPU hold: GPU {hold_st['gpu']} held since {hold_st['since']} UTC by pid {hold_st['pid']}"
+                + (f", lent now to the training {hold_st['lent']['name']}" if hold_st.get("lent") else "")
+                if hold_alive else "GPU hold: no GPU held" + (" (its holder ENDED WITHOUT LETTING GO)" if hold_dead else ""))
+    hold_txt += (f"; log: {hold_log.count('] hold: ')} holds, {hold_log.count('] handoff: GPU')} handoffs, "
+                 f"{hold_log.count('] take-back: ')} take-backs, {hold_log.count('] release: ')} releases; policy loop "
+                 + ("running" if any(s_ == "gpu_hold.py" and args[:1] == ["serve"] for s_, args, _ in runs.values()) else "NOT running"))
     orphan = [n for n in unfinished if not main_alive and n not in covered]
     k_done = sum(1 for _ in open(G2H / "islands" / "choose.jsonl")) if (G2H / "islands" / "choose.jsonl").exists() else 0
     k_jobs = re.search(r"(\d+) equation jobs", (G2H / "islands" / "choose.log").read_text()) if (G2H / "islands" / "choose.log").exists() else None
     k_open = k_jobs is not None and k_done < int(k_jobs.group(1))
     islands_alive = any(s_ == "islands.py" for s_, _, _ in runs.values())
-    check(7, not orphan and not (k_open and not islands_alive),
+    check(7, not orphan and not (k_open and not islands_alive) and not hold_dead,
           f"processes: unfinished lineages {len(unfinished)}, without a live process {len(orphan)}"
           + (f" ({', '.join(orphan)})" if orphan else "")
           + f"; islands' choice of K {k_done} of {k_jobs.group(1) if k_jobs else '?'} jobs, "
-          + ("running" if islands_alive else "finished" if not k_open else "NOT running"))
+          + ("running" if islands_alive else "finished" if not k_open else "NOT running") + "; " + hold_txt)
     mv = mem_available()
     per = "; ".join(f"{s_} {' '.join(args[1:]) or ' '.join(args)} (pid {pid}) {mem[g]:.1f} GB"
                     for pid, (s_, args, g) in sorted(runs.items()))

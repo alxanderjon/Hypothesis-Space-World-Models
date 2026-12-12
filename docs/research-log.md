@@ -13660,3 +13660,84 @@ shows our own runs caused it, tell me first."*
 before the kill. If my runs' memory (all my processes) grew by more than other users' processes did in total, our runs
 caused it: I tell the owner first and resume nothing. Otherwise the stopped lineages are resumed right away the same
 way, and the owner is told.
+
+### Owner, 12 December: hold one GPU for our trainings
+
+*"Hold one GPU for our trainings from now on. weyl's jobs take every GPU that frees up, and one of eight for us is
+fair. Never touch weyl's processes. Take the next GPU that is completely free and hold it with a process of ours, so no
+one else's job can start on it. When one of our trainings needs a GPU, hand it the held card: release the hold just
+before the training starts on it, and take it back as soon as the training ends. Make the handoff fast enough that
+weyl's jobs can't grab it in between, and test that it works before relying on it. Don't restart the running resume
+processes and don't change code they use. If the handoff can't work with them as they are, set it up so each process
+picks it up at its next natural break, where no work in progress is lost, and tell me how long that takes. Release the
+GPU when none of our runs will need training within the next day, and take one again when they will. Log every hold,
+handoff and release, and tell me which GPU we hold."*
+
+**The hold (16:44:27 UTC): GPU 4.** It was completely free (no process, 0% used); `gpu_hold.py hold 4` filled it, all
+but 1 GB, so no job of another user can start on it (the smallest job seen on these cards uses 3.5 GB).
+
+**The handoff** (`gpu_hold.py`):
+1. A training of ours first creates its own GPU context in the 1 GB the hold leaves, then asks the holder over a local
+   socket.
+2. The holder frees the card (15-45 ms) and answers. The training at once reserves all of the card but 0.6 GB in its own
+   memory cache, so the card shows no room while it trains.
+3. When it ends, the training empties its cache and tells the holder, which fills the card again within a millisecond.
+   It fills the training's context memory too, the moment the training's process ends.
+
+Never touches another user's process: if one ever appears on the held card, the card is let go and the next completely
+free GPU is taken.
+
+**The test** (`gpu_hold_test.py`; pass rule written before it ran). It measured the card's free memory every 0.5 ms
+from the driver, over 5 dummy trainings and one real ladder training (200 steps, through the exact path the exam will
+use, outputs in my scratch folder). The pass rule: no stretch with more than 2 GB free lasting 100 ms or longer; every
+training finishes with its outputs; the card is held again afterwards with at most 1 GB free.
+- **Run 1 failed.** After each training the card had more than 2 GB free for 3-4 s. A small block the training still
+  used (the matrix library's workspace) kept its reserved memory pinned until the process ended, and the holder had
+  given up waiting after 5 s. Fixed: the training frees that workspace before it says it is done, and the holder
+  answers at once and then takes the card the moment its memory comes back.
+- **Run 2 failed one condition.** The longest stretch was 38 ms. But for up to 5 s after three trainings the card showed
+  1.4 GB free (the training's own context, gone only when its process ended) instead of at most 1 GB. Fixed: the
+  holder fills that room the moment the training's process ends.
+- **Run 3 passed.** The longest stretch with more than 2 GB free was at most 48.6 ms over 12 handoffs and take-backs (an
+  upper bound: each stretch is timed from the last low reading before it to the first one after, since on this loaded
+  machine the sampler is sometimes not run for a few hundred ms). Every training finished with its outputs, and the
+  card was held again with 1.0 GB free after each.
+- **Logged with the tests:** the holder was replaced twice by its fixed version, each time without letting the card go
+  (the new process starts beside the hold, the old one frees the card and the new one fills it 15-26 ms later). Each
+  replacement is logged as a release and a hold. The log's first 18 handoffs are the tests'.
+
+**Why the running resume processes cannot use the held card as they are.** They pick a GPU with exam_ctrl.FreeGPUs,
+which they loaded at start: it takes only a completely free card (under 1,000 MiB used) or one with 12 GB free, checked
+every 60 s, and a held card is neither. Freeing the card for them would leave it free from their check until their
+training first touches it, 30-90 s later (they write and load about 1 GB of examples first), longer than weyl's jobs
+took to take GPU 5 today (about 50 s).
+
+**So each lineage moves at its next natural break** (`exam_host.py`). A lineage's next learning step starts by
+rewriting its examples.pkl, before any practice problem of that step is built; everything before that is saved. The
+file was made read-only for the 9 unfinished lineages that still have a training ahead, at 17:06:52 UTC
+(g2h/exam/host_armed.json): reaction networks blend s2 and made-up control s1-s3; flows network alone s2, made-up control
+s1-s3 and fresh s1.
+- At its break each stops in its old process (one ERROR line; the other lineages go on).
+- The host (pid 2569176, started 17:06:57, 16 search workers, 3 practice pools of 8) then makes the file writable again
+  and resumes it from its saved steps with the same code, the owner's low-yield rule, and its trainings on the held
+  card (if that card is busy with another of our trainings, the standing rule: a free card, or one shared with room).
+- A lineage whose old process stops for another reason (for example a memory kill) is resumed by the host at once.
+- **How long it takes** (from this exam's step times so far: lower quartile / median / upper quartile):
+  - flows network alone s2 is overdue in its search and should reach its break any time;
+  - reaction networks blend s2 about 4 / 5 / 6 h;
+  - reaction networks made-up control s1-s3 and flows fresh s1 about 4 / 6 / 10-13 h;
+  - flows made-up control s3, s2 and s1 about 4 / 7 / 13 h, 5 / 10 / 16 h and 9 / 14 / 20 h.
+
+  Each then builds its practice problems in the host (about 6-13 h) before its training uses the held card. So the
+  first training on it is expected in roughly 6-15 h, and the 9 within about a day and a half.
+- **Not moved:** the two lineages already past their last learning step's start (reaction networks blend s1, trained at
+  16:41; flows blend s2, whose practice batch has run since 10:50). Their trainings use the standing rule as before.
+
+**The release rule** (`gpu_hold.py serve`, pid 2577284). Every minute it estimates each unfinished lineage's time to its
+next training: the lower quartile of each step's measured time in this exam, which leans toward holding, since a
+released card can be taken again only when one is completely free. It lets the card go when none is due within 24 h
+(never while lent), and takes the next completely free GPU when one is due again. Now: holding (flows blend s2's
+training is due).
+
+**Logged:** g2h/gpu_hold.log has every hold, handoff, take-back and release, and the policy loop's changes. The status
+page's check (7) shows the held GPU, the log's counts, and warns if the holder ends without letting its card go.
