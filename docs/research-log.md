@@ -13746,3 +13746,35 @@ page's check (7) shows the held GPU, the log's counts, and warns if the holder e
   the held card. It was handed over to the fixed version at 18:10:58 (the card was free for 25 ms), and it is now only
   on GPU 4. A check at 18:11-18:13 found that a borrowing training (200 real steps, the host's exact path) opened
   nothing on any other card; that handoff was freed in 29 ms and taken back 0 ms after the end.
+
+### 12 December 22:48 UTC: the islands test's number of islands is K = 5 (by the rule logged on 8 December)
+
+The choice of K finished: 56 equations of their own q43r training systems that the final blend, matched and
+network-alone networks (3 seeds) still miss, each searched by 6 islands without the restart (336 searches; started 8
+December 02:58 UTC at low priority; 4.8 days). The share of the 56 whose true structure some island found exact on the
+recordings (a proxy used only to choose K), averaged over every choice of k of the 6 islands:
+
+| islands | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| true structure found | 17.6% | 22.6% | 25.9% | 28.3% | 30.4% | 32.1% |
+| CPU per equation (s) | 2,359 | 4,784 | 7,189 | 9,550 | 11,972 | 14,347 |
+
+Island 0 alone (the normal search's own random choices) found 16.1%. The rule: K is the smallest k that recovers at
+least 80% of the gain 6 islands give over one search: the gain is 14.6 percentage points (17.6% to 32.1%), 80% of it
+reaches 29.2%, and **K = 5** (30.4%; 4 islands reach 28.3%). Measured from island 0 alone, K is also 5. The clause for
+a gain under 2 points does not apply. Written to g2h/islands/K.json.
+
+**Cost of the full test, estimated** from the earlier test searches of the same held-out systems by the same final
+networks (3,000 tries; 450 CPU-s per equation on average; 1,080 equations):
+- version a (one search): about 136 CPU-hours;
+- b (4 more islands): about 545;
+- c (5 islands with the restart): about 680;
+- d (10 systems, one search of 5 x 3,000 tries): about 70;
+- judging: about 80;
+- in all about 1,500 CPU-hours.
+
+At low priority beside the exam it would get the spare cores only (a few to 15); after the exam about 30-40, so roughly
+3-6 days in all. Memory about 10 GB.
+
+**Sent to the owner before the full test runs** (owner, 8 December): K, the restart and the pass rule (both as logged on
+8 December, unchanged), and this cost. The full test waits for the owner's go.
