@@ -177,10 +177,12 @@ def main():
             if len(pairs) == len(SEEDS) and all(x < y for x, y in pairs):
                 bad.append(f"{NAMES[a]} in {f}")
     check(2, not bad, f"first searches: learner arms below the fresh network in every seed: {', '.join(bad) or 'none'}")
-    resumed_names = {n_ for _, n_ in resumed}                    # owner, 8 Dec: a low yield there is accepted
     # a fresh network's practice is built from its few solved pieces: a low yield there is expected and used as it is
-    # (owner, 8 Dec); a learner arm's or the made-up control's low yield would be a warning sign
-    low = [x for x in own if int(x[4]) < 500 and f"{x[0]}/{x[1]}" not in resumed_names and not x[1].startswith("fresh")]
+    # (owner, 8 Dec); a learner arm's or the made-up control's low yield would be a warning sign. Batches logged before
+    # 9 Dec 18:10 UTC are left out: the three the full root disk cut short (494, 469 and 427) were rerun (owner, 9 Dec).
+    # (Until 12 Dec every resumed lineage was left out; since then all unfinished lineages run resumed.)
+    own_t = re.findall(r"^\[([^\]]+)\] exam-(\S+) (\S+) (learn\d): \d+ piece-balanced own dreams .*?\((\d+) with examples", log, re.M)
+    low = [x for x in own_t if int(x[4]) < 500 and x[0] >= "2026-12-09 18:10" and not x[2].startswith("fresh")]
     long_wait = [w for w in waits if (time.time() - datetime.strptime(w[0], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()) > 6 * 3600]
     still_waiting = len(waits) > 0 and not trained and not phases
     check(3, not low and errs == 0 and not (long_wait and still_waiting),
@@ -210,9 +212,14 @@ def main():
     mv = mem_available()
     per = "; ".join(f"{s_} {' '.join(args[1:]) or ' '.join(args)} (pid {pid}) {mem[g]:.1f} GB"
                     for pid, (s_, args, g) in sorted(runs.items()))
-    check(8, mv["MemAvailable"] >= 15,
+    ml = EXAM / "memory.jsonl"                                   # owner, 12 Dec: memory logged every few minutes
+    ml_age = (time.time() - ml.stat().st_mtime) / 60 if ml.exists() else None
+    ml_ok = ml_age is not None and ml_age <= 10
+    check(8, mv["MemAvailable"] >= 15 and ml_ok,
           f"memory: {mv['MemAvailable']:.0f} GB of {mv['MemTotal']:.0f} GB available, swap {mv['SwapFree']:.0f} of "
-          f"{mv['SwapTotal']:.0f} GB free (WARNING below 15 GB available); my runs: {per or 'none'}")
+          f"{mv['SwapTotal']:.0f} GB free (WARNING below 15 GB available); my runs: {per or 'none'}; memory log "
+          + (f"last written {ml_age:.0f} min ago" if ml_age is not None else "missing")
+          + ("" if ml_ok else " (WARNING: more than 10 min; exam_memlog.py should write every 2 min)"))
     out.write_text("\n".join(lines) + "\n")
     for a_ in alerts:
         print(a_)

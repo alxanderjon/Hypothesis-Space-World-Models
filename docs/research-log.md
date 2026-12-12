@@ -13627,3 +13627,36 @@ without a parent), which freed about 41 GB of memory, about 26 cores and GPU 0.
    as many workers in all as before. Another memory kill would then stop at most 4 lineages.
 2. Before resuming, the status page and its 10-minute watcher get two new checks: every unfinished lineage has a live
    process, and the machine's available memory (a WARNING below 15 GB, with each of my processes' memory listed).
+
+### Owner, 12 December: resume the 16 lineages; log memory; resume after any later memory kill unless our runs caused it
+
+*"Resume the 16 lineages now, as you proposed: 4 processes of 4 lineages, from their saved steps, the same code, with my
+rule for lineages whose practice problems are mostly unusable. Keep the two new checks. Also log memory every few
+minutes: each of your processes, other users' processes in total, and which step each of your lineages is in. If memory
+runs out again, we can then tell whether it was our runs or someone else's. If another out-of-memory kill stops
+lineages, resume them right away and tell me, instead of waiting for my decision. The one exception: if the memory log
+shows our own runs caused it, tell me first."*
+
+**Done (04:21-04:24 UTC).**
+- **Resumed:** the 16 lineages run in 4 processes of 4 lineages (`exam_resume.sh`, the same code, with the owner's rule
+  for practice problems that are mostly unusable). Each process has 8 search workers and one practice-problem pool of 8
+  workers (`LADDER_DREAM_POOLS=1`), 64 workers in all; before the kill the main process and the rerun had 71. Each
+  lineage first replays its saved steps (the round-1 results they re-print match the earlier ones) and then redoes the
+  step it was in.
+  - pid 2433835: blend reactions s1, made-up control reactions s1, made-up control flows s1, network alone reactions s1;
+  - pid 2434814: blend flows s2, made-up control reactions s2, made-up control flows s2, network alone reactions s2;
+  - pid 2434964: network alone flows s3, made-up control reactions s3, made-up control flows s3, fresh flows s2;
+  - pid 2435091: fresh flows s3, blend reactions s2, fresh flows s1, network alone flows s2.
+- **Memory log:** `exam_memlog.py` (pid 2446005) writes one line to g2h/exam/memory.jsonl every 2 minutes. Each line
+  holds the machine's available memory and swap; for each of my runs, the main process's memory and that of the main
+  process with all its workers; my other processes; other users' processes in total and their largest single process
+  (no names); and each unfinished lineage's step (from its saved files) with its last progress line.
+- **Status page:** checks (7) (a live process for every unfinished lineage) and (8) (memory, WARNING below 15 GB
+  available) stay, and (8) also warns if the memory log has not written for 10 minutes. Check (3) now leaves out only
+  the fresh networks' low yields and the three batches cut by the full disk on 9 December (they were rerun). Until now
+  it left out every resumed lineage, which since today is every unfinished lineage.
+
+**How "our own runs caused it" is decided (written before any further kill).** From the memory log, compare the hour
+before the kill. If my runs' memory (all my processes) grew by more than other users' processes did in total, our runs
+caused it: I tell the owner first and resume nothing. Otherwise the stopped lineages are resumed right away the same
+way, and the owner is told.
