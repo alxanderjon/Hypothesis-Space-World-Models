@@ -13741,3 +13741,8 @@ training is due).
 
 **Logged:** g2h/gpu_hold.log has every hold, handoff, take-back and release, and the policy loop's changes. The status
 page's check (7) shows the held GPU, the log's counts, and warns if the holder ends without letting its card go.
+- **18:09 UTC, found and fixed:** the holder also had a 306 MiB context on GPU 0, another user's card. With CUDA 12, a
+  device switch in the holder's helper threads opens a context on the default card. Fixed: the holder now sees only
+  the held card. It was handed over to the fixed version at 18:10:58 (the card was free for 25 ms), and it is now only
+  on GPU 4. A check at 18:11-18:13 found that a borrowing training (200 real steps, the host's exact path) opened
+  nothing on any other card; that handoff was freed in 29 ms and taken back 0 ms after the end.

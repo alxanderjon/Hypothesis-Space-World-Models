@@ -105,9 +105,13 @@ def wait_for_memory(free_mb, pid=None, need_mb=SPARE_MB + 4096, after_exit_s=3.0
 
 
 def hold_main(g, takeover=False):
+    # this process sees only the held card (as its device 0): with CUDA 12 a helper thread's device switch otherwise
+    # opens a context on GPU 0 (found 12 Dec: 306 MiB on GPU 0, another user's card)
+    os.environ["CUDA_VISIBLE_DEVICES"] = str(g)
     import torch
-    dev = f"cuda:{g}"
-    torch.cuda.set_device(g)
+    li = 0
+    dev = f"cuda:{li}"
+    torch.cuda.set_device(li)
     torch.zeros(1, device=dev)                                   # our context on the card
     lock = threading.RLock()
     blocks = []
@@ -118,7 +122,7 @@ def hold_main(g, takeover=False):
         raise SystemExit(f"takeover: the current holder is not holding GPU {g} idle: {old}")
 
     def free_mb():
-        return torch.cuda.mem_get_info(g)[0] / MiB
+        return torch.cuda.mem_get_info(li)[0] / MiB
 
     def take():
         n = int((free_mb() - SPARE_MB) * MiB)
