@@ -1,4 +1,4 @@
-# The final exam: status at 2026-12-12 17:09 UTC
+# The final exam: status at 2026-12-12 18:09 UTC
 
 Started 2026-12-08 04:14:21 UTC. Each lineage: 10 training tasks, learning, Reanalyse, test on 40; then 20 more tasks, the same, test again. Held-out results are counts under the definition of solved.
 
@@ -7,13 +7,13 @@ Lineage errors: 5 (5 resolved by resuming the lineage, owner 8 Dec: practice on 
 
 | Field | Arm | Seed | Step | Training solved (r1 / r2) | Held-out solved at 10 / 30 tasks |
 |---|---|---|---|---|---|
-| reactions_L1 | confidence blend | 1 | round 2: Reanalyse | 8 of 10 / 12 of 20 | 23 / - |
+| reactions_L1 | confidence blend | 1 | round 2: test search (40 systems) | 8 of 10 / 12 of 20 | 23 / - |
 | reactions_L1 | confidence blend | 2 | round 1: judging the test | 6 of 10 / - | - / - |
 | reactions_L1 | confidence blend | 3 | done | 6 of 10 / 13 of 20 | 27 / 24 |
 | reactions_L1 | network alone | 1 | done | 7 of 10 / 12 of 20 | 19 / 26 |
 | reactions_L1 | network alone | 2 | done | 5 of 10 / 14 of 20 | 23 / 28 |
 | reactions_L1 | network alone | 3 | done | 4 of 10 / 8 of 20 | 15 / 25 |
-| reactions_L1 | made-up control | 1 | round 1: test search (40 systems) | 0 of 10 / - | - / - |
+| reactions_L1 | made-up control | 1 | round 1: judging the test | 0 of 10 / - | - / - |
 | reactions_L1 | made-up control | 2 | round 1: judging the test | 0 of 10 / - | - / - |
 | reactions_L1 | made-up control | 3 | round 1: test search (40 systems) | 0 of 10 / - | - / - |
 | reactions_L1 | fresh network | 1 | done | 0 of 10 / 0 of 20 | 0 / 0 |
@@ -50,5 +50,5 @@ Disk free: /SSD 185.8 GB, home 620.5 GB (guard: 2 GB).
 - (4) OK: look-alike share of held-out solutions exact on the recordings: confidence blend 5%, network alone 5%, made-up control 0%, fresh network 6%
 - (5) OK: tracebacks or lineage errors in the logs: 0
 - (6) OK: disk space for the runs: /SSD 185.8 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 620.5 GB free (for information: nothing of the runs writes there)
-- (7) OK: processes: unfinished lineages 14, without a live process 0; islands' choice of K 299 of 336 jobs, running; GPU hold: GPU 4 held since 2026-12-12 16:44:27 UTC by pid 2528356; log: 3 holds, 18 handoffs, 18 take-backs, 2 releases; policy loop running
-- (8) OK: memory: 112 GB of 189 GB available, swap 3 of 8 GB free (WARNING below 15 GB available); my runs: exam_resume.py reactions_L1/blend-s1 reactions_L1/ctrl-s1 flows_L1/ctrl-s1 reactions_L1/net-s1 (pid 2433835) 10.9 GB; exam_resume.py flows_L1/blend-s2 reactions_L1/ctrl-s2 flows_L1/ctrl-s2 reactions_L1/net-s2 (pid 2434814) 14.6 GB; exam_resume.py flows_L1/net-s3 reactions_L1/ctrl-s3 flows_L1/ctrl-s3 flows_L1/fresh-s2 (pid 2434964) 10.3 GB; exam_resume.py flows_L1/fresh-s3 reactions_L1/blend-s2 flows_L1/fresh-s1 flows_L1/net-s2 (pid 2435091) 10.4 GB; gpu_hold.py 4 takeover (pid 2528356) 0.6 GB; exam_host.py reactions_L1/blend-s2 reactions_L1/ctrl-s1 reactions_L1/ctrl-s2 reactions_L1/ctrl-s3 flows_L1/net-s2 flows_L1/ctrl-s1 flows_L1/ctrl-s2 flows_L1/ctrl-s3 flows_L1/fresh-s1 (pid 2569176) 0.0 GB; gpu_hold.py serve (pid 2577284) 0.0 GB; islands.py choose (pid 3647113) 11.6 GB; memory log last written 1 min ago
+- (7) OK: processes: unfinished lineages 14, without a live process 0; islands' choice of K 301 of 336 jobs, running; GPU hold: GPU 4 held since 2026-12-12 16:44:27 UTC by pid 2528356; log: 3 holds, 18 handoffs, 18 take-backs, 2 releases; policy loop running
+- (8) OK: memory: 119 GB of 189 GB available, swap 3 of 8 GB free (WARNING below 15 GB available); my runs: exam_resume.py reactions_L1/blend-s1 reactions_L1/ctrl-s1 flows_L1/ctrl-s1 reactions_L1/net-s1 (pid 2433835) 10.5 GB; exam_resume.py flows_L1/blend-s2 reactions_L1/ctrl-s2 flows_L1/ctrl-s2 reactions_L1/net-s2 (pid 2434814) 14.5 GB; exam_resume.py flows_L1/net-s3 reactions_L1/ctrl-s3 flows_L1/ctrl-s3 flows_L1/fresh-s2 (pid 2434964) 10.5 GB; exam_resume.py flows_L1/fresh-s3 reactions_L1/blend-s2 flows_L1/fresh-s1 flows_L1/net-s2 (pid 2435091) 10.4 GB; gpu_hold.py 4 takeover (pid 2528356) 0.6 GB; exam_host.py reactions_L1/blend-s2 reactions_L1/ctrl-s1 reactions_L1/ctrl-s2 reactions_L1/ctrl-s3 flows_L1/net-s2 flows_L1/ctrl-s1 flows_L1/ctrl-s2 flows_L1/ctrl-s3 flows_L1/fresh-s1 (pid 2569176) 0.0 GB; gpu_hold.py serve (pid 2577284) 0.0 GB; islands.py choose (pid 3647113) 11.5 GB; memory log last written 1 min ago
