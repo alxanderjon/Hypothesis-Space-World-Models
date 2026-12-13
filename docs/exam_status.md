@@ -1,8 +1,8 @@
-# The final exam: status at 2026-12-13 17:12 UTC
+# The final exam: status at 2026-12-13 18:15 UTC
 
 Started 2026-12-08 04:14:21 UTC. Each lineage: 10 training tasks, learning, Reanalyse, test on 40; then 20 more tasks, the same, test again. Held-out results are counts under the definition of solved.
 
-Lineage errors: 12 (5 resolved by resuming the lineage, owner 8 Dec: practice on what it has solved; 7 planned stops at a natural break, each resumed in the held-GPU host, owner 12 Dec).
+Lineage errors: 14 (5 resolved by resuming the lineage, owner 8 Dec: practice on what it has solved; 9 planned stops at a natural break, each resumed in the held-GPU host, owner 12 Dec).
 ## Lineages
 
 | Field | Arm | Seed | Step | Training solved (r1 / r2) | Held-out solved at 10 / 30 tasks |
@@ -40,7 +40,7 @@ Training phases done: 61 of 61 (21, 21 and 19 for seeds 1-3); states written: ['
 
 Own practice-problem batches: 47; with examples per batch: 635, 704, 642, 3, 722, 13, 1000, 770, 709, 494, 469, 427, 121, 717, 695, 696, 662, 721, 716, 698, 11, 740, 443, 778, 709, 651, 424, 873, 745, 919, 962, 753, 717, 691, 820, 911, 860, 967, 774, 743, 758, 724, 797, 886, 863, 783, 853. Trainings done: 44 (exam) and 61 (control history); on a GPU shared with another user's job (the owner's standing rule): 43.
 
-Disk free: /SSD 185.6 GB, home 607.4 GB (guard: 2 GB).
+Disk free: /SSD 185.6 GB, home 607.1 GB (guard: 2 GB).
 
 ## Checks
 
@@ -49,6 +49,6 @@ Disk free: /SSD 185.6 GB, home 607.4 GB (guard: 2 GB).
 - (3) OK: practice batches under 500 with examples: 0; errors in the logs: 0; trainings waiting for a GPU now: none
 - (4) OK: look-alike share of held-out solutions exact on the recordings: confidence blend 5%, network alone 5%, made-up control 2%, fresh network 15%
 - (5) OK: tracebacks or lineage errors in the logs: 0
-- (6) OK: disk space for the runs: /SSD 185.6 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 607.4 GB free (for information: nothing of the runs writes there)
-- (7) OK: processes: unfinished lineages 7, without a live process 0; islands' choice of K 336 of 336 jobs, running; islands test: a 1 jobs, 0 judged, b 0 jobs, 0 judged, c 0 jobs, 0 judged, d 0 jobs, 0 judged, running; GPU hold: no GPU held; log: 4 holds, 21 handoffs, 21 take-backs, 4 releases; policy loop NOT running
-- (8) OK: memory: 129 GB of 189 GB available, swap 2 of 8 GB free (WARNING below 15 GB available); my runs: exam_resume.py flows_L1/net-s3 reactions_L1/ctrl-s3 flows_L1/ctrl-s3 flows_L1/fresh-s2 (pid 2434964) 9.1 GB; islands.py a (pid 2526077) 13.4 GB; exam_host.py reactions_L1/blend-s2 reactions_L1/ctrl-s1 reactions_L1/ctrl-s2 reactions_L1/ctrl-s3 flows_L1/net-s2 flows_L1/ctrl-s1 flows_L1/ctrl-s2 flows_L1/ctrl-s3 flows_L1/fresh-s1 (pid 2569176) 20.7 GB; memory log last written 1 min ago
+- (6) OK: disk space for the runs: /SSD 185.6 GB free (all outputs and, since 9 Dec 11:09, the training files; WARNING below 5 GB; the guard stops the runs below 2 GB). Home disk 607.1 GB free (for information: nothing of the runs writes there)
+- (7) OK: processes: unfinished lineages 7, without a live process 0; islands' choice of K 336 of 336 jobs, running; islands test: a 117 jobs, 0 judged, b 0 jobs, 0 judged, c 0 jobs, 0 judged, d 0 jobs, 0 judged, running; GPU hold: no GPU held; log: 4 holds, 21 handoffs, 21 take-backs, 4 releases; policy loop NOT running
+- (8) OK: memory: 128 GB of 189 GB available, swap 2 of 8 GB free (WARNING below 15 GB available); my runs: exam_resume.py flows_L1/net-s3 reactions_L1/ctrl-s3 flows_L1/ctrl-s3 flows_L1/fresh-s2 (pid 2434964) 9.3 GB; islands.py a (pid 2526077) 14.6 GB; exam_host.py reactions_L1/blend-s2 reactions_L1/ctrl-s1 reactions_L1/ctrl-s2 reactions_L1/ctrl-s3 flows_L1/net-s2 flows_L1/ctrl-s1 flows_L1/ctrl-s2 flows_L1/ctrl-s3 flows_L1/fresh-s1 (pid 2569176) 20.9 GB; memory log last written 1 min ago
