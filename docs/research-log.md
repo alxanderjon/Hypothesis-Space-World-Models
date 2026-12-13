@@ -13822,3 +13822,30 @@ were the tests.
 again: the owner's two rules (hold one card; never touch weyl's processes) conflict when their scheduler ignores the
 hold. Meanwhile trainings follow the standing rule (a completely free card, or one shared with room), which the host's
 HeldGPUs falls back to when no card is held.
+
+### Owner, 13 December: start the islands test now; stop holding a GPU
+
+*"Start the islands test now, at low priority beside the exam, with K = 5 and the restart and pass rule as sent. GPU:
+stop holding a card. I'm asking weyl to have their scheduler leave one GPU free. Until they answer, take free cards
+under the standing rule, and tell me if any training waits more than 2 hours."*
+
+Recorded:
+- **GPU:** the hold stays stopped. The holder let GPU 4 go at 09:32 UTC and the policy loop was stopped at 09:33. Neither
+  is restarted. Trainings take a completely free card, or share one with room (the standing rule); the host's HeldGPUs
+  does this when no card is held. The status page's training-wait warning moves from 6 h to the owner's 2 h, worked
+  out per lineage (see below).
+- **Islands test:** first a minutes-scale check that the restart (version c), never run before, works on one held-out
+  equation with a small budget. Then versions a, b, c and d at low priority (nice 10, 20 workers) beside the exam,
+  under a 2 GB disk guard, each judged under the definition; K = 5, and the restart and pass rule as logged on 8
+  December.
+- **Quick check of the restart (17:01-17:08 UTC).** One held-out equation, 2 islands of 100 tries, run without and with
+  the restart: the islands ranked themselves at each quarter of the budget (26, 51 and 77 tries). The weaker island
+  restarted from the stronger one's best partial equation (island 1 twice, island 0 once), each kept its 100 tries in
+  all, and there were no errors. The restart cost 25-60% more CPU per island here (each restart evaluates its root
+  first). A first attempt with 5 islands of 200 tries was stopped by my own 20-minute limit before it printed anything;
+  the smaller check shows the searches were only slow on the busy machine, not stuck.
+- **The islands test started at 17:11:11 UTC** (`islands_run.sh`: versions a, b, c and d in turn, each judged; nice 10,
+  20 workers, 2 GB disk guard; log g2h/islands/run.log). Version a: 1,080 equation jobs. The status page's check (7)
+  shows each version's jobs and judged systems, and warns if the test stops before it is done.
+- **Training waits:** the status page's check (3) now lists each training waiting for a GPU (a lineage whose practice
+  batch is logged, with no training logged after it and no training file of its own yet), and warns above 2 hours.

@@ -7,7 +7,7 @@ results so far, practice problems and trainings, GPU waits, disk space, errors, 
  (2) first searches (round 1, before any training on the field): WARNING if a learner arm (blend, network alone)
      solves fewer training systems than the fresh network in every seed of a field (a broken prior);
  (3) practice problems and training: about 1,000 own practice problems per round; WARNING below 500 with examples, any
-     training error, or a training waiting more than 6 hours for a GPU (free, or shared under the owner's standing rule);
+     training error, or a training waiting more than 2 hours for a GPU (owner, 13 Dec; until then 6 hours);
  (4) tests: WARNING if a test search did not finish, or an arm's look-alikes exceed 38% of its held-out solutions exact
      on the recordings (the re-climb's highest rate);
  (5) errors: WARNING on any traceback or lineage error in the logs;
@@ -197,11 +197,28 @@ def main():
     # (Until 12 Dec every resumed lineage was left out; since then all unfinished lineages run resumed.)
     own_t = re.findall(r"^\[([^\]]+)\] exam-(\S+) (\S+) (learn\d): \d+ piece-balanced own dreams .*?\((\d+) with examples", log, re.M)
     low = [x for x in own_t if int(x[4]) < 500 and x[0] >= "2026-12-09 18:10" and not x[2].startswith("fresh")]
-    long_wait = [w for w in waits if (time.time() - datetime.strptime(w[0], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()) > 6 * 3600]
-    still_waiting = len(waits) > 0 and not trained and not phases
-    check(3, not low and errs == 0 and not (long_wait and still_waiting),
-          f"practice batches under 500 with examples: {len(low)}; errors in the logs: {errs}; GPU waits logged {len(waits)}"
-          + (" (a training has waited over 6 hours for a GPU)" if long_wait and still_waiting else ""))
+    # trainings waiting for a GPU now (owner, 13 Dec: tell the owner if any training waits more than 2 hours): an
+    # unfinished lineage whose last practice batch of a learning step is logged, with no training logged after it and no
+    # training file of its own in the training-file folder (a training writes it once it has a GPU)
+    tmp = Path("/home/alex/ladder_tmp")
+    dreams_last, trained_at = {}, {}
+    for m in re.finditer(r"^\[([^\]]+)\] exam-(\S+) (\S+) (learn\d): \d+ piece-balanced own dreams", log, re.M):
+        dreams_last[(m.group(2), m.group(3), m.group(4))] = m.group(1)
+    for m in re.finditer(r"^\[([^\]]+)\] exam-(\S+) (\S+) (learn\d): trained", log, re.M):
+        trained_at[(m.group(2), m.group(3), m.group(4))] = m.group(1)
+    gpu_wait = []
+    for (f_, n_, l_), t_ in dreams_last.items():
+        if f"{f_}/{n_}" not in unfinished or trained_at.get((f_, n_, l_), "") >= t_:
+            continue
+        if (tmp / f"exam-{f_}-{n_}-{l_}_examples.pkl").exists():
+            continue                                              # training now
+        h = (time.time() - datetime.strptime(t_, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()) / 3600
+        gpu_wait.append((f"{f_}/{n_} {l_}", h))
+    long_wait = [w for w in gpu_wait if w[1] > 2]
+    check(3, not low and errs == 0 and not long_wait,
+          f"practice batches under 500 with examples: {len(low)}; errors in the logs: {errs}; trainings waiting for a GPU now: "
+          + (", ".join(f"{n_} for {h:.1f} h" for n_, h in gpu_wait) or "none")
+          + (" (WARNING above 2 hours, owner 13 Dec)" if long_wait else ""))
     share = {a: look[a] / exact_rec[a] for a in ARMS if exact_rec[a]}
     check(4, not_done == 0 and all(v <= 0.38 for v in share.values()),
           "look-alike share of held-out solutions exact on the recordings: "
@@ -229,11 +246,18 @@ def main():
     k_jobs = re.search(r"(\d+) equation jobs", (G2H / "islands" / "choose.log").read_text()) if (G2H / "islands" / "choose.log").exists() else None
     k_open = k_jobs is not None and k_done < int(k_jobs.group(1))
     islands_alive = any(s_ == "islands.py" for s_, _, _ in runs.values())
-    check(7, not orphan and not (k_open and not islands_alive) and not hold_dead,
+    # the islands test (owner, 13 Dec: started beside the exam): each version's equation jobs and judged systems so far
+    I = G2H / "islands"
+    ilog = (I / "run.log").read_text() if (I / "run.log").exists() else ""
+    i_open = "== islands_run " in ilog and "== islands_run exit" not in ilog.split("== islands_run ")[-1]
+    nlines = lambda f: sum(1 for _ in open(f)) if f.exists() else 0
+    i_txt = ("; islands test: " + ", ".join(f"{v} {nlines(I / f'{v}.jsonl')} jobs, {nlines(I / f'{v}_judged.jsonl')} judged" for v in "abcd")
+             + (", running" if islands_alive else " (NOT running)" if i_open else ", stopped")) if ilog else ""
+    check(7, not orphan and not (k_open and not islands_alive) and not hold_dead and not (i_open and not islands_alive),
           f"processes: unfinished lineages {len(unfinished)}, without a live process {len(orphan)}"
           + (f" ({', '.join(orphan)})" if orphan else "")
           + f"; islands' choice of K {k_done} of {k_jobs.group(1) if k_jobs else '?'} jobs, "
-          + ("running" if islands_alive else "finished" if not k_open else "NOT running") + "; " + hold_txt)
+          + ("running" if islands_alive else "finished" if not k_open else "NOT running") + i_txt + "; " + hold_txt)
     mv = mem_available()
     per = "; ".join(f"{s_} {' '.join(args[1:]) or ' '.join(args)} (pid {pid}) {mem[g]:.1f} GB"
                     for pid, (s_, args, g) in sorted(runs.items()))
