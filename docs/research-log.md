@@ -13778,3 +13778,25 @@ At low priority beside the exam it would get the spare cores only (a few to 15);
 
 **Sent to the owner before the full test runs** (owner, 8 December): K, the restart and the pass rule (both as logged on
 8 December, unchanged), and this cost. The full test waits for the owner's go.
+
+### 13 December 00:09 UTC: the first lineage moved to the host; two fixes to the warnings
+
+**The first move.** Made-up control, reaction networks, seed 2, reached its natural break at 23:37:20 UTC (12 Dec),
+1.8 h after its round-2 search ended. Its learning step first waited in its old process for a few small jobs queued
+behind long searches. It stopped there, and the host resumed it at 23:37:47 from its saved steps (its round-1 result
+re-printed the same: 26 of 40). It now builds its round-2 practice problems and will train on the held GPU 4.
+
+**Fix 1, the status page.** The planned stop showed as two tracebacks in resume.log (the logged ERROR and its thread's
+end), so checks (3) and (5) warned at the 00:09 check-in. The page now leaves out a planned stop, a PermissionError on
+the examples.pkl of a lineage listed in host_armed.json, once the host has resumed that lineage. It lists such stops
+apart ("planned stops at a natural break"). Any other traceback still counts.
+
+**Fix 2, the warning watcher.** exam_watch.sh never raised a kind of warning a second time, even after it had cleared
+(its memory of raised warnings had no end). That is why the alerts log missed this pair: both kinds had been raised on
+8 December. Replaced at 00:10 UTC by exam_watch2.sh, which raises each warning that was not raised at its previous run
+(new, or back after clearing), and warns if the status page fails to build. The old watcher was stopped (its own
+process group).
+
+**Disk guards:** the guard started on 9 December (exam_guard.sh) has ended, since every process it watched has ended.
+Each running process has its own guard: the four resume processes and the host (2 GB on /SSD and the training-file
+folder).

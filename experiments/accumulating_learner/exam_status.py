@@ -153,14 +153,27 @@ def main():
     # lineage errors (one ERROR line each in progress.log); resolved once the lineage is resumed after it (exam_resume.py,
     # owner, 8 Dec); plus tracebacks of the control's history and of the resume process
     rlog = (EXAM / "resume.log").read_text() if (EXAM / "resume.log").exists() else ""
-    lin_err = re.findall(r"^\[([^\]]+)\] exam (\S+) (\S+): ERROR", log, re.M)
+    lin_err = re.findall(r"^\[([^\]]+)\] exam (\S+) (\S+): ERROR([^\n]*)", log, re.M)
     resumed = [(m.group(1), n) for m in re.finditer(r"^\[([^\]]+)\] exam_resume: resuming (.*?) in their own process", log, re.M)
                for n in m.group(2).split(", ")]
     open_err = [e for e in lin_err if not any(t_ > e[0] and n_ == f"{e[1]}/{e[2]}" for t_, n_ in resumed)]
-    errs = len(open_err) + len(re.findall(r"Traceback|CUDA out of memory", clog + blog + rlog))
+    # planned stops (owner, 12 Dec: lineages move to the held-GPU host at their natural break): the lineage's
+    # examples.pkl is made read-only, so it stops with a PermissionError on that file (a logged ERROR and its thread's
+    # traceback); once the host has resumed it, that is not an error
+    armed = jload(EXAM / "host_armed.json") or {}
+    moved = {n_ for t_, n_ in resumed if n_ in armed and t_ >= armed[n_]}
+
+    def planned(last_line):
+        m = re.search(r"PermissionError: \[Errno 13\] Permission denied: '.*/(\w+)/([\w-]+-s\d)/examples\.pkl'", last_line)
+        return bool(m) and f"{m.group(1)}/{m.group(2)}" in moved
+    tbs = [m.group(1) for m in re.finditer(r"Traceback \(most recent call last\):\n(?:[ \t][^\n]*\n)*([^\n]*)", clog + blog + rlog)]
+    n_planned = sum(planned(x) for x in tbs)
+    errs = len(open_err) + len(tbs) - n_planned + len(re.findall(r"CUDA out of memory", clog + blog + rlog))
     if lin_err:
-        lines.insert(4, f"Lineage errors: {len(lin_err)} ({len(lin_err) - len(open_err)} resolved by resuming the lineage, "
-                        f"owner 8 Dec: practice on what it has solved).")
+        n_moved = sum(1 for e in lin_err if f"{e[1]}/{e[2]}" in moved and planned(e[3]))
+        lines.insert(4, f"Lineage errors: {len(lin_err)} ({len(lin_err) - len(open_err) - n_moved} resolved by resuming the lineage, "
+                        f"owner 8 Dec: practice on what it has solved; {n_moved} planned stops at a natural break, each resumed in "
+                        f"the held-GPU host, owner 12 Dec).")
     du = {p: shutil.disk_usage(p).free / 2 ** 30 for p in ("/SSD", "/home/alex")}
     lines += ["", f"Disk free: /SSD {du['/SSD']:.1f} GB, home {du['/home/alex']:.1f} GB (guard: 2 GB).", "", "## Checks", ""]
 
