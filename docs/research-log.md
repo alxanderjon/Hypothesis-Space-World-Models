@@ -13800,3 +13800,25 @@ process group).
 **Disk guards:** the guard started on 9 December (exam_guard.sh) has ended, since every process it watched has ended.
 Each running process has its own guard: the four resume processes and the host (2 GB on /SSD and the training-file
 folder).
+
+### 13 December 09:32 UTC: another user's job started on the held GPU 4; the hold let it go and is paused
+
+**What happened.** At about 09:31:55 UTC a job of weyl's (pid 3718214) started on GPU 4 while we held it: the card had
+1 GB free and 0% use, and the job's own context (308 MiB) fitted in that room. The holder saw it at 09:32:12 (it looks
+every 15 s), let the card go at once and logged it; the job had not yet claimed more memory and goes on running. Nothing
+of weyl's was touched. All other cards had weyl's jobs on them (9 jobs on 7 cards), so this was their 10th.
+
+**What it shows.** Their scheduler does not choose a card by its free memory (it took one with 1 GB free; its jobs use
+2-13 GB). It seems to choose the card with the fewest of its own jobs, or the least busy. So filling a card's memory
+does not keep their jobs off. While their queue needs a card, the hold can only make one of their jobs fail, if it
+claims memory before the hold lets go. That would go against the owner's rule never to touch weyl's processes.
+
+**The hold's record.** GPU 4 was held from 12 December 16:44:27 to 13 December 09:32:12 (16.8 h). Two exam trainings ran
+on it with no wait for a GPU: made-up control, reaction networks, seed 2, at 06:03-06:34, and made-up control, flows,
+seed 2, at 08:44-09:16. Each was handed over in 32-35 ms and taken back 0 ms after it ended. The log's other 19 handoffs
+were the tests.
+
+**Paused (09:33:23 UTC) until the owner decides.** The policy loop (gpu_hold.py serve) was stopped, so no card is taken
+again: the owner's two rules (hold one card; never touch weyl's processes) conflict when their scheduler ignores the
+hold. Meanwhile trainings follow the standing rule (a completely free card, or one shared with room), which the host's
+HeldGPUs falls back to when no card is held.
