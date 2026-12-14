@@ -13849,3 +13849,17 @@ Recorded:
   shows each version's jobs and judged systems, and warns if the test stops before it is done.
 - **Training waits:** the status page's check (3) now lists each training waiting for a GPU (a lineage whose practice
   batch is logged, with no training logged after it and no training file of its own yet), and warns above 2 hours.
+
+### 14 December 06:33 UTC: islands test, version a done
+
+**Version a** (one normal search per equation, 3,000 tries, with the search retry; the final q43r networks of the blend,
+matched and network-alone arms; each seed's 30 held-out q43r systems; judged under the definition):
+- **206 of 270 systems solved** (76%). Per lineage: blend 24, 25, 23; matched 24, 22, 20; network alone 23, 25, 20 (of
+  30, seeds 1-3); none flagged unjudgeable.
+- 40 of the 64 missed systems have equations whose true structure the search never evaluated (51 such equations).
+  Version d picks 10 of these systems.
+- 1,080 searches in 12.5 h at low priority beside the exam (17:11-05:44), then judging to 06:33.
+
+**Next:** version b (islands 1-4 of each equation; 4,320 searches) started at 06:33. Pass rule 1 (logged 8 December): b
+must solve more systems than a in at least 6 of the 9 lineages, and in all at least 10% of the 64 that a misses (at least
+7 more systems).
