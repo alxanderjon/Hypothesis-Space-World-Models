@@ -61,7 +61,8 @@ def sample():
         group_n[g] += 1
     runs, in_runs = [], set()
     for pid, a in sorted(argv.items()):
-        if len(a) >= 2 and Path(a[1]).name in ("exam.py", "exam_resume.py", "islands.py", "exam_host.py", "gpu_hold.py"):
+        if len(a) >= 2 and Path(a[1]).name in ("exam.py", "exam_resume.py", "islands.py", "exam_host.py", "gpu_hold.py",
+                                               "forget_exam.py"):
             g = pgrp[pid]
             in_runs.add(g)
             runs.append({"pid": pid, "script": Path(a[1]).name, "args": a[2:], "main_gb": round(rss.get(pid, 0), 2),

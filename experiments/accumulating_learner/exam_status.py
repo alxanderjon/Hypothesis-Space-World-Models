@@ -83,7 +83,8 @@ def my_runs():
             continue
         m = re.search(r"^VmRSS:\s+(\d+) kB", st, re.M)
         mem[pgrp] += int(m.group(1)) / 2 ** 20 if m else 0
-        if len(argv) >= 2 and Path(argv[1]).name in ("exam.py", "exam_resume.py", "islands.py", "exam_host.py", "gpu_hold.py"):
+        if len(argv) >= 2 and Path(argv[1]).name in ("exam.py", "exam_resume.py", "islands.py", "exam_host.py", "gpu_hold.py",
+                                                     "forget_exam.py"):
             runs[int(p.name)] = (Path(argv[1]).name, argv[2:], pgrp)
     return runs, mem
 
@@ -253,7 +254,16 @@ def main():
     nlines = lambda f: sum(1 for _ in open(f)) if f.exists() else 0
     i_txt = ("; islands test: " + ", ".join(f"{v} {nlines(I / f'{v}.jsonl')} jobs, {nlines(I / f'{v}_judged.jsonl')} judged" for v in "abcd")
              + (", running" if islands_alive else " (NOT running)" if i_open else ", stopped")) if ilog else ""
-    check(7, not orphan and not (k_open and not islands_alive) and not hold_dead and not (i_open and not islands_alive),
+    # the forgetting test after the exam (14 Dec): its steps so far, and whether it runs
+    flog_p = G2H / "forget_exam" / "run.log"
+    flog = flog_p.read_text() if flog_p.exists() else ""
+    f_open = "== forget_run " in flog and "== forget_run exit" not in flog.split("== forget_run ")[-1]
+    f_alive = any(s_ == "forget_exam.py" for s_, _, _ in runs.values())
+    f_steps = re.findall(r"== forget_exam (\w+) (started|done)", flog)
+    i_txt += (("; forgetting test: " + (", ".join(f"{a_} {b_}" for a_, b_ in f_steps[-2:]) or "starting")
+               + (", running" if f_alive else " (NOT running)" if f_open else ", stopped")) if flog else "")
+    check(7, not orphan and not (k_open and not islands_alive) and not hold_dead and not (i_open and not islands_alive)
+          and not (f_open and not f_alive),
           f"processes: unfinished lineages {len(unfinished)}, without a live process {len(orphan)}"
           + (f" ({', '.join(orphan)})" if orphan else "")
           + f"; islands' choice of K {k_done} of {k_jobs.group(1) if k_jobs else '?'} jobs, "
