@@ -13896,7 +13896,7 @@ definition (option B), of 40 per field, at 10 tasks -> 30 tasks:
     network in seed 2 (28 against 29). On flows it is below the control in seed 1 (6 against 14). Equations against
     the control: 16 to 21 (reactions) and 39 to 42 (flows).
 - **Against the fresh network alone,** the learner arms are far ahead in both fields (equations solved by only one:
-  170-180 to 10-37), except two fresh seeds that caught up, reactions seed 2 (29) and its 30-task test. The fresh
+  170-180 to 10-37). One fresh lineage caught up, reactions seed 2 (29 at 30 tasks). The fresh
   arm's outcome follows how many of its first practice problems were usable.
 
 **Reported, not ruled.**
