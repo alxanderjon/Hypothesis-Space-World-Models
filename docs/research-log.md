@@ -13863,3 +13863,64 @@ matched and network-alone arms; each seed's 30 held-out q43r systems; judged und
 **Next:** version b (islands 1-4 of each equation; 4,320 searches) started at 06:33. Pass rule 1 (logged 8 December): b
 must solve more systems than a in at least 6 of the 9 lineages, and in all at least 10% of the 64 that a misses (at least
 7 more systems).
+
+### 14 December 10:33 UTC: the final exam is done; the pass rule's result
+
+Launched 8 December 04:14 UTC; the last lineage finished 14 December 10:33 UTC (6.3 days). All 24 lineages ran to the
+end; no search hit the clock. Report: `exam_report.py` (g2h/exam/report.txt). Held-out systems solved under the
+definition (option B), of 40 per field, at 10 tasks -> 30 tasks:
+
+| Field | Arm | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|---|
+| Reactions | confidence blend | 23 -> 31 | 17 -> 34 | 27 -> 24 |
+| Reactions | network alone | 19 -> 26 | 23 -> 28 | 15 -> 25 |
+| Reactions | made-up control | 24 -> 24 | 26 -> 30 | 19 -> 33 |
+| Reactions | fresh network | 0 -> 0 | 0 -> 29 | 0 -> 1 |
+| Flows | confidence blend | 20 -> 28 | 14 -> 23 | 14 -> 24 |
+| Flows | network alone | 3 -> 6 | 12 -> 19 | 16 -> 19 |
+| Flows | made-up control | 1 -> 14 | 14 -> 17 | 1 -> 14 |
+| Flows | fresh network | 0 -> 2 | 0 -> 3 | 0 -> 1 |
+
+**The pass rule (written 6 December, before any run):**
+- **Exam passed in a field** (a learner arm solves at least 32 of 40 at 30 tasks in at least 2 of 3 seeds): **not
+  passed in either field.** Closest: the blend on reactions, 34 and 31 (one short in seed 1) and 24. On flows the
+  best is 28.
+- **Transfer** (a learner arm solves more than the fresh network and more than the made-up control in at least 2 of 3
+  seeds, and fewer in none):
+  - **Flows, confidence blend: TRANSFER.** It beats the fresh network and the made-up control in all 3 seeds (28, 23,
+    24 against 14, 17, 14). Equations solved by only one of the two, against the control: 59 to 9 (sign test p = 4e-10).
+    The same holds at 10 tasks (2 of 3 seeds, fewer in none).
+  - **Reactions, confidence blend: no transfer.** It beats the control in seeds 1 and 2 but not seed 3 (24 against
+    33). Equations solved by only one: 21 to 15 (p = 0.41).
+  - **Network alone: no transfer in either field.** On reactions it is below the control in 2 seeds and below the fresh
+    network in seed 2 (28 against 29). On flows it is below the control in seed 1 (6 against 14). Equations against
+    the control: 16 to 21 (reactions) and 39 to 42 (flows).
+- **Against the fresh network alone,** the learner arms are far ahead in both fields (equations solved by only one:
+  170-180 to 10-37), except two fresh seeds that caught up, reactions seed 2 (29) and its 30-task test. The fresh
+  arm's outcome follows how many of its first practice problems were usable.
+
+**Reported, not ruled.**
+- Misses at 30 tasks are almost all "never tried" (the search never evaluated the true structure). Look-alikes are
+  0-3 per lineage.
+- The first search, before any training on the field, solved 2-8 of 10 training systems for the learner arms and 0
+  for the control and fresh arms.
+- Median tries per solved equation: reactions blend 60-70, network alone 83-111, control 73-103; flows blend about
+  160, network alone 217-444, control 99-227.
+- Clock hits: none.
+
+**What it shows, in plain terms.** After 30 tasks the learner solves 60-85% of held-out reaction networks and 35-70%
+of flows, far above a network with no history, but not the 80% bar in 2 of 3 seeds. Real-system experience gives more
+than made-up practice on flows, for the blend. It does not on reactions: there a network whose history was made-up
+systems, matched step for step, did as well. One caution for reading the network-alone result: the made-up control
+runs as a blend with its own library of made-up solved systems. So the network alone against the control differs in
+having a library at all, not only in its history.
+
+**For the record**, the disruptions, none of which changed the code or the rules:
+- 9 December: three lineages were rerun after the full disk.
+- Fresh lineages ran under the owner's low-yield rule (8 December).
+- 12 December: the out-of-memory kill and the resume. The interrupted steps were redone with the same seeds (reruns are
+  not bitwise identical).
+- 12-13 December: 9 lineages moved to the host at their natural break.
+
+**Next:** the forgetting test (28 systems, 24 final networks; started 12:03 UTC, 672 searches), and the islands test
+(version b running).
