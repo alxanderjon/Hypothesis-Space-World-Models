@@ -13924,3 +13924,26 @@ having a library at all, not only in its history.
 
 **Next:** the forgetting test (28 systems, 24 final networks; started 12:03 UTC, 672 searches), and the islands test
 (version b running).
+
+### 14 December 21:20 UTC: the forgetting test ran with the wrong time limit (my error); its losses are not valid yet
+
+The forgetting test after the exam (28 systems x 24 final networks, 3,000 tries) finished at 21:20 UTC. But **150 of its
+672 system searches had an equation stopped by the time limit** (208 equations; a clock hit, the owner's "anomaly").
+The cause is mine: its launcher (forget_run.sh) did not set the exam's time limit (G2H_TIME_CAP=72000 per system, as
+exam_launch.sh and exam_resume.sh did). So the searches ran under the default 3,600 CPU-s per system, about 900-1,200
+per equation, well short of what 3,000 tries need. The run it is compared with (the starting q43r networks on the same
+28 systems, forget_q43r) had no clock hits (its longest equation took 3,754 CPU-s).
+
+**Effect.**
+- **Confidence blend and network alone (the forgetting measure):** 42 of their 336 searches were capped (1-6 per
+  network). 17 of the 39 forgetting cases measured against their starting networks involve a capped search, including
+  14 of the 21 systems reported as lost.
+- **Made-up control and fresh network (reference only):** 108 of 336 capped (4-15 per network).
+
+The test's numbers (solved of 28, forgetting cases) are therefore not valid as they stand: a capped search did not use
+its 3,000 tries.
+
+**Proposed to the owner:** rerun the 150 capped system searches with the exam's time limit (the other 522 searches
+stand), then judge and report again: about 150-250 CPU-hours, 6-10 h with 24 workers beside the islands test. Or only
+the 42 of the blend and the network alone (the forgetting measure), about 2-3 h, with the reference networks' numbers
+marked as capped. Nothing is rerun until the owner decides (the owner's rule for clock hits, 3 December).
