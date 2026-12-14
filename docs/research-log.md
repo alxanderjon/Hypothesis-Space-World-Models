@@ -13947,3 +13947,18 @@ its 3,000 tries.
 stand), then judge and report again: about 150-250 CPU-hours, 6-10 h with 24 workers beside the islands test. Or only
 the 42 of the blend and the network alone (the forgetting measure), about 2-3 h, with the reference networks' numbers
 marked as capped. Nothing is rerun until the owner decides (the owner's rule for clock hits, 3 December).
+
+### Owner, 14 December: rerun the forgetting test's cut-short searches
+
+*"Rerun all 150 cut-short searches with the exam's time limit, keep the other 522, then re-check the forgetting test and
+report it again. Mark in the log which results came from reruns. Before reporting, confirm that no search in the final
+numbers was stopped by the time limit, in any arm or in the starting-point run."*
+
+Done (22:48 UTC):
+- The first run's files were kept as searches.jsonl.first_run, judged.json.first_run and report.md.first_run.
+- The 150 cut-short system searches were set aside (listed in g2h/forget_exam/reruns.json); the other 522 are kept as
+  they were.
+- forget_run.sh, now with the exam's time limit (G2H_TIME_CAP=72000, confirmed on the running process), reruns the 150
+  with 24 workers, then judges all 672 again and writes the report.
+- Before the report goes to the owner: no search in the final numbers may be stopped by the time limit (all 672, and
+  the starting-point run forget_q43r), and no judging may have hit its own limit.
