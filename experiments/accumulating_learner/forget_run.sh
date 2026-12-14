@@ -3,7 +3,7 @@
 # final checkpoints"): forget_exam.py run, judge and report in turn, W workers (default 24), normal priority (the exam's
 # own last step), under the 2 GB disk guard on /SSD. Logs g2h/forget_exam/run.log. Usage: forget_run.sh
 cd /tmp
-export G2H_RUN=ladder OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TMPDIR=/SSD/alex/tmp
+export G2H_RUN=ladder G2H_TIME_CAP=72000 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TMPDIR=/SSD/alex/tmp   # the exam's time limit (14 Dec: the first run omitted it)
 OUTS=$(readlink -f /home/alex/Hypothesis-Space-World-Models/outputs/accumulating_learner)
 F=$OUTS/g2h/forget_exam
 mkdir -p $F
