@@ -250,14 +250,16 @@ def main():
     # the islands test (owner, 13 Dec: started beside the exam): each version's equation jobs and judged systems so far
     I = G2H / "islands"
     ilog = (I / "run.log").read_text() if (I / "run.log").exists() else ""
-    i_open = "== islands_run " in ilog and "== islands_run exit" not in ilog.split("== islands_run ")[-1]
+    i_marks = [l for l in ilog.splitlines() if l.startswith("== islands_run ")]
+    i_open = bool(i_marks) and not i_marks[-1].startswith("== islands_run exit")     # started and not yet exited
     nlines = lambda f: sum(1 for _ in open(f)) if f.exists() else 0
     i_txt = ("; islands test: " + ", ".join(f"{v} {nlines(I / f'{v}.jsonl')} jobs, {nlines(I / f'{v}_judged.jsonl')} judged" for v in "abcd")
              + (", running" if islands_alive else " (NOT running)" if i_open else ", stopped")) if ilog else ""
     # the forgetting test after the exam (14 Dec): its steps so far, and whether it runs
     flog_p = G2H / "forget_exam" / "run.log"
     flog = flog_p.read_text() if flog_p.exists() else ""
-    f_open = "== forget_run " in flog and "== forget_run exit" not in flog.split("== forget_run ")[-1]
+    f_marks = [l for l in flog.splitlines() if l.startswith("== forget_run ")]
+    f_open = bool(f_marks) and not f_marks[-1].startswith("== forget_run exit")     # started and not yet exited
     f_alive = any(s_ == "forget_exam.py" for s_, _, _ in runs.values())
     f_steps = re.findall(r"== forget_exam (\w+) (started|done)", flog)
     i_txt += (("; forgetting test: " + (", ".join(f"{a_} {b_}" for a_, b_ in f_steps[-2:]) or "starting")
