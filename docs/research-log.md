@@ -14039,3 +14039,29 @@ than twice the tries. The reference networks, with no real-system history, solve
 
 Files: g2h/forget_exam/report.md (final), report_marked.md (the same with [rerun] marks), reruns.json (the 150 rerun
 searches). The first run's files are kept as *.first_run.
+
+### 15 December 14:54 UTC: islands test, version b done; pass rule 1 passes
+
+**Version b** (version a's search as island 0, plus 4 islands with their own random streams, 3,000 tries each, no
+restart; 4,320 new searches, none stopped by the time limit; each system judged under the definition on up to 32
+combinations of the islands' answers):
+- **226 of 270 systems solved** (version a: 206). Per lineage, seeds 1-3: blend 25, 27, 26 (a: 24, 25, 23); matched 25,
+  25, 26 (a: 24, 22, 20); network alone 24, 26, 22 (a: 23, 25, 20). None flagged unjudgeable.
+- b solves more than a in all 9 lineages: 20 systems more in all, 31% of the 64 that a misses. No system that a solves
+  is lost.
+- **Pass rule 1 (islands help): passes.** It needed more systems in at least 6 of the 9 lineages and at least 7 more
+  systems in all.
+- Never-tried misses left: 26 systems (30 equations), down from 40 (51 equations).
+- Cost: 585 CPU hours against 137 (4.3 times), about 22 CPU hours per extra system solved. Clock time with the islands
+  side by side (per equation the slowest island, summed over the 1,080 equations): 276 h against 236 h (17% more). This
+  comparison is rough: island 0 ran beside the exam on a busier machine.
+- Searches 14 Dec 06:33 to 15 Dec 14:13 (31.7 h at low priority), then judging to 14:54.
+
+**What it shows, in plain terms.** Searching each equation 5 times with different random streams solves 20 more of the
+270 held-out systems than one search does, in every lineage. It does not yet show that islands beat one search given the
+same total tries; that is rule 3 (version d).
+
+**Next:** version c (the same 5 islands with the restart at each quarter of the budget; 1,080 jobs of 5 islands each)
+started at 14:54; expected to take about 1.5-2 days, then judging, then version d. Pass rule 2 (logged 8 December): c
+must solve more systems than b in at least 6 of the 9 lineages and fewer in at most 1, with a two-sided sign test over
+the systems solved by only one of the two at p at most 0.05 (between 0.01 and 0.05: confirmed by a rerun).
