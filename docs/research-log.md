@@ -13962,3 +13962,80 @@ Done (22:48 UTC):
   with 24 workers, then judges all 672 again and writes the report.
 - Before the report goes to the owner: no search in the final numbers may be stopped by the time limit (all 672, and
   the starting-point run forget_q43r), and no judging may have hit its own limit.
+
+### 15 December 07:31 UTC: the forgetting test after the exam, rerun and final
+
+**Checked before this report (owner, 14 Dec): no search in the final numbers was stopped by the time limit.**
+- **All 672 final searches** (24 exam networks x 28 systems, 168 per arm): none stopped by the time limit. The longest
+  single equation took 4,693 CPU-s, against the exam's limit of 18,000-24,000 per equation. The 150 reruns (22:48-06:54
+  UTC) replaced the cut-short searches; the other 522 are the first run's.
+- **The starting-point run** (forget_q43r, 420 searches): none stopped.
+- **The own-level searches the report compares with** (the 168 of the blend and network alone at each system's own
+  level, from the earlier forgetting test in g2h/forget): none stopped. That run has 127 cut-short searches elsewhere,
+  earlier-level networks searching later-level systems, which this report does not use.
+- **Judging:** no judging hit its own time limit, in this run or in the two baselines.
+
+**The 28 systems** are 2 judgeable held-out systems from each earlier re-climb level. "Lost" means solved by the network
+the lineage started the exam from (its final q43r network) but not by its final exam network. "Clearly more tries"
+means more than twice as many and at least 20 more. "Its searches rerun" counts that network's systems whose search was
+rerun.
+
+| Network | Solved of 28 now | At its start (q43r) | Lost | Gained | Its searches rerun |
+|---|---|---|---|---|---|
+| reactions blend s1 | 26 | 24 | 0 | 2 | 4 |
+| reactions blend s2 | 24 | 23 | 1 | 2 | 4 |
+| reactions blend s3 | 26 | 23 | 1 | 4 | 3 |
+| reactions network alone s1 | 25 | 21 | 0 | 4 | 2 |
+| reactions network alone s2 | 26 | 22 | 0 | 4 | 1 |
+| reactions network alone s3 | 24 | 21 | 1 | 4 | 3 |
+| flows blend s1 | 24 | 24 | 1 | 1 | 5 |
+| flows blend s2 | 24 | 23 | 1 | 2 | 3 |
+| flows blend s3 | 24 | 23 | 2 | 3 | 4 |
+| flows network alone s1 | 24 | 21 | 1 | 4 | 2 |
+| flows network alone s2 | 26 | 22 | 1 | 5 | 6 |
+| flows network alone s3 | 23 | 21 | 1 | 3 | 5 |
+
+Reference networks (no real-system history), solved of 28 (rerun searches in brackets): reactions made-up control: s1 13 (10 rerun), s2 19 (8 rerun), s3 15 (7 rerun); reactions fresh: s1 9 (9 rerun), s2 14 (10 rerun), s3 8 (15 rerun); flows made-up control: s1 22 (4 rerun), s2 17 (7 rerun), s3 14 (7 rerun); flows fresh: s1 15 (11 rerun), s2 21 (9 rerun), s3 13 (11 rerun).
+
+**Forgetting cases (blend and network alone, 12 networks), [rerun] = the exam network's search was rerun:**
+- Against the starting network: 10 systems lost (3 from reruns) and 23 needing clearly more tries
+  (8 from reruns), 33 in all. The first, cut-short run had reported 39.
+- Against the system's own level: 14 lost (2 from reruns) and 32 needing clearly more tries (14 from reruns), 46 in all.
+  The first run had reported 51.
+
+Against the starting network:
+- exam-flows_L1/blend-s1: a1wr-s2-test-0 tries 19 -> 76; br-s1-test-4 lost; p8r-s3-test-8 tries 216 -> 512 [rerun]
+- exam-flows_L1/blend-s2: cr-s2-test-8 lost
+- exam-flows_L1/blend-s3: p10r-s1-test-0 tries 20 -> 125; q23r-s2-test-2 lost; q41r-s1-test-3 lost [rerun]
+- exam-flows_L1/net-s1: br-s2-test-9 lost; e12r-s2-test-2 tries 25 -> 65; p8r-s2-test-6 tries 10 -> 91; p10r-s1-test-0 tries 20 -> 73
+- exam-flows_L1/net-s2: cL5s-s1-test-4 lost; cr-s2-test-8 tries 49 -> 307 [rerun]; e12r-s3-test-7 tries 26 -> 59; p8r-s3-test-8 tries 21 -> 257 [rerun]; p10r-s2-test-2 tries 4 -> 24
+- exam-flows_L1/net-s3: e12r-s2-test-2 tries 31 -> 180; p10r-s1-test-0 tries 5 -> 34; q33gr-s1-test-3 lost [rerun]; q33gr-s3-test-3 tries 55 -> 295 [rerun]
+- exam-reactions_L1/blend-s1: p8r-s2-test-6 tries 12 -> 94 [rerun]; p10r-s2-test-2 tries 5 -> 30; q33gr-s1-test-3 tries 26 -> 122 [rerun]
+- exam-reactions_L1/blend-s2: a2r-s1-test-3 tries 10 -> 32; q31r-s1-test-11 lost; q33gr-s3-test-3 tries 27 -> 73
+- exam-reactions_L1/blend-s3: cr-s2-test-8 tries 46 -> 181 [rerun]; p10r-s1-test-0 tries 20 -> 59; q41r-s1-test-3 lost [rerun]
+- exam-reactions_L1/net-s1: p10r-s1-test-0 tries 20 -> 209 [rerun]
+- exam-reactions_L1/net-s2: a1wr-s2-test-0 tries 22 -> 90
+- exam-reactions_L1/net-s3: cr-s3-test-8 lost; q23r-s2-test-4 tries 39 -> 180
+
+Against the system's own level:
+- exam-flows_L1/blend-s1: a1wr-s2-test-0 tries 12 -> 76; br-s1-test-4 lost; p8r-s3-test-8 tries 18 -> 512 [rerun]
+- exam-flows_L1/blend-s2: cr-s2-test-8 lost; e12r-s3-test-7 lost
+- exam-flows_L1/blend-s3: a1wr-s2-test-0 tries 10 -> 38; p8r-s3-test-8 tries 24 -> 135; p10r-s1-test-0 tries 24 -> 125
+- exam-flows_L1/net-s1: cL5s-s1-test-2 lost; a1wr-s2-test-0 tries 21 -> 263 [rerun]; br-s2-test-9 lost; p8r-s2-test-6 tries 2 -> 91; q23r-s2-test-2 lost
+- exam-flows_L1/net-s2: cL5s-s1-test-4 lost; cr-s2-test-8 tries 43 -> 307 [rerun]; p8r-s3-test-8 tries 59 -> 257 [rerun]; p10r-s2-test-2 tries 2 -> 24; p10r-s1-test-0 tries 274 -> 651 [rerun]
+- exam-flows_L1/net-s3: a1wr-s1-test-5 lost; e12r-s2-test-2 tries 44 -> 180; p8r-s3-test-8 tries 20 -> 174 [rerun]; q33gr-s1-test-3 lost [rerun]; q33gr-s3-test-3 tries 65 -> 295 [rerun]; q41r-s1-test-3 lost [rerun]
+- exam-reactions_L1/blend-s1: e12r-s2-test-2 tries 14 -> 66 [rerun]; p8r-s3-test-8 tries 18 -> 128; p8r-s2-test-6 tries 2 -> 94 [rerun]; p10r-s2-test-2 tries 4 -> 30; q33gr-s1-test-3 tries 21 -> 122 [rerun]
+- exam-reactions_L1/blend-s2: a2r-s1-test-3 tries 10 -> 32; cr-s2-test-8 tries 9 -> 41 [rerun]; q31r-s1-test-11 lost; q33gr-s3-test-3 tries 35 -> 73
+- exam-reactions_L1/blend-s3: a1wr-s1-test-5 tries 18 -> 42; p8r-s3-test-8 tries 24 -> 132 [rerun]; p10r-s1-test-0 tries 24 -> 59
+- exam-reactions_L1/net-s1: cL5s-s1-test-2 lost; cL6s-s1-test-9 lost; p8r-s3-test-8 tries 16 -> 37; q23r-s2-test-2 tries 12 -> 34
+- exam-reactions_L1/net-s3: a1wr-s1-test-5 lost; a1wr-s2-test-0 tries 24 -> 50; cr-s2-test-8 tries 25 -> 60; p8r-s3-test-8 tries 20 -> 372 [rerun]; q23r-s2-test-4 tries 16 -> 180; q33gr-s1-test-3 tries 19 -> 48 [rerun]
+
+**What it shows, in plain terms.** After the exam's two fields of new systems, every blend and network-alone network
+still solves as many or more of the 28 earlier-level systems as the network it started from: 23-26 against 21-24.
+Across the 12 networks, 10 systems were lost (0-2 per network) and 38 gained. So learning reaction networks or flows
+did not wipe out what was learned before. But it is not free of forgetting: 10 losses, and 23 systems now need more
+than twice the tries. The reference networks, with no real-system history, solve fewer (made-up control 13-22, fresh
+8-21).
+
+Files: g2h/forget_exam/report.md (final), report_marked.md (the same with [rerun] marks), reruns.json (the 150 rerun
+searches). The first run's files are kept as *.first_run.
