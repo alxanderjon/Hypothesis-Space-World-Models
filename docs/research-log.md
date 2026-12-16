@@ -14065,3 +14065,24 @@ same total tries; that is rule 3 (version d).
 started at 14:54; expected to take about 1.5-2 days, then judging, then version d. Pass rule 2 (logged 8 December): c
 must solve more systems than b in at least 6 of the 9 lineages and fewer in at most 1, with a two-sided sign test over
 the systems solved by only one of the two at p at most 0.05 (between 0.01 and 0.05: confirmed by a rerun).
+
+### 16 December 16:11 UTC: version d's time limit; the islands loop is held before version d
+
+**The problem (found before d started).** Version d gives one search 5 x 3,000 = 15,000 tries (thorough cap 5 x 600),
+but `islands.py` keeps every search's safety-net time limit at 18,000 CPU seconds, the limit of one 3,000-try island.
+Measured in versions a and b: searches that ran their full 3,000 tries used a median 0.82 and at most 1.30 CPU seconds
+per try, and long searches cost more per try than short ones (median 0.35 s below 1,000 tries). Version d searches the
+equations where version a never evaluated the true structure; such searches mostly run their whole budget. At 0.82-1.30 s
+per try, 15,000 tries take about 12,000-19,500 CPU seconds, so some d searches would probably be stopped by the 18,000 s
+limit. That would be a clock hit, and it would also make (d) unfair: fewer tries than the islands it is compared with.
+
+**What I am doing (standing time-limits rule, 6 November: limits chosen from measured timings, so the budget binds, not
+the clock).** Version d gets 5 x 18,000 = 90,000 CPU seconds per search: the same time allowance as the 5 islands it is
+compared with, scaled like its tries and its thorough cap. Nothing else changes.
+- How: the islands loop (`islands_run.sh`) would start d with the old limit as soon as version c's judging ends, and
+  `islands.py` must not be edited while c runs. So I paused the loop's shell (pid 2526070, mine) at 16:11 UTC (SIGSTOP).
+  Version c's own process runs on, under its disk guard. When c's judging ends, I stop the paused shell and start d with
+  `G2H_TIME_CAP=360000 islands_run.sh d`: the same code, 20 workers, nice 10, the disk guard. `islands.py` divides this
+  by 4, giving 90,000 s.
+- The run log will show the old loop ending with exit 137 (my stop) and no "version c done" line; both are expected.
+- If the owner prefers the old limit, I resume the paused loop instead (SIGCONT), and d runs as first set up.
