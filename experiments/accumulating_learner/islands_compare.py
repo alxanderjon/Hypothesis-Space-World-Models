@@ -1,6 +1,8 @@
 """Compare two islands-test versions under the 8 Dec pass rule. Prints counts only (held-out data hygiene).
 Usage: islands_compare.py <base version> <new version>   (e.g. a b, or b c)
+       islands_compare.py final   (tries per solve for each judged version; (d)'s sample against the islands)
 Reads g2h/islands/<v>.jsonl and <v>_judged.jsonl. Version b's answers include a's island 0 (as islands.results does)."""
+import itertools
 import json
 import math
 import sys
@@ -65,7 +67,79 @@ def cost(v):
     return cpu / 3600, clock / 3600, capped, n_isl
 
 
+def combos(eqs, d, max_combos=32):
+    """The judged combinations in islands.combos' order (each passing row's 'round' indexes this list)."""
+    cands = []
+    for i in range(d):
+        a = sorted({tuple(x["solution"]) for x in eqs.get(i, []) if x["solution"]}, key=lambda k: (len(k), k))
+        if not a:
+            return []
+        cands.append([list(k) for k in a])
+    out = sorted(itertools.product(*cands), key=lambda c: sum(len(k) for k in c))
+    return [list(c) for c in out[:max_combos]]
+
+
+def solve_tries(v):
+    """For each system v solves: per equation of its simplest passing combination, the try at which the first island
+    answering with that structure found it, and the number of islands searching that equation."""
+    R, J = results(v), judged(v)
+    out = {}
+    for key, r in J.items():
+        if not r.get("passes") or not r.get("passing"):
+            continue
+        eqs = R[key]
+        cs = combos(eqs, len(eqs))
+        combo = cs[min(int(j) for j in r["passing"])]
+        per = []
+        for i, s in enumerate(combo):
+            t = [dict((tuple(k), n) for k, n in x["exact"]).get(tuple(s)) for x in eqs[i]
+                 if x["solution"] and tuple(x["solution"]) == tuple(s)]
+            t = [n for n in t if n is not None]
+            per.append((min(t) if t else None, len(eqs[i])))
+        out[key] = per
+    return out
+
+
+def median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return None if not n else (xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2)
+
+
+def final():
+    """Rule 2 (c against b), rule 3 (d's sample), and rule 4's reported measures, counts only."""
+    T = {v: solve_tries(v) for v in "abcd" if judged(v)}
+    for v, tv in T.items():
+        one = [t for per in tv.values() for t, k in per if t is not None]
+        allk = [t * k for per in tv.values() for t, k in per if t is not None]
+        print(f"tries per solved equation, {v}: median {median(one)} in the island that found it, {median(allk)} in all "
+              f"its islands together ({len(one)} equations of {len(tv)} solved systems)")
+    common = set.intersection(*(set(tv) for tv in T.values())) if T else set()
+    for v, tv in T.items():
+        one = [t for key in common for t, k in tv[key] if t is not None]
+        allk = [t * k for key in common for t, k in tv[key] if t is not None]
+        print(f"   on the {len(common)} systems all versions solve, {v}: median {median(one)} (one island), "
+              f"{median(allk)} (all islands)")
+    if judged("d"):
+        Dj = judged("d")
+        keys = sorted(Dj)
+        line = []
+        for v in "abcd":
+            J = judged(v)
+            line.append(f"{v} {sum(bool(J.get(k, {}).get('passes')) for k in keys)}")
+        print(f"(d)'s sample of {len(keys)} systems, solved: " + ", ".join(line))
+        deqs = {(r["arm"], r["seed"], r["id"], r["eq"]) for r in rows("d")}
+        for v in "abcd":
+            R = results(v)
+            cpu = sum(x["cpu"] for (a_, s_, id_, i) in deqs for x in R[(a_, s_, id_)][i])
+            tried = sum(any(x["true_tried"] for x in R[(a_, s_, id_)][i]) for (a_, s_, id_, i) in deqs)
+            print(f"   {v} on (d)'s {len(deqs)} re-searched equations: CPU {cpu / 3600:.1f} h; true structure evaluated "
+                  f"in {tried}")
+
+
 def main():
+    if sys.argv[1] == "final":
+        return final()
     va, vb = sys.argv[1], sys.argv[2]
     A, B = judged(va), judged(vb)
     print(f"judged systems: {va} {len(A)}, {vb} {len(B)}; unjudgeable flagged: {va} "
