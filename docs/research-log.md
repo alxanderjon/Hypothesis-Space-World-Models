@@ -14086,3 +14086,17 @@ compared with, scaled like its tries and its thorough cap. Nothing else changes.
   by 4, giving 90,000 s.
 - The run log will show the old loop ending with exit 137 (my stop) and no "version c done" line; both are expected.
 - If the owner prefers the old limit, I resume the paused loop instead (SIGCONT), and d runs as first set up.
+
+### 16 December 21:43 UTC: version d started with the scaled time limit; version c's last system still being judged
+
+- Version c's searches finished at 19:51 UTC: all 1,080 jobs (5,400 island searches), **none stopped by the time limit**.
+  Its judging then checked 269 of the 270 systems by 20:40. The last system was still being judged at 21:43, after
+  about 2 hours on one worker. Each system's judging checks all of its combinations (up to 32), with no early stop.
+- Version d does not depend on c (it uses version a's results only), so I started it now instead of waiting:
+  - I stopped the held loop shell (pid 2526070); the old loop's "exit 137" line in g2h/islands/run.log is that stop.
+  - Version c's process (pid 933912) finishes its judging under its own disk guard (pid 1226675), which writes a
+    "version c process ended" line when it is done.
+  - Version d runs as `G2H_TIME_CAP=360000 islands_run.sh d` (pid 1230373; nice 10, 20 workers, disk guard). I checked
+    its environment: G2H_TIME_CAP=360000, so each d search may use up to 90,000 CPU seconds.
+  - **12 equation jobs** (the never-tried equations of the 10 sampled systems), 15,000 tries each, thorough cap 3,000.
+- I will report c against b (pass rule 2) when its judging ends, and the whole test (rules 1-4) when d is judged.
