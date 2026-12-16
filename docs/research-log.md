@@ -14100,3 +14100,26 @@ compared with, scaled like its tries and its thorough cap. Nothing else changes.
     its environment: G2H_TIME_CAP=360000, so each d search may use up to 90,000 CPU seconds.
   - **12 equation jobs** (the never-tried equations of the 10 sampled systems), 15,000 tries each, thorough cap 3,000.
 - I will report c against b (pass rule 2) when its judging ends, and the whole test (rules 1-4) when d is judged.
+
+### 16 December 23:22 UTC: islands test, version c judged; pass rule 2 fails (the restart neither helps nor hurts)
+
+**Version c** (the same 5 islands as b, with the same random streams, plus the restart at each quarter of the budget: the
+weaker half of the unfinished islands restart from the best partial equations of the stronger ones; 5,400 island
+searches, none stopped by the time limit; each system judged under the definition):
+- **227 of 270 systems solved** (b: 226; a: 206). Per lineage, seeds 1-3: blend 24, 26, 26 (b: 25, 27, 26); matched 26,
+  25, 26 (b: 25, 25, 26); network alone 24, 27, 23 (b: 24, 26, 22). None flagged unjudgeable.
+- Against b: c solves more systems in 3 lineages, fewer in 2 and the same number in 4. 7 systems are solved only by c and
+  6 only by b (sign test p = 1).
+- **Pass rule 2 (the restart helps): fails.** It needed more systems in at least 6 of the 9 lineages and fewer in at
+  most 1, with p at most 0.05. The opposite (the restart hurts) does not hold either.
+- Against a: 21 more systems (22 solved only by c, 1 only by a); more in 8 lineages, the same in 1. Version c does not
+  contain a's search, because the restart changes island 0's path after the first quarter.
+- Never-tried misses left: 24 systems (29 equations); b: 26 (30).
+- CPU: 521 h (b: 585 h, a: 137 h). Clock time with the islands side by side, summed over the equations: 159 h (b: 276 h).
+  The clock times are not comparable: a and b ran beside the exam on a busier machine.
+- Searches ran from 15 Dec 14:54 to 16 Dec 19:51 (29 h at low priority). Judging ran to 23:22. The last system alone
+  took about 3.5 h: judging checks every combination of the islands' answers (up to 32), with no early stop.
+
+**What it shows, in plain terms.** Restarting weak islands from the strong ones does not change how many systems are
+solved: 227 against 226, with as many systems gained as lost. It used about 11% less CPU. Version d (one search with all
+the islands' tries; rule 3) has been running since 21:43.
