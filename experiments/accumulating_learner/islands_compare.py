@@ -64,6 +64,9 @@ def cost(v):
     clock = sum(max(x["clock"] for x in isl) for eqs in R.values() for isl in eqs.values() if isl)
     capped = sum(bool(x.get("capped")) for eqs in R.values() for isl in eqs.values() for x in isl)
     n_isl = sum(len(isl) for eqs in R.values() for isl in eqs.values())
+    pcpu = sum(max(x["cpu"] for x in isl) for eqs in R.values() for isl in eqs.values() if isl)
+    print(f"   {v}: islands side by side, each on its own core: the slowest island's CPU per equation, summed: "
+          f"{pcpu / 3600:.0f} h (less sensitive to the machine's load than the clock)")
     return cpu / 3600, clock / 3600, capped, n_isl
 
 
