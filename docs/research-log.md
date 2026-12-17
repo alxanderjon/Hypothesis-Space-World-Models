@@ -14203,3 +14203,56 @@ stops at the same answer and its extra tries are never used. Islands avoid this 
 needed: the longest d search used 11,138 s.
 
 Files: g2h/islands/{a,b,c,d}.jsonl and *_judged.jsonl; comparison: `islands_compare.py a b`, `b c`, `final`.
+
+### Owner, 17 December: decisions and checks after the islands test (all from saved results; no new searches)
+
+The owner's message, verbatim:
+
+> Decisions and checks (record them in the log). All from saved results: no new searches. Start nothing else until I've
+> seen the report.
+> 1. Re-score the islands fairly. The islands scoring counted a system as solved if any of up to 32 combinations of the
+>    islands' answers passed the strict check. The strict check uses the true equations, which the learner never has,
+>    so that let the islands pick their answer with the answer key. Version a and version d had one answer per equation,
+>    so they got no such help. Re-score versions b and c with one answer per system, chosen from the data alone: the
+>    simplest combination (fewest terms in total), with ties going to the combination whose answers the most islands
+>    found. Write this rule in the log before computing anything. Then redo rules 1-3 with the fair scores. Report the old
+>    scores beside them, labelled as using the truth, and say how many systems had more than one combination to choose
+>    from.
+> 2. The restart. For each equation, count how many different answers the islands gave, in version b (no restart) and
+>    version c (restart). Also say whether restarted islands ended on the same answers as the islands they were copied
+>    from. I want to know whether the restart reduced the variety between islands, and whether it did what it was meant
+>    to do.
+> 3. Why never-tried misses happen. For every never-tried miss in the islands test (a, b, c, d) and in the exam at 30
+>    tasks, sort it into one of two kinds: (i) the search stopped on its own at an answer that fits the recordings exactly
+>    but fails the strict check; (ii) the search used all its tries without finding any answer that fits exactly. Give
+>    counts per version, and per field and arm for the exam. For kind (i), also say whether the true equation has fewer,
+>    the same number of, or more terms than the answer the search stopped on.
+> 4. Confirm that the ladder and the exam always judged exactly one answer per system, chosen without the truth. If
+>    anywhere several candidates were judged against the truth and any passing one counted, say where and how many
+>    results it affects.
+> 5. The practice-problem queue: make the fix so that waiting lineages are served in the order they started waiting.
+>    Check it with a short test.
+> Report in plain language. For each check, say what it measures, what the results were, and what they mean.
+
+**My error, acknowledged.** The islands scoring I built (`islands.judge`: every combination of the islands' answers, up
+to 32, judged against the truth, solved if any passed) chose the answer with the answer key. The results for versions b
+and c reported on 15-17 December, and the verdicts on rules 1-3, rest on that choice. They are superseded by the fair
+re-scoring below.
+
+**The fair scoring rule for versions b and c (written before computing anything):**
+- **Candidates.** For each held-out system, the candidates are the combinations of the islands' answers: one answer per
+  equation, where each island's answer is, as before, its simplest structure that fits the recordings exactly. A system
+  with an equation that no island answered has no candidate and is not solved.
+- **The choice, from the data alone.**
+  1. The candidate with the fewest terms in total, summed over the equations.
+  2. Ties: the candidate whose answers the most islands found (for each equation, the number of islands that gave that
+     answer, summed over the equations).
+  3. Further ties (my addition, so that the choice is always defined): the candidate whose answers were found first
+     (for each equation, the earliest try at which any island found that answer, summed over the equations).
+  4. Then the alphabetical order of the term names, the order the islands test already used.
+- **Scoring.** The system counts as solved if the chosen candidate passed the strict check in the saved judging. If the
+  chosen candidate is not among the up to 32 that were judged, it is reported and not counted: checking it would need a
+  new run of the strict check.
+- **Versions a and d** have one candidate per system and keep their scores.
+- **The rules.** Rules 1-3 are recomputed with these scores. The old scores (solved if any of up to 32 candidates passed,
+  a choice that used the truth) are reported beside them, with how many systems had more than one candidate.
