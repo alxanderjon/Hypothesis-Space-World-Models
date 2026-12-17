@@ -114,20 +114,24 @@ def final():
         allk = [t * k for per in tv.values() for t, k in per if t is not None]
         print(f"tries per solved equation, {v}: median {median(one)} in the island that found it, {median(allk)} in all "
               f"its islands together ({len(one)} equations of {len(tv)} solved systems)")
-    common = set.intersection(*(set(tv) for tv in T.values())) if T else set()
-    for v, tv in T.items():
+    full = {v: tv for v, tv in T.items() if v != "d"}                 # (d) runs on its sample only
+    common = set.intersection(*(set(tv) for tv in full.values())) if full else set()
+    for v, tv in full.items():
         one = [t for key in common for t, k in tv[key] if t is not None]
         allk = [t * k for key in common for t, k in tv[key] if t is not None]
-        print(f"   on the {len(common)} systems all versions solve, {v}: median {median(one)} (one island), "
+        print(f"   on the {len(common)} systems versions {', '.join(full)} all solve, {v}: median {median(one)} (one island), "
               f"{median(allk)} (all islands)")
     if judged("d"):
         Dj = judged("d")
-        keys = sorted(Dj)
-        line = []
-        for v in "abcd":
-            J = judged(v)
-            line.append(f"{v} {sum(bool(J.get(k, {}).get('passes')) for k in keys)}")
-        print(f"(d)'s sample of {len(keys)} systems, solved: " + ", ".join(line))
+        first = [(r["arm"], r["seed"], r["id"]) for r in map(json.loads, (D / "d_judged.jsonl").read_text().splitlines())][:10]
+        for name, keys in (("first sample of", first), ("whole sample of", sorted(Dj))):
+            line = []
+            for v in "abcd":
+                J = judged(v)
+                line.append(f"{v} {sum(bool(J.get(k, {}).get('passes')) for k in keys)}")
+            both = {v: sum(bool(judged(v).get(k, {}).get("passes")) and bool(Dj[k]["passes"]) for k in keys) for v in "bc"}
+            print(f"(d)'s {name} {len(keys)} systems, solved: " + ", ".join(line)
+                  + f"; solved by both b and d {both['b']}, by both c and d {both['c']}")
         deqs = {(r["arm"], r["seed"], r["id"], r["eq"]) for r in rows("d")}
         for v in "abcd":
             R = results(v)
