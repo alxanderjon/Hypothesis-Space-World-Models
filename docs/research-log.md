@@ -14147,3 +14147,59 @@ equations).
 - Same settings: `ISLANDS_D_SYSTEMS=40 G2H_TIME_CAP=360000 islands_run.sh d` (nice 10, 20 workers, disk guard).
 - Rule 3 is then decided on all 40 systems; the 10 are reported too.
 - Estimated cost: about 40 CPU hours, a few hours of clock time.
+
+### 17 December 05:12 UTC: the islands test is done; the result by the pass rule of 8 December
+
+All four versions ran and were judged under the definition of solved (option B). No search was stopped by the time
+limit in any version: a 1,080 searches, b 4,320, c 5,400, d 51. No system was flagged unjudgeable.
+
+| Version | What it is | Held-out systems solved (of 270) |
+|---|---|---|
+| a | one search per equation, 3,000 tries | 206 |
+| b | a's search plus 4 more islands with their own random streams (5 x 3,000 tries) | 226 |
+| c | the same 5 islands, with the restart at each quarter of the budget | 227 |
+| d | one search with 15,000 tries, only on the 40 systems a missed with never-tried equations | (see rule 3) |
+
+**Rule 1, islands help (b against a): passes.** b solves more than a in all 9 lineages, and 20 more systems in all (31%
+of the 64 that a misses; 7 were needed). b loses none of a's systems.
+
+**Rule 2, the restart helps (c against b): fails.** c solves more than b in 3 lineages, fewer in 2 and the same number
+in 4. 7 systems are solved only by c and 6 only by b (sign test p = 1). The restart does not hurt either.
+
+**Rule 3, islands against more tries (d's sample): passes by the letter, by one system; in substance a tie.**
+- On all 40 systems of d's sample: c (the islands version that solves more) solves 15, d 14, b 13.
+- On the first 10 systems: b 5, c 5, d 4.
+- Systems solved by only one of the two: c 9 against d 8; b 5 against d 6.
+- One search given all the islands' tries solves about as many of these hard systems as the islands do. The rule as
+  written is decided by a single system.
+
+**Rule 4, recommendation.** By the letter, islands are recommended for later tests (rules 1 and 3 pass) and the restart
+is not (rule 2 fails). But rule 3 passes only through c, which includes the restart. Islands without the restart (b)
+solve one system fewer than the longer single search (13 against 14).
+
+**Reported either way:**
+- **Never-tried misses left:** a 40 systems (51 equations), b 26 (30), c 24 (29). On d's 51 equations, the true
+  structure was evaluated by d in 11, by b's islands in 12 and by c's in 16 (a: 0).
+- **CPU per extra system solved, against a:**
+  - All 270 systems: b 22.4 h, c 18.3 h.
+  - d's sample (51 equations, 40 systems): d 3.4 h (47 h for 14 systems), b 6.7 h (87 h for 13), c 6.9 h (103 h for 15).
+- **Clock time.** The measured clock times are not comparable, because a and b ran beside the exam on a busier machine.
+  Instead, each island is counted on its own core, the slowest island's CPU per equation, summed:
+  - All 1,080 equations: a 137 h, b 157 h (+15%; about 1 h per extra system), c 143 h (+4%).
+  - d's 51 equations: d 75 h, b 30 h, c 36 h, a 28 h.
+  - So islands side by side finish almost as fast as one search. The longer single search takes about twice as long
+    as the islands on these equations, while using less CPU in total.
+- **Tries per solve (median per solved equation):** a 46. For b and c, 37 in the island that found it, 185 for all 5
+  islands together. On the 205 systems that a, b and c all solve: a 45.5; b and c 36 (180 for all islands).
+
+**What it shows, in plain terms.** Running 5 differently seeded searches per equation solves 20 more of the 270
+held-out systems than one search, in every lineage, at about 4 times the CPU. With 5 cores per equation it takes about
+the same time. Restarting weak islands from strong ones adds nothing. On the hardest systems (where one search never even
+tried the true structure), one search given 5 times the tries does about as well as the islands, using less CPU but more
+time. One cause is visible: d continues a's random stream, so where a's search stopped early on a look-alike answer, d
+stops at the same answer and its extra tries are never used. Islands avoid this because their streams differ.
+
+**Deviation, logged 16 December:** d's time limit was raised to 90,000 CPU seconds (5 x 18,000). In the end it was not
+needed: the longest d search used 11,138 s.
+
+Files: g2h/islands/{a,b,c,d}.jsonl and *_judged.jsonl; comparison: `islands_compare.py a b`, `b c`, `final`.
