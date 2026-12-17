@@ -14123,3 +14123,27 @@ searches, none stopped by the time limit; each system judged under the definitio
 **What it shows, in plain terms.** Restarting weak islands from the strong ones does not change how many systems are
 solved: 227 against 226, with as many systems gained as lost. It used about 11% less CPU. Version d (one search with all
 the islands' tries; rule 3) has been running since 21:43.
+
+### 17 December 00:31 UTC: version d on its 10 systems; d solves some, so it is extended to all 40 (as designed)
+
+**Version d** (one search per equation: 15,000 tries, thorough cap 3,000, time limit 90,000 CPU seconds; run on the
+never-tried equations of 10 systems that version a missed, chosen with a fixed seed; each system's other equations keep
+a's answers; judged under the definition):
+- **The searches:** 12, none stopped by the time limit.
+  - The longest used 9,914 CPU seconds, so the old 18,000 s limit would not have been hit either. My estimate (16
+    December) came from versions a and b, which ran on a busier machine.
+  - 3 searches used all 15,000 tries. The other 9 stopped on their own with an answer.
+  - Of the first 5 that stopped, 4 repeated version a's search try for try and gave its answer. d uses a's random
+    stream, so its extra tries were never used.
+- **The true structure** was evaluated in 3 of the 12 equations (a: 0; b's islands: 4; c's: 3).
+- **Solved, of the 10 systems:** d 4, b 5, c 5 (a 0, by construction). Of them, b and d both solve 2; c and d both
+  solve 1.
+- **CPU on these 12 equations:** d 12.4 h, a 6.9 h, b 25.9 h, c 27.5 h.
+- **Rule 3 on the 10:** the islands (b or c, 5 each) solve more than d (4), by one system.
+
+**Extension (part of the logged design: "extended to more systems only if it solves some of them").** d solved 4 of the
+10, so it now runs on every other system that version a missed with never-tried equations: 30 more systems (39
+equations).
+- Same settings: `ISLANDS_D_SYSTEMS=40 G2H_TIME_CAP=360000 islands_run.sh d` (nice 10, 20 workers, disk guard).
+- Rule 3 is then decided on all 40 systems; the 10 are reported too.
+- Estimated cost: about 40 CPU hours, a few hours of clock time.
