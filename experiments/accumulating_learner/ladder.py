@@ -138,7 +138,45 @@ DREAM_WORKERS = int(os.environ.get("LADDER_DREAM_WORKERS", "8"))   # 22 Nov: siz
 DREAM_POOLS = int(os.environ.get("LADDER_DREAM_POOLS", "3"))
 DREAM_CHUNK = 100
 TMP_TRAIN = os.environ.get("LADDER_TMP")                        # 22 Nov: training files on another disk (owner: use both disks)
-_DREAM_SEM = threading.Semaphore(DREAM_POOLS)
+class FifoSemaphore:
+    """A counting semaphore that serves waiting threads in the order they started waiting (owner, 17 Dec 2026). A released
+    slot is handed straight to the longest-waiting thread, so the thread that released it cannot take it back first.
+    threading.Semaphore allows that: in the exam one lineage kept a practice slot for its whole 1,000-problem batch
+    (released and re-taken every 100 problems) while others waited 25-45 h."""
+
+    def __init__(self, value):
+        from collections import deque
+        self._lock = threading.Lock()
+        self._free = value
+        self._waiting = deque()
+
+    def acquire(self):
+        with self._lock:
+            if self._free > 0 and not self._waiting:
+                self._free -= 1
+                return True
+            turn = threading.Event()
+            self._waiting.append(turn)
+        turn.wait()                                              # the slot is already ours when this returns
+        return True
+
+    def release(self):
+        with self._lock:
+            if self._waiting:
+                self._waiting.popleft().set()                    # hand the slot to the longest waiter
+            else:
+                self._free += 1
+
+    def __enter__(self):
+        self.acquire()
+        return self
+
+    def __exit__(self, *exc):
+        self.release()
+        return False
+
+
+_DREAM_SEM = FifoSemaphore(DREAM_POOLS)
 MIN_EXAMPLES_PER_DREAM = 2.0                                     # below this a dream batch is treated as broken: stop loudly
 SHARE_TEACHER_FROM = ("d", "e", "e12", "e3", "e4", "f", "g", "p8", "p10", "q23", "q31", "q33", "q41", "q43", "q43s", "cL5s", "cL6s", "cL7s", "a1wr", "a2r", "br", "cr", "e12r", "p8r", "p10r",
                       "q23r", "q31r", "q33gr", "q41r", "q43r")                # owner, 17 Nov: one teacher-dream set per round, shared by every lineage

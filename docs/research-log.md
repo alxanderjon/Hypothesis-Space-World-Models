@@ -14256,3 +14256,119 @@ re-scoring below.
 - **Versions a and d** have one candidate per system and keep their scores.
 - **The rules.** Rules 1-3 are recomputed with these scores. The old scores (solved if any of up to 32 candidates passed,
   a choice that used the truth) are reported beside them, with how many systems had more than one candidate.
+
+### 17 December: the five checks (owner, 17 December), all from saved results
+
+**1. The islands test re-scored fairly** (`islands_fair.py`; the rule logged above before computing). Each system of
+versions b and c now gets one answer, chosen from the data alone.
+- How often there was a choice:
+  - Version b: 140 of 270 systems had more than one candidate; 22 had none (an equation that no island answered).
+    Among the 140, the fewest-terms rule decided 25, how many islands found the answers decided 102, and found-first
+    decided 13; the last tie-break was never needed.
+  - Version c: 142 had more than one candidate and 21 had none (29 / 104 / 9 / 0).
+  - In every system the chosen candidate was among those judged. My reconstruction of the judged order matched the
+    saved judging in every system.
+- Systems solved, fair (old score, which picked the answer with the truth, in brackets): **a 206 (206), b 218 (226),
+  c 219 (227)**. Each of b and c loses 8 systems.
+- **Rule 1, islands help (b against a): passes.** b solves more than a in 8 lineages and the same number in 1, 12
+  systems more in all (7 needed). 13 systems are solved only by b and 1 only by a (sign test p = 0.002). Per lineage,
+  a -> b: blend 24->25, 25->26, 23->24; matched 24->25, 22->24, 20->24; network alone 23->24, 25->25, 20->21.
+- **Rule 2, the restart helps (c against b): fails.** c solves more in 3 lineages and fewer in 2. 7 systems are solved
+  only by c and 6 only by b (p = 1). It does not hurt either.
+- **Rule 3, islands against one search with all their tries (d's sample): fails.**
+  - All 40 systems: d 14, c 13, b 11. Solved by only one of the two: c 8 against d 9; b 4 against d 7.
+  - The first 10: d 4, b 3, c 3.
+  - The old scores had c at 15, passing by one system. That pass came from choosing with the truth.
+- **Rule 4, recommendation: islands are not recommended for later tests** (rule 3 fails), and neither is the restart.
+- Never-tried misses left (fair): a 40 systems (51 equations), b 27 (31), c 25 (30).
+- CPU per extra system solved, against a:
+  - All 270 systems: b 37 h, c 30 h.
+  - d's sample: d 3.4 h, b 7.9 h, c 7.9 h.
+
+**2. The restart** (`islands_restart.py`; 1,080 equations, each searched by 5 islands in b and in c).
+- **The restart happened in 123 equations only.** It acts only on islands still searching without an answer at a
+  quarter of the budget.
+- **Different answers per equation:** the mean is 1.20 in b and 1.21 in c.
+  - Same number in 1,035 equations, fewer in c in 20, more in c in 25.
+  - In the 123 restarted equations (number of answers 0/1/2/3/4/5):
+    - b: 24 / 55 / 30 / 11 / 1 / 2.
+    - c: 22 / 55 / 30 / 10 / 4 / 2.
+  - **The restart did not reduce the variety between islands.**
+- **Restarted islands** (342; compared with the island they were last copied from):
+  - Same answer as that island: 160. A different answer: 73. No answer: 109.
+  - The same pairs of islands in b, without the restart: same 111, different 78, none 153.
+- **The intended effect, island by island** (each restarted island against the same island in b, same random stream):
+  - Ended with an answer: 233 against 189.
+  - Answered with the true structure: 158 against 121.
+  - Evaluated the true structure: 174 against 136.
+  - Used 18% fewer tries (757,598 against 929,326).
+- **What that adds per equation:** the true structure is among the islands' answers in c but not in b in 10 equations,
+  and in b but not in c in 6. Both have it in 877 and neither in 187.
+- **What it means.** The restart did its local job: weak islands found answers, and the true one, more often and with
+  fewer tries. But mostly they found what the island they were copied from had already found. It added almost nothing
+  new, so no more systems were solved (fair: 219 against 218).
+
+**3. Why never-tried misses happen** (`never_tried_kinds.py`). A never-tried miss is an equation of an unsolved system
+whose true structure is in the vocabulary but was never evaluated. Each search on one is one of two kinds:
+- (i) it stopped on its own at an answer that fits the recordings exactly;
+- (ii) it used all its tries without any answer that fits exactly.
+- "Other": it used all its tries but had found such an answer late.
+
+| Where | Systems | Equations | Searches | (i) | (ii) | Other | Kind (i): true equation has fewer / same / more terms |
+|---|---|---|---|---|---|---|---|
+| Islands a | 40 | 51 | 51 | 16 | 33 | 2 | 13 / 3 / 0 |
+| Islands b (fair) | 27 | 31 | 155 | 30 | 124 | 1 | 30 / 0 / 0 |
+| Islands c (fair) | 25 | 30 | 150 | 40 | 110 | 0 | 35 / 5 / 0 |
+| Islands d | 26 | 30 | 30 | 11 | 18 | 1 | 9 / 2 / 0 |
+| Exam, reactions, blend | 31 | 44 | 44 | 7 | 36 | 1 | 5 / 2 / 0 |
+| Exam, reactions, network alone | 41 | 57 | 57 | 10 | 47 | 0 | 3 / 7 / 0 |
+| Exam, reactions, made-up control | 33 | 66 | 66 | 22 | 42 | 2 | 21 / 1 / 0 |
+| Exam, reactions, fresh network | 90 | 332 | 332 | 115 | 206 | 11 | 8 / 107 / 0 |
+| Exam, flows, blend | 39 | 43 | 43 | 0 | 42 | 1 | - |
+| Exam, flows, network alone | 71 | 99 | 99 | 2 | 95 | 2 | 1 / 1 / 0 |
+| Exam, flows, made-up control | 75 | 105 | 105 | 12 | 92 | 1 | 12 / 0 / 0 |
+| Exam, flows, fresh network | 114 | 301 | 301 | 89 | 198 | 14 | 32 / 57 / 0 |
+
+- The exam rows are the held-out test at 30 tasks, 3 seeds per arm. The exam's systems are system-lineage pairs (120
+  per arm and field).
+- **Kind (ii) is the main cause:** 758 of 1,047 in the exam and about two thirds in the islands test. The search runs out
+  of tries without finding anything that fits exactly.
+- **Kind (i)** is a quarter of the exam's never-tried misses (257). In the islands test and the learner arms, the answer
+  it stopped on usually has more terms than the true equation. The true equation never has more terms than the answer.
+  The answer shares some terms with the true one but almost never contains all of them (2 of 97 in the islands test).
+- The fresh network's kind (i) answers mostly have the same number of terms as the truth.
+
+**4. Did the ladder and the exam judge exactly one answer per system, chosen without the truth? Yes, with one exception
+and one related point.**
+- **One answer per system.** Every judging file of the ladder (183, including 8 from the exam's smoke test) and of the
+  exam (48), and the exam's forgetting test, judged one answer per system per learner and round. No system has a second
+  judged answer. The reference rows (the true structure refitted) never count as passes.
+- **The answer is chosen from the data:** the search's simplest structure that fits the recordings exactly (fewest
+  terms, then fewest terms with constants, then the smallest error on held-back recordings).
+  - The truth reaches the search code only after the search, to log whether the true structure was tried.
+  - It is also used to leave the true structure out of the failed examples kept as hindsight practice problems
+    (training material, not results).
+- **The checker's refit retry (8 December)** keeps the first refit that reproduces the recordings, else the best fit to
+  the recordings. That uses the data, not the truth.
+- **The exam's pass rule** uses one fixed point (30 tasks).
+- **The exception:** the islands test's versions b and c (my scoring: up to 32 combinations judged against the truth, any
+  passing counted). Affected: 8 systems in each, re-scored under check 1.
+- **Related: the ladder's rounds.** The ladder tested its held-out systems after every learning round and stopped at the
+  first round that reached the mastery bar. That is by design (rounds to mastery is the learning measure), and the
+  retroactive re-check under the new definition (rollout_check, 22-24 November) kept each lineage's best round.
+  - It is not picking an answer with the key, because each round is a more-trained learner.
+  - But a lineage near the bar can cross it by chance: one fresh-network lineage scored 7, then 5, then 8.
+  - **Counts:** of 276 lineage results, 213 were mastered in round 1, 27 only after a round below the bar, and 36 never.
+  - Those 27 decide 10 of the 81 "masters" verdicts: 7 for the fresh network, and 3 for learner arms (cr blend, q23
+    blend, q43r matched). One rung, cr, is mastered by a learner arm only through such lineages.
+
+**5. The practice-problem queue fixed** (`ladder.FifoSemaphore`, replacing `threading.Semaphore` for `_DREAM_SEM`).
+- **The fix.** A freed slot is now handed straight to the lineage that has waited longest. A lineage that frees its slot
+  and wants another queues behind those already waiting. `exam_resume.py` uses the same slots.
+- **Short test** (`fifo_slots_test.py`, 2 seconds, no search). Passed in 3 of 3 runs.
+  - Scenario 1: one slot. Lineage A works through 10 chunks; B, C and D start waiting during A's first chunk. With the
+    old slots, B, C and D each waited for all 10 of A's chunks: the exam's problem, reproduced. With the fix, each waited
+    only for A's current chunk, and they were served in the order they started waiting.
+  - Scenario 2: 3 slots; 12 lineages start waiting one by one. They were served in exactly that order, and never more
+    than 3 held a slot at once.
+- Earlier results are unaffected: the queue changed only waiting times.
