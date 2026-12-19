@@ -14653,3 +14653,13 @@ the exam's tiny smoke budgets, starting from the smoke exam's saved state, in it
     the 45-minute limit on 8 busy workers. The simplified forms are now saved per arm and seed, so a restart does not
     repeat them. The quick check therefore used the network-alone arm. The library rebuild itself is the exam's
     unchanged code.
+
+### 19 December 22:31 UTC: the spacing re-test started beside the re-check (order changed to use idle cores)
+
+q43r's second drawing round waited about an hour on one slow 4-variable draw while the other workers sat idle. So I stopped
+chain_run.sh (my own process, by its number) before it had started anything. In its place, chain2_run.sh:
+- starts the test-spacing re-test now (retest_spacing.py, 16 workers, the exam's time limit, disk guard);
+- starts the term-slice islands (34 workers) once both the re-check and the re-test have ended.
+
+Nothing else changes: the islands still run before the continued exam, and the re-test's method is the one logged
+above.
