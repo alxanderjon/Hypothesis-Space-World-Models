@@ -14560,3 +14560,44 @@ limit, and none was unjudgeable. Judged under the definition; the bar is 8 of 10
   pass at exactly the bar (8) gives 7 on new systems.
 - The fresh network is the control arm, so this changes no rung's status. q43r's re-check follows (drawing its new held-out
   systems started at 19:14).
+
+### Owner, 19 December (evening): decisions on the proposals
+
+The owner's message, verbatim:
+
+> 1. Re-check of lucky passes: only the 4 verdicts under the real definition. Don't re-check the 6 older ones; those
+>    levels were redone in the re-climb. Report which of the 4 hold when it finishes.
+> 2. Islands that favor different terms: approved as you designed them. 5 islands, each favoring one slice of the
+>    network's ranking (1-20, 21-40, 41-60, 61-80, 81-100); each island's slice gets at least half the chance at every
+>    step, and every other term stays available. One answer per system, chosen from the data with the fair rule
+>    (simplest combination; ties go to the combination the most islands found). The pass rule as you logged it: more
+>    than version a in at least 6 of 9 lineages and at least 213 of 270, and at least 15 of version d's 40 systems. If it
+>    passes, confirm it on newly drawn q43r systems. Run it now on the free cores, beside or after the re-check, before
+>    the exam continues. Report different answers per equation, how often any island reached the true equation, and CPU
+>    and clock time. Whatever the result, the continued exam keeps its current search, so its learning curve comes from
+>    one setup.
+> 3. The longer exam: approved, with one change to how often it tests.
+>    - Training: after every 10 new training systems, the same schedule as before, so the learner learns from each batch
+>      before starting the next.
+>    - Testing on test3: not after every round, because testing only measures and teaches the learner nothing. Choose the
+>      spacing from the exam's data. Measure (a) how much a test score varies by chance and (b) how many held-out systems
+>      the learner gains per training system (from the 10-to-30 results). Then test every so many training systems, in
+>      multiples of 10, so that the expected gain between tests is bigger than the chance variation. If the existing data
+>      can't give (a), measure it with a small check, for example by re-testing a few 30-task networks on test3 with a
+>      different random stream. Write the method and the chosen spacing in the log and send them to me before launching.
+>    - Stopping: as you proposed, after three tests in a row with no new best. Reaching the bar doesn't stop a lineage.
+>    - Confirmation: sets A and B as you proposed. If a lineage fails both, draw set C, and so on, so it never sees a set
+>      twice.
+>    - All four arms, 3 seeds, both fields, equal training. A minutes-scale check of one round first, as you proposed.
+>    - Report the learning curve for each arm, how many training systems each arm needed to reach its best score and the
+>      bar, the cost per round, and the forgetting test at the end.
+> 4. The long-search check: postponed until after the exam. I'll decide then whether it's still needed.
+
+**Plan:**
+- (1) The q43r part of the re-check continues; the 6 older verdicts are not re-checked.
+- (2) The term-slice islands are built as logged, with a quick check first, and run on the free cores before the exam
+  continues. Its pass rule is the one logged at 19 December, before any run.
+- (3) The test spacing is chosen from data: the method and the spacing go into the log and to the owner before the
+  launch. The exam continues only after that and after the islands. One continued round with tiny budgets is checked
+  first.
+- (4) Postponed.
