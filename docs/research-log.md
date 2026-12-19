@@ -14601,3 +14601,37 @@ The owner's message, verbatim:
   launch. The exam continues only after that and after the islands. One continued round with tiny budgets is checked
   first.
 - (4) Postponed.
+
+### 19 December: the method for the continued exam's test spacing (written before the re-test runs)
+
+**What it measures.** How often to test on test3, so that the expected gain between two tests is bigger than the
+difference two tests can show by chance.
+
+**(a) Chance variation of a test score.**
+- **Measurement (owner's suggestion).** The 30-task networks of 4 exam lineages re-test the 40 test3 systems exactly as
+  the exam's test did, except for the search's random stream (seed + 100) (`retest_spacing.py`).
+  - Lineages: reactions blend s3 (24 of 40 at 30 tasks), reactions network alone s1 (26), flows blend s2 (23), flows
+    network alone s2 (19). These are learner arms with middling scores, where chance can move a score; a network near 0
+    or 40 hardly varies.
+  - Measure: the standard deviation of the difference between the two tests of the same network, called d below
+    (square root of the mean squared difference).
+  - Cost: about 120 CPU hours. It runs right after the re-check, before the term islands.
+- **Supporting estimate from saved results.** In the islands test, each island was the same q43r network searching with
+  its own random stream (9 networks x 5 streams, 30 held-out systems each). One test's standard deviation is 1.05
+  systems, so d = 1.48 on 30 systems.
+
+**(b) Gain per training system**, from the exam's tests at 10 and 30 tasks (counted from the judged results; one summary
+file, reactions fresh network s2, is out of date after the 9 December re-judging and shows 0 instead of 29):
+- learner arms (blend and network alone, 12 lineages): mean +0.35 held-out systems per training system, median +0.375;
+- made-up control: mean +0.39;
+- fresh network: mean +0.30, median +0.075 (one seed jumped from 0 to 29);
+- all 24 lineages: mean +0.35, median +0.30.
+
+**The rule.**
+- Test after every k training systems. k is the smallest multiple of 10 for which the expected gain between tests (the
+  learner arms' median gain per training system x k) is bigger than d.
+- One spacing for every arm (equal treatment). It is fixed before the launch and not changed during the run.
+- With the supporting estimate, k = 10 (0.375 x 10 = 3.75 > 1.48). The test3 re-test decides.
+- Also reported: the k a stricter rule (twice d) would give, and the fresh network's gain against d.
+
+**The continued exam reads every lineage's earlier scores from the judged results, never from the summary files.**
