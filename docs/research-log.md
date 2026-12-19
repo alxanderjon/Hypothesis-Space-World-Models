@@ -14423,3 +14423,39 @@ The owner's message, verbatim:
 - What may start now: the re-check of the 10 verdicts (item 2), after its quick check and with its rule written here
   first. Item 4 runs only if it would not compete with the exam for CPU. Items 3 and 5 wait for the owner's approval of
   their designs.
+
+### 19 December: re-check of past mastery verdicts (owner's item 2), with a correction of my count; rule written before the run
+
+**Correction (my error, 17 December).** I counted 27 lineages that were mastered only after an earlier round fell
+short, deciding 10 "masters" verdicts. I counted every rung, including the 15 rungs run before 22 November (a, a1w, a2,
+b, c, e12, e3, p8, p10, q23, q31, q33, q33g, q41, q43). Their "mastered" flags came from the recordings-only count,
+which was a proxy, and the strict re-climb replaced them.
+- Under the real definition (the 15 rungs judged by the strict check, cL5s to q43r): 141 lineage results. 119 were
+  mastered in round 1, 11 only after a round below the bar, and 11 never.
+- Those 11 decide **4 verdicts**: cr blend, cr fresh network, q43r fresh network, q43r matched.
+- One rung, cr, is mastered by a learner arm only through such lineages.
+- The other 6 of my "10" (c fresh, e12 fresh, e3 fresh, q23 blend, q23 fresh, q43 fresh) were proxy verdicts, already
+  replaced by the re-climb. They are not re-checked. The owner can ask for them.
+
+**The re-check (search only; `confirm_mastery.py`; cr first, then q43r).**
+- **New held-out systems.** For each rung and seed, as many as the rung's held-out set (cr 10, q43r 30), drawn as before:
+  - the rung's own generator and rules (the strict generator), with new seeds ("confirm-<rung>-s<seed>-test-<k>");
+  - fresh against every saved set (9,364 earlier systems);
+  - vetted like any held-out set: the reference must be judgeable, and unjudgeable draws are replaced.
+- **Lineages.** Every lineage counted as mastered in the 4 verdicts, 10 in all: cr blend s1 (round 1), s2 (round 2), s3
+  (round 2); cr fresh s2 (round 2), s3 (round 1); q43r fresh s1 (round 2), s2 (round 1), s3 (round 2); q43r matched s1
+  (round 2), s3 (round 1).
+- **Search.** Each lineage's guidance of the round that passed (that round's network, and for blend-like arms that
+  round's library). The rung's test budget (3,000 tries, thorough cap 600), the lineage's seed, and the exam's time
+  limit (G2H_TIME_CAP = 72,000 CPU seconds per system). No training.
+- **Judging.** One answer per system (the search's simplest exact fit), under the definition of solved (full horizon).
+- **Rule (written before the run).** A lineage confirms if it solves at least the rung's bar on its seed's new systems
+  (cr 8 of 10, q43r 24 of 30). A verdict ("this arm masters this rung") holds if at least 2 of 3 seeds confirm. For cr
+  fresh and q43r matched, only 2 seeds were mastered, so both must confirm. Any search stopped by the time limit is
+  reported.
+- **Quick check passed** (separate systems, "confirm_quick", never reused). On 1 new cr system per seed: drawing and
+  vetting took 7 min; the searches took 150-600 s per system; judging took 40 s for 3 systems; nothing hit the time limit.
+- **Estimated cost:**
+  - cr: drawing and vetting about 20 min, 50 searches about 5 CPU hours.
+  - q43r: drawing and vetting about 2-3 hours (4-variable systems are slow to draw), 150 searches about 75 CPU hours.
+  - In all, about 5-8 hours on 30 workers.
