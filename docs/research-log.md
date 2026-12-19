@@ -14635,3 +14635,21 @@ file, reactions fresh network s2, is out of date after the 9 December re-judging
 - Also reported: the k a stricter rule (twice d) would give, and the fresh network's gain against d.
 
 **The continued exam reads every lineage's earlier scores from the judged results, never from the summary files.**
+
+### 19 December 20:40 UTC: the continued exam's quick check passed (code path only; nothing launched)
+
+`exam_continue.py` (outputs in g2h/exam_cont/; the exam's own outputs are only read) was checked on one lineage with
+the exam's tiny smoke budgets, starting from the smoke exam's saved state, in its own folder (exam_cont_quick).
+- **One round, end to end** (812 s): 10 new training tasks searched; learning (4 practice problems, 10 updates on a free
+  GPU); 12 unsolved tasks re-searched; test3 searched and judged one answer per system. Then a confirmation set was
+  drawn and vetted (2 systems, both bounded and judgeable, fresh against 9,397 saved systems, 18 s), searched and
+  judged with the full horizon. The round was saved, and the tests without a new best were counted correctly, including
+  the earlier tests.
+- **Two problems found and fixed.**
+  - Learning looks up the record of every solved system. The continuation now loads all of the field's training records
+    first, as the exam did for its 30 tasks.
+  - A blend-like lineage's first library rebuild in a new process re-derives the simplified form of every solved
+    equation (about 2,100). That is a one-time cost of a few CPU hours per arm and seed; in the first check it outlasted
+    the 45-minute limit on 8 busy workers. The simplified forms are now saved per arm and seed, so a restart does not
+    repeat them. The quick check therefore used the network-alone arm. The library rebuild itself is the exam's
+    unchanged code.
