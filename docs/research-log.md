@@ -14372,3 +14372,54 @@ and one related point.**
   - Scenario 2: 3 slots; 12 lineages start waiting one by one. They were served in exactly that order, and never more
     than 3 held a slot at once.
 - Earlier results are unaffected: the queue changed only waiting times.
+
+### Owner, 19 December: decisions after the five checks
+
+The owner's message, verbatim:
+
+> 1. Islands are not adopted, by the 8 December rule with fair scoring, and the restart is dropped. Keep the code.
+> 2. Mastery is never a lucky pass. From now on, when a lineage first reaches the bar, confirm the pass on newly drawn
+>    held-out systems it has never been tested on, vetted like any held-out set. If it passes again, it's mastered; if
+>    not, it keeps training. Add this to CLAUDE.md as a standing rule. Re-check the 10 past mastery verdicts that came
+>    only after an earlier round fell short, cr first. Use newly drawn held-out systems for each rung and the networks of
+>    the round that passed. Search only. Report which verdicts hold.
+> 3. Continue the exam with no cap on experience. Every arm (blend, network alone, fresh, made-up control; 3 seeds; both
+>    fields) keeps working through new training systems of its field, on the same schedule and with equal training. Test
+>    on test3 after every 10 training systems, until the held-out score stops improving. Draw more training systems if a
+>    lineage runs out while it is still improving.
+>    - When a lineage reaches the bar of 32 of 40, confirm it on a newly drawn test set from the same generators, since
+>      test3 has been looked at many times.
+>    - Report the learning curve for each arm: held-out solved after every 10 training systems, and how many training
+>      systems each arm needed to reach its best score and the bar. Experienced arms should get there with fewer systems.
+>    - Run the forgetting test at the end, as before.
+>    Before launching, send me the stopping rule (for example, no new best in three tests in a row), the confirmation set
+>    and the cost estimate, and write the stopping rule in the log.
+> 4. Alongside, only if it doesn't slow the exam: the long-search check. Re-search the held-out systems the 30-task
+>    networks missed, with one search of 15,000 tries per equation, at low priority. If it would compete with the exam
+>    for CPU, skip it and tell me.
+> 5. Islands with explicitly different terms, my original idea. Run it alongside at low priority, only if it doesn't slow
+>    the exam.
+>    - Why: the islands test showed our islands are the same search run 5 times. They almost always give the same answer
+>      (1.2 different answers per equation), so they did no better than one search with all their tries. Each island has
+>      to explore a different part of the term list.
+>    - Design: give each island its own part of the term list to favor, either slices of the network's ranking (for
+>      example the top 100 terms split into 5) or kinds of piece (polynomials, fractions, Hill terms and so on). Propose
+>      which, and why. Favor, don't ban: every term stays available to every island.
+>    - Everything else as before: the final q43r networks (blend, matched, network alone; 3 seeds), q43r's held-out
+>      systems, 3,000 tries per island, the search retry, and one answer per system chosen from the data with the fair
+>      re-scoring rule (simplest combination; ties go to the combination the most islands found).
+>    - Compare with the runs already done, without rerunning them: one search (version a, 206 of 270), and the one long
+>      search with 15,000 tries on the 40 hardest systems (version d, 14 of 40).
+>    - Pass rule, written in the log before running and in the same form as the 8 December rule: it must solve more than
+>      version a, and on d's 40 systems more than version d.
+>    - Also report: different answers per equation (well above 1.2 if the islands really differ), how often any island
+>      reached the true equation, and CPU and clock time.
+>    Send me the design, the pass rule and the cost before running.
+
+**Recorded:**
+- Islands and the restart are not adopted. The code is kept: islands.py, search_islands.py, islands_compare.py and
+  islands_fair.py.
+- The confirmation rule is now a standing rule in CLAUDE.md ("Mastery is never a lucky pass").
+- What may start now: the re-check of the 10 verdicts (item 2), after its quick check and with its rule written here
+  first. Item 4 runs only if it would not compete with the exam for CPU. Items 3 and 5 wait for the owner's approval of
+  their designs.

@@ -86,6 +86,9 @@ that were wrong off the recordings.)
 - **Reanalyse in every run.** After each learning round, unsolved training systems are re-searched with the newest network.
 - **Mastery and drop-off.** A rung is mastered when an arm solves at least 8 of 10 held-out systems in at least 2 of 3
   seeds. If neither learner arm masters it, stop and report.
+- **Mastery is never a lucky pass** (owner, 19 December 2026). When a lineage first reaches the bar (a rung's or the
+  exam's), the pass is confirmed on newly drawn held-out systems it has never been tested on, vetted like any held-out
+  set. If it passes again, it is mastered; if not, it keeps training.
 - **Mastered means mastered under the real definition.** A rung counts as mastered only under the definition of solved
   above, and **no rung is attempted until every rung below it is mastered that way.** New rungs replace unjudgeable
   held-out systems (always 10 judgeable); retroactive checks count mastery as at least 80% of the judgeable held-out
