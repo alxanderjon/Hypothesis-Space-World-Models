@@ -14459,3 +14459,85 @@ which was a proxy, and the strict re-climb replaced them.
   - cr: drawing and vetting about 20 min, 50 searches about 5 CPU hours.
   - q43r: drawing and vetting about 2-3 hours (4-variable systems are slow to draw), 150 searches about 75 CPU hours.
   - In all, about 5-8 hours on 30 workers.
+
+### 19 December: proposals for the owner's items 3, 4 and 5 (items 3 and 5 wait for approval; item 4 skipped)
+
+**Item 3, the exam continued with no cap on experience. Proposed design; not launched.**
+- **The schedule is unchanged.** The 24 lineages (blend, network alone, made-up control, fresh network; 3 seeds; both
+  fields) resume from their saved state at 30 tasks.
+  - Each round takes the next 10 of the field's training tasks in the lineage's own order (the exam's seeded draw
+    extended to all 100 tasks; its first 30 are the tasks already used).
+  - Each round then does what the exam did: 3,000 tries per equation; replay and 1,000 own practice problems; 4,500
+    updates for every arm; the library rebuilt for blend-like arms; re-search of unsolved tasks at 1,000 tries; then a
+    test on test3 (40 systems, 3,000 tries), judged as in the exam.
+  - When a lineage passes the field's 100 tasks while still improving, more training systems are drawn from the field's
+    generator (g2h_draw), fresh against every saved set.
+- **Stopping rule (proposed).** A lineage stops after three tests in a row without a new best. A new best means more of
+  test3's 40 systems solved under the definition than at any earlier test of that lineage, counting the exam's tests at
+  10 and 30 tasks. Reaching the bar does not stop a lineage.
+- **Confirmation set (proposed).**
+  - Per field, two sets of 40 newly drawn systems, from test3's generator under new names (confirm3a, confirm3b). Each
+    is fresh against every saved set and vetted like any held-out set: the true system stays bounded from all 20 test
+    starting states over the horizon, and its reference is judgeable. They are judged under the definition with the
+    full horizon.
+  - When a lineage first solves 32 of 40 on test3, it is tested once on set A with the same network. If it again solves
+    at least 32, the bar is confirmed at that number of training systems. If not, it keeps training, and the next time
+    it reaches the bar on test3 it is tested on set B. A lineage never sees the same confirmation set twice; more sets
+    are drawn if needed.
+  - One difference from test3: test3 kept systems that blow up from some starts and judges them retroactively; the
+    confirmation sets keep only bounded systems.
+- **Reported:**
+  - the learning curve for each arm (held-out solved after every 10 training systems);
+  - the training systems each arm needed to reach its best score and the confirmed bar;
+  - the forgetting test at the end, as before.
+- **Estimated cost, per round for all 24 lineages:**
+  - Searches about 1,300 CPU hours. The test3 test is 22-65 CPU hours per lineage (the fresh network's is the largest),
+    the 10 new training systems 2-15, and re-searching unsolved tasks 2-17.
+  - Practice about 500 CPU hours: 1,000 problems took 7-46 CPU hours, typically about 20.
+  - Training about 24 GPU hours; 5 of the 8 GPUs are completely free today.
+  - So about 1,800 CPU hours per round: about 2-2.5 days on the roughly 34 cores free today.
+  - Every lineage needs at least 3 more tests before the stopping rule can stop it, and improving lineages run longer.
+    Likely 4-7 rounds in all, so about 9-17 days. Then the forgetting test (about 1 day). Confirmation tests cost 20-40
+    CPU hours each, and drawing the confirmation sets about 1-2 hours.
+- **Before the long run:** a minutes-scale check of one continued round with tiny budgets.
+
+**Item 4, the long-search check: skipped, because it would compete with the exam for CPU.**
+- It covers 505 system-lineage pairs that the 30-task networks missed. 848 of their 2,020 equations used all 3,000
+  tries.
+- One 15,000-try search per equation, continuing the exam's random stream, would cost about 2,550 CPU hours. That is
+  more than a whole exam round; the fresh network's misses alone are about 1,400 of it.
+- Options for the owner:
+  - run it after the exam;
+  - or a smaller version: the learner arms only (blend and network alone, about 800 CPU hours), run in the exam's
+    gaps.
+
+**Item 5, islands with explicitly different terms. Proposed design; not run.**
+- **The evidence** (`term_islands_design.py`; q43r training equations only, no held-out system; no search). The guidance
+  at the start of a search (the empty equation) puts 99% of the probability of adding a term on the network's top 20
+  terms (median, of about 3,850). So a term the network ranks below 20 is almost never tried early.
+  - Missed training equations (56): the worst-ranked true term is at rank 1-20 in 2, 21-100 in 46 and 101-500 in 8.
+  - Solved training equations (1,744): 794 / 828 / 122.
+  - The missing terms sit just below the network's favourites. They are mostly fractions: x/(K+x^2) 49, x/(K+x) 24,
+    Hill 20, 1/(K+x) 18 and 1/(K+x^2) 9 of 168 true terms (71%; 31% in solved equations).
+- **Proposed: slices of the network's ranking, not kinds of piece.**
+  - Each equation gets 5 islands with the lineage's network and their own random streams. Each favours one slice of the
+    network's ranking at the empty equation: ranks 1-20, 21-40, 41-60, 61-80 and 81-100. A term at rank 21-100 is then
+    favoured by exactly one island.
+  - Favour, don't ban: at every step, the island's slice gets at least half of the probability of adding a term,
+    shared in the network's own proportions. The other terms share the rest the same way, and swaps likewise. Every
+    term stays available.
+  - Why not kinds of piece: each kind holds hundreds of the 3,850 terms, so favouring a kind spreads the push thinly,
+    and the grouping would be made by hand. Rank slices use only the network's own ranking.
+  - Limit: 8 of the 56 missed training equations have a true term ranked 101-500, which no slice favours.
+- **Everything else as before:** the final q43r networks (blend, matched, network alone; 3 seeds); q43r's 270 held-out
+  systems; 3,000 tries per island (thorough cap 600); the search retry; the time limit 18,000 CPU seconds per island;
+  one answer per system by the fair rule. Versions a (206 of 270) and d (14 of d's 40) are compared without rerunning.
+- **Pass rule (written here before any run; the same form as 8 December).** It must pass both:
+  1. Against version a: more held-out systems solved than a in at least 6 of the 9 lineages and, in all, at least 10%
+     of a's 64 misses, i.e. at least 213 of 270.
+  2. Against version d, on d's 40 systems: more than d's 14, i.e. at least 15.
+- **Also reported:** different answers per equation (b: 1.20); how often any island's answer is the true equation, and
+  how often any island tried it; CPU and clock time; tries per solve.
+- **Estimated cost:** 5,400 island searches. Version b's islands averaged 0.10 CPU hours each, so about 560 CPU hours,
+  up to about 1,100 if favouring lower-ranked terms makes searches longer. Judging takes about 3 CPU hours. That is
+  about 1 day on the free cores, but alongside the exam it would compete for CPU.

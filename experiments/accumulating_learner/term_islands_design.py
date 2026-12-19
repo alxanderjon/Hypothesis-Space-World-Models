@@ -25,51 +25,58 @@ def band(r):
     return next(f"{a}-{b}" if b < 10 ** 9 else f">{a - 1}" for a, b in BANDS if a <= r <= b)
 
 
-def main():
+def lineage_job(args):
+    """One lineage (arm, seed): the rank of every true term of its seed's q43r training equations at the empty equation."""
+    arm, s, missed = args
+    import warnings
+    warnings.filterwarnings("ignore")
+    import torch
+    torch.set_num_threads(1)
     import dream_g2 as DR
+    import fitter_g1 as FG
+    prior = LD.make_prior(ISL.spec_of(arm, s))
+    train = json.loads((LD.OUT / "gen" / f"{ISL.RUNG}-s{s}.json").read_text())["train"]
+    rows, mass = [], []
+    for r in train:
+        getattr(prior, "base", prior)._g0.clear()                # its cache is keyed by object id: one system at a time
+        ctx = SI.system_context(np.array(r["bursts"]), seed=s)
+        d = ctx["W"].shape[1]
+        idx = ctx["vocab"].index
+        for i in range(len(r["structure"])):
+            keys = ISL.truth_of(r, i)
+            if not all(k in idx for k in keys):
+                continue
+            se = SI.EquationSearchL1(i, ctx, 1, prior, FG.make_fitter(ctx, seed=s), np.random.default_rng([s, i]))
+            p = np.asarray(prior(se.root, se.ctx).p_add, dtype=float)       # the guidance at the empty equation (no try)
+            order = np.argsort(-p, kind="stable")
+            rank = np.empty(len(p), dtype=np.int64)
+            rank[order] = np.arange(1, len(p) + 1)
+            rows.append({"missed": (r["id"], arm, s, i) in missed, "ranks": [int(rank[idx[k]]) for k in keys],
+                         "kinds": [LD.piece_of(DR.role_key(k, i, d), d) for k in keys], "V": int(len(p))})
+            mass.append((float(p[order[:20]].sum() / p.sum()), float(p[order[:100]].sum() / p.sum())))
+    return rows, mass
+
+
+def main():
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
     missed = {(r["id"], arm, s, i) for r, arm, s, i in ISL.missed_training()}
-    priors, ctxs = {}, {}
-    out = {"missed": Counter(), "solved": Counter()}
-    term_band = {"missed": Counter(), "solved": Counter()}
-    kinds = {"missed": Counter(), "solved": Counter()}
-    mass = {"top 20": [], "top 100": []}
-    for s in LD.SEEDS:
-        train = json.loads((LD.OUT / "gen" / f"{ISL.RUNG}-s{s}.json").read_text())["train"]
-        for arm in ISL.ARMS:
-            spec = ISL.spec_of(arm, s)
-            prior = priors.setdefault((arm, s), LD.make_prior(spec))
-            for r in train:
-                ctx = ctxs.setdefault((r["id"], s), SI.system_context(np.array(r["bursts"]), seed=s))
-                d = ctx["W"].shape[1]
-                for i in range(len(r["structure"])):
-                    keys = ISL.truth_of(r, i)
-                    idx = ctx["vocab"].index
-                    if not all(k in idx for k in keys):
-                        continue
-                    import fitter_g1 as FG
-                    se = SI.EquationSearchL1(i, ctx, 1, prior, FG.make_fitter(ctx, seed=s), np.random.default_rng([s, i]))
-                    P = prior(se.root, se.ctx)                       # the guidance at the empty equation (no try made)
-                    p = np.asarray(P.p_add, dtype=float)
-                    order = np.argsort(-p, kind="stable")
-                    rank = np.empty(len(p), dtype=np.int64)
-                    rank[order] = np.arange(1, len(p) + 1)
-                    tr = [int(rank[idx[k]]) for k in keys]
-                    which = "missed" if (r["id"], arm, s, i) in missed else "solved"
-                    out[which][band(max(tr))] += 1
-                    for t, k in zip(tr, keys):
-                        term_band[which][band(t)] += 1
-                        kinds[which][NAMES[LD.piece_of(DR.role_key(k, i, d), d)]] += 1
-                    tot = p.sum()
-                    mass["top 20"].append(p[order[:20]].sum() / tot)
-                    mass["top 100"].append(p[order[:100]].sum() / tot)
+    jobs = [(arm, s, missed) for s in LD.SEEDS for arm in ISL.ARMS]
+    with ProcessPoolExecutor(len(jobs), mp_context=get_context("spawn")) as ex:
+        res = list(ex.map(lineage_job, jobs))
+    rows = [x for r_, _ in res for x in r_]
+    mass = [m for _, m_ in res for m in m_]
     for w in ("missed", "solved"):
-        n = sum(out[w].values())
-        print(f"{w} training equations: {n}; the worst-ranked true term's rank: {dict(sorted(out[w].items()))}")
-        print(f"   every true term's rank: {dict(sorted(term_band[w].items()))}")
-        print(f"   true terms by kind: {dict(kinds[w].most_common())}")
-    print(f"share of the guidance (adding a term, empty equation) held by the top 20 terms: median "
-          f"{np.median(mass['top 20']):.2f}; top 100: {np.median(mass['top 100']):.2f}; vocabulary size about "
-          f"{int(np.median([len(c['vocab'].keys) for c in ctxs.values()]))}")
+        sel = [x for x in rows if x["missed"] == (w == "missed")]
+        worst = Counter(band(max(x["ranks"])) for x in sel)
+        every = Counter(band(t) for x in sel for t in x["ranks"])
+        kinds = Counter(NAMES[k] for x in sel for k in x["kinds"])
+        print(f"{w} training equations: {len(sel)}; the worst-ranked true term's rank: {dict(sorted(worst.items()))}")
+        print(f"   every true term's rank: {dict(sorted(every.items()))}")
+        print(f"   true terms by kind: {dict(kinds.most_common())}")
+    print(f"share of the guidance for adding a term (empty equation) held by the top 20 terms: median "
+          f"{np.median([m[0] for m in mass]):.2f}; top 100: {np.median([m[1] for m in mass]):.2f}; vocabulary size about "
+          f"{int(np.median([x['V'] for x in rows]))}")
 
 
 if __name__ == "__main__":
