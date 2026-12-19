@@ -14541,3 +14541,22 @@ which was a proxy, and the strict re-climb replaced them.
 - **Estimated cost:** 5,400 island searches. Version b's islands averaged 0.10 CPU hours each, so about 560 CPU hours,
   up to about 1,100 if favouring lower-ranked terms makes searches longer. Judging takes about 3 CPU hours. That is
   about 1 day on the free cores, but alongside the exam it would compete for CPU.
+
+### 19 December 19:14 UTC: re-check of the cr verdicts (owner's item 2): blend holds, fresh network does not
+
+Searched with each lineage's passing-round guidance on 10 new held-out cr systems per seed. None was stopped by the time
+limit, and none was unjudgeable. Judged under the definition; the bar is 8 of 10.
+
+| Lineage | When it passed | New systems solved | |
+|---|---|---|---|
+| cr blend s1 | round 1, 8 of 10 | 10 of 10 | confirmed |
+| cr blend s2 | round 2, 8 (round 1: 6) | 9 of 10 | confirmed |
+| cr blend s3 | round 2, 8 (round 1: 7) | 10 of 10 | confirmed |
+| cr fresh network s2 | round 2, 10 (round 1: 6) | 9 of 10 | confirmed |
+| cr fresh network s3 | round 1, 8 of 10 | 7 of 10 | **not confirmed** |
+
+- **"Blend masters cr": holds** (3 of 3 seeds confirmed). Rung cr stays mastered by a learner arm under the new rule.
+- **"Fresh network masters cr": does not hold.** Only seed 2 confirms, and seed 1 never reached the bar. Seed 3's round-1
+  pass at exactly the bar (8) gives 7 on new systems.
+- The fresh network is the control arm, so this changes no rung's status. q43r's re-check follows (drawing its new held-out
+  systems started at 19:14).
