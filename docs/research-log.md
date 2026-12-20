@@ -14688,7 +14688,11 @@ had a full answer and were judged. The bar is 24 of 30.
 - Rung cr stays mastered by a learner arm (blend).
 - On q43r, the fresh network and the matched arm lose their mastery; other arms' q43r verdicts were not re-checked
   (owner: only these 4).
-- Every pass made exactly at the bar fell short on new systems: cr fresh s3 (8 then 7), q43r fresh s2 (24 then 21) and
-  q43r matched s3 (24 then 19). Two of these three were round-1 passes, which the re-check did not cover elsewhere.
-  Passes with room above the bar held (cr blend s1 at 8 gave 10; q43r matched s1 at 25 gave 26).
+- Of the 10 lineages re-checked, 8 had passed exactly at the bar. 4 of those 8 held: cr blend s1, s2 and s3 (8 each, then
+  10, 9, 10) and q43r fresh s3 (24, then 26). The other 4 fell short: cr fresh s3 (8, then 7), q43r fresh s1 (24, then
+  23), q43r fresh s2 (24, then 21) and q43r matched s3 (24, then 19). The 2 that passed above the bar both held (cr fresh
+  s2 at 10 gave 9; q43r matched s1 at 25 gave 26).
+- 3 of the 4 that fell short were round-1 passes. Round-1 passes of the other verdicts were not re-checked (owner: only
+  these 4), so a pass exactly at the bar in round 1 is not proof either. (Corrected the same hour: I first wrote that
+  every pass exactly at the bar fell short, which was wrong.)
 - The standing rule (confirmation on new systems) applies from now on.
