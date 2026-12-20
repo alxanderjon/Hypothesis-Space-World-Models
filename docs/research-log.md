@@ -14705,3 +14705,39 @@ workers). So the term-slice islands started at once with 30 workers, instead of 
   re-test). The new script guards the disk for both runs.
 - G2H_TIME_CAP is 72,000, checked on the running process.
 - Design and pass rule: as logged on 19 December, before any run. Outputs: g2h/islands/e.jsonl and e_judged.jsonl.
+
+### 20 December 07:4x UTC: the test spacing from data (owner's item 3; method logged 19 December before the run)
+
+**(a) Chance variation on test3** (retest_spacing.py). Each 30-task network re-searched the 40 test3 systems, with a
+different random stream and everything else the same. One answer per system was judged as in the exam. No search was
+stopped by the time limit.
+
+| Network at 30 tasks | Exam's test | Re-test | Difference |
+|---|---|---|---|
+| reactions, blend s3 | 24 of 40 | 29 | +5 |
+| reactions, network alone s1 | 26 | 24 | -2 |
+| flows, blend s2 | 23 | 29 | +6 |
+| flows, network alone s2 | 19 | 18 | -1 |
+
+- **d (standard deviation of the difference between two tests of the same network): 4.06 systems.** One test's standard
+  deviation is 2.87.
+- This is larger than the supporting estimate from the islands test (1.05 for one test on 30 q43r systems).
+- With 4 networks it is a rough estimate. The method said the test3 re-test decides.
+
+**(b) Gain per training system** (exam, 10 to 30 tasks; logged 19 December): learner arms' median +0.375 per training
+system.
+
+**The spacing (the logged rule):** the smallest multiple of 10 for which 0.375 x k > 4.06.
+- k = 10 gives 3.75, which is not enough. **k = 20 gives 7.5: test after every 20 training systems.**
+- The stricter rule (twice d, 8.12) would give k = 30.
+- For the fresh network (median gain +0.075), 20 systems give 1.5, within chance. Its tests will be read with that in
+  mind.
+
+**What it means for the continued exam (with spacing 20).**
+- Training stays every 10 systems, and the tests come at 50, 70, 90, ... training systems.
+- Stopping after three tests without a new best means at least 60 more training systems (6 rounds) per lineage. A lineage
+  that keeps improving runs longer, and the field's 100 tasks last to 90 or 100.
+- Cost estimate: about 1,300 CPU hours per round for all 24 lineages (tests now every other round), so at least about
+  8,000 CPU hours, about 10 days on the cores free today; more if lineages keep improving. Plus confirmation tests and
+  the forgetting test.
+- Sent to the owner before launching. The launch waits for the owner's approval and for the term-slice islands to finish.
