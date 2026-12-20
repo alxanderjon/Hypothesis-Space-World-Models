@@ -14706,7 +14706,7 @@ workers). So the term-slice islands started at once with 30 workers, instead of 
 - G2H_TIME_CAP is 72,000, checked on the running process.
 - Design and pass rule: as logged on 19 December, before any run. Outputs: g2h/islands/e.jsonl and e_judged.jsonl.
 
-### 20 December 07:4x UTC: the test spacing from data (owner's item 3; method logged 19 December before the run)
+### 20 December 07:10 UTC: the test spacing from data (owner's item 3; method logged 19 December before the run)
 
 **(a) Chance variation on test3** (retest_spacing.py). Each 30-task network re-searched the 40 test3 systems, with a
 different random stream and everything else the same. One answer per system was judged as in the exam. No search was
