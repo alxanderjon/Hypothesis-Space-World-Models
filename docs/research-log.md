@@ -14772,3 +14772,9 @@ The owner's message, verbatim:
   stopped at 90 and network alone at 110, in the other both at 70, and the reference arms tried to run ahead. They never
   started a round before a learner of their group, and stopped exactly at 110 and 70. It passed in 3 of 3 runs.
 - **Launch:** when the term-slice islands finish (`SPACING=20 exam_cont_run.sh`).
+- **Quick check of the continued exam with the new stopping rule** (20 December 09:44 UTC; tiny smoke budgets, own folder).
+  - One learner arm and one reference arm ran together. The reference arm (fresh network) started its round only because
+    the learner arm had already reached it. With nothing solved, it skipped training, as in the exam, and had no test at
+    12 training systems (tests every 20).
+  - A third problem was found and fixed: a lineage with no own examples (nothing solved in the exam) now starts with none
+    instead of stopping. All 24 real exam lineages have their examples file, so only the smoke copy was affected.

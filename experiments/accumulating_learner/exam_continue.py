@@ -135,7 +135,10 @@ class ContinueLineage(XM.ExamLineage):
         for f in st["record_files"]:
             self.add_records(f)
         if not self.examples_path.exists():
-            shutil.copy(self.src / "examples.pkl", self.examples_path)
+            if (self.src / "examples.pkl").exists():
+                shutil.copy(self.src / "examples.pkl", self.examples_path)
+            else:                                                # nothing solved yet in the exam: no own examples
+                self.examples_path.write_bytes(pickle.dumps({}))
         base = XM.base_examples(self.arm, self.seed) if self.arm != "fresh" else {}
         self.examples = XM.Examples(pickle.loads(self.examples_path.read_bytes()), base)
         cp = CONT / "canon" / f"{self.arm}-s{self.seed}.pkl"           # canonical forms of solved equations, kept
