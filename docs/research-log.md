@@ -14741,3 +14741,34 @@ system.
   8,000 CPU hours, about 10 days on the cores free today; more if lineages keep improving. Plus confirmation tests and
   the forgetting test.
 - Sent to the owner before launching. The launch waits for the owner's approval and for the term-slice islands to finish.
+
+### Owner, 20 December: test spacing approved; who decides when to stop (recorded before the launch)
+
+The owner's message, verbatim:
+
+> Approved: test every 20 training systems; training stays after every 10. Launch the exam when the term-slice islands
+> finish.
+> One change to stopping: only the learner arms (blend and network alone) decide when to stop, by the rule as logged
+> (three tests in a row with no new best). The fresh network and the made-up control run the same number of training
+> systems as the learner arms of their field and seed, on the same test schedule, and stop when the last learner arm of
+> that field and seed stops. Every arm is then compared at the same amount of experience. The goal is to see whether the
+> learner can learn the new fields; the reference arms only need to cover the same range.
+> Record this in the log before launching.
+
+**The continued exam's rules, as launched:**
+- **Training:** every 10 new training systems, the same schedule for every arm.
+- **Testing:** test3 at 50, 70, 90, ... training systems (every 20, from the 30-task test).
+- **Stopping, learner arms (blend, network alone):** each stops after three tests in a row with no new best. A new best
+  means more test3 systems solved than at any earlier test, counting the exam's tests at 10 and 30 tasks, from the judged
+  results.
+- **Stopping, reference arms (fresh network, made-up control):** they follow the learner arms of their field and seed.
+  - A reference arm starts the round that brings it to n training systems only once a learner arm of its field and seed
+    has started that round, so it never runs past the learners.
+  - Once both learner arms have stopped, the reference arms run up to the later stopping point and stop there.
+  - Every arm of a field and seed therefore ends at the same experience, tested at the same points.
+- **The bar:** 32 of 40 on test3, confirmed on a new confirmation set the lineage has not seen (A, B, C, ...). It applies
+  to every arm and does not stop anyone.
+- **Built and checked** (`exam_continue.GroupGate`; `gate_test.py`, simulated lineages, no search): in one group blend
+  stopped at 90 and network alone at 110, in the other both at 70, and the reference arms tried to run ahead. They never
+  started a round before a learner of their group, and stopped exactly at 110 and 70. It passed in 3 of 3 runs.
+- **Launch:** when the term-slice islands finish (`SPACING=20 exam_cont_run.sh`).

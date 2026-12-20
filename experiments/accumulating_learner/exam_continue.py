@@ -224,6 +224,17 @@ class ContinueLineage(XM.ExamLineage):
             if lo + 10 > len(tasks):
                 self.more_tasks()
                 tasks = self.all_tasks()
+            if self.arm in LEARNER_ARMS:
+                GATE.learner_started(self.field, self.seed, self.arm, lo + 10)
+            else:                                                # owner, 20 Dec: the reference arms follow the learners
+                go = GATE.reference_next(self.field, self.seed, lo + 10)
+                if go != "go":
+                    self.rec["stopped"] = (f"the last learner arm of {self.field} s{self.seed} stopped at {go[1]} training "
+                                           f"systems; this reference arm ran the same")
+                    self.rec["stopped_at"] = lo
+                    self.save()
+                    log(f"exam_cont {self.field} {self.name}: STOPPED: {self.rec['stopped']}")
+                    return
             rnd += 1
             t_round = time.time()
             batch = tasks[lo:lo + 10]
@@ -275,9 +286,11 @@ class ContinueLineage(XM.ExamLineage):
                 f"{rec['wake_solved']} of {rec['wake']}; Reanalyse {len(pool_)} re-searched, {new_eq} equations newly solved"
                 + (f"; test3 {rec['test_solved']} of {XM.N_TEST}{' (new best)' if rec['new_best'] else ''}; tests without a new "
                    f"best {rec['tests_without_new_best']}" if "test_solved" in rec else "; no test this round"))
-            if rec.get("tests_without_new_best", 0) >= MAX_SINCE:
+            if self.arm in LEARNER_ARMS and rec.get("tests_without_new_best", 0) >= MAX_SINCE:
                 self.rec["stopped"] = f"three tests in a row without a new best (at {n_tasks} training systems)"
+                self.rec["stopped_at"] = n_tasks
                 self.save()
+                GATE.learner_stopped(self.field, self.seed, self.arm, n_tasks)
                 log(f"exam_cont {self.field} {self.name}: STOPPED: {self.rec['stopped']}")
                 return
             if QUICK:
@@ -286,6 +299,57 @@ class ContinueLineage(XM.ExamLineage):
 
 def cpu_of(res):
     return sum((e.get("cpu_seconds") or 0) for y in res for e in y.get("equations", [])) / 3600
+
+
+LEARNER_ARMS, REFERENCE_ARMS = ("blend", "net"), ("ctrl", "fresh")
+
+
+class GroupGate:
+    """Owner, 20 Dec 2026: only the learner arms (blend, network alone) decide when to stop, by the logged rule. The fresh
+    network and the made-up control of the same field and seed run the same training systems, on the same test schedule,
+    and stop when the last learner arm of that field and seed stops, so every arm is compared at the same experience. A
+    reference arm starts the round that brings it to n training systems only once a learner arm of its field and seed has
+    started that round (so it never runs past the learners), or, once both learner arms have stopped, if n is at most the
+    later stopping point."""
+
+    def __init__(self):
+        self.cv = threading.Condition()
+        self.reached, self.stopped = {}, {}
+
+    def load(self, field, seed, arm, rec):
+        """Resume: a learner arm's progress from its saved record."""
+        with self.cv:
+            n = max([XM.POINTS[-1]] + [x["tasks"] for x in rec.get("rounds", [])])
+            self.reached.setdefault((field, seed), {})[arm] = n
+            if rec.get("stopped_at") is not None:
+                self.stopped.setdefault((field, seed), {})[arm] = int(rec["stopped_at"])
+            self.cv.notify_all()
+
+    def learner_started(self, field, seed, arm, n):
+        with self.cv:
+            d = self.reached.setdefault((field, seed), {})
+            d[arm] = max(n, d.get(arm, 0))
+            self.cv.notify_all()
+
+    def learner_stopped(self, field, seed, arm, n):
+        with self.cv:
+            self.stopped.setdefault((field, seed), {})[arm] = n
+            self.cv.notify_all()
+
+    def reference_next(self, field, seed, n, poll=300):
+        """'go' or ('stop', the later learner's stopping point); waits until one of them is decided."""
+        with self.cv:
+            while True:
+                r, st = self.reached.get((field, seed), {}), self.stopped.get((field, seed), {})
+                if any(v >= n for v in r.values()):
+                    return "go"
+                if all(a in st for a in LEARNER_ARMS):
+                    last = max(st[a] for a in LEARNER_ARMS)
+                    return "go" if n <= last else ("stop", last)
+                self.cv.wait(timeout=poll)
+
+
+GATE = GroupGate()
 
 
 def report():
@@ -320,9 +384,13 @@ def main():
             f"{XM.WAKE}, test {XM.TEST}, Reanalyse {XM.REANALYSE}; time limit {LD.C.TIME_CAP:.0f} CPU-s per system; workers {workers}")
         with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
             if step == "quick":
-                lins = [ContinueLineage(os.environ.get("QUICK_ARM", "net"), 1, "reactions_L1", pool, gpus)]
+                lins = [ContinueLineage(a, 1, "reactions_L1", pool, gpus) for a in os.environ.get("QUICK_ARMS", "net").split(",")]
             else:
                 lins = [ContinueLineage(arm, s, f, pool, gpus) for f in XM.FIELDS for s in XM.SEEDS for arm in XM.ARMS]
+            for x in lins:                                       # resume: the learner arms' progress, for the gate
+                rp = CONT / x.field / f"{x.name}.json"
+                if x.arm in LEARNER_ARMS and rp.exists():
+                    GATE.load(x.field, x.seed, x.arm, json.loads(rp.read_text()))
             threads = [threading.Thread(target=x.run_continue, name=f"{x.field}-{x.name}") for x in lins]
             for t in threads:
                 t.start()
