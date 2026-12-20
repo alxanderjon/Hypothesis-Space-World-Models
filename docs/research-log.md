@@ -14696,3 +14696,12 @@ had a full answer and were judged. The bar is 24 of 30.
   these 4), so a pass exactly at the bar in round 1 is not proof either. (Corrected the same hour: I first wrote that
   every pass exactly at the bar fell short, which was wrong.)
 - The standing rule (confirmation on new systems) applies from now on.
+
+### 20 December 04:00 UTC: the term-slice islands started (owner's item 2)
+
+The re-check ended at 03:51 and freed its cores. The spacing re-test still has 1 of its 4 networks to search (16
+workers). So the term-slice islands started at once with 30 workers, instead of waiting for the re-test to end.
+- term_run2.sh replaces chain2_run.sh's waiting part (chain2 was stopped by its process numbers; it had only started the
+  re-test). The new script guards the disk for both runs.
+- G2H_TIME_CAP is 72,000, checked on the running process.
+- Design and pass rule: as logged on 19 December, before any run. Outputs: g2h/islands/e.jsonl and e_judged.jsonl.
