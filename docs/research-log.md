@@ -14663,3 +14663,32 @@ chain_run.sh (my own process, by its number) before it had started anything. In 
 
 Nothing else changes: the islands still run before the continued exam, and the re-test's method is the one logged
 above.
+
+### 20 December 03:51 UTC: re-check of past mastery verdicts done: 1 of the 4 holds
+
+q43r: 30 new held-out systems per seed. Drawing and vetting took 4.5 h (169 draws: 66 rejected by the generator, 11
+unjudgeable). Searched with each lineage's passing-round guidance, with no search stopped by the time limit; 81 systems
+had a full answer and were judged. The bar is 24 of 30.
+
+| Lineage | When it passed | New systems solved | |
+|---|---|---|---|
+| q43r fresh network s1 | round 2, 24 (round 1: 21) | 23 of 30 | not confirmed |
+| q43r fresh network s2 | round 1, 24 | 21 of 30 | not confirmed |
+| q43r fresh network s3 | round 2, 24 (round 1: 20) | 26 of 30 | confirmed |
+| q43r matched s1 | round 2, 25 (round 1: 23) | 26 of 30 | confirmed |
+| q43r matched s3 | round 1, 24 | 19 of 30 | not confirmed |
+
+**The four verdicts (rule logged 19 December before the run):**
+- cr blend: **holds** (3 of 3 seeds confirmed).
+- cr fresh network: **does not hold** (1 confirmed).
+- q43r fresh network: **does not hold** (1 confirmed).
+- q43r matched: **does not hold** (1 confirmed; seed 2 never reached the bar).
+
+**What it means.**
+- Rung cr stays mastered by a learner arm (blend).
+- On q43r, the fresh network and the matched arm lose their mastery; other arms' q43r verdicts were not re-checked
+  (owner: only these 4).
+- Every pass made exactly at the bar fell short on new systems: cr fresh s3 (8 then 7), q43r fresh s2 (24 then 21) and
+  q43r matched s3 (24 then 19). Two of these three were round-1 passes, which the re-check did not cover elsewhere.
+  Passes with room above the bar held (cr blend s1 at 8 gave 10; q43r matched s1 at 25 gave 26).
+- The standing rule (confirmation on new systems) applies from now on.
