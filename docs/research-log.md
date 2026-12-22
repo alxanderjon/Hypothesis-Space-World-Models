@@ -14778,3 +14778,47 @@ The owner's message, verbatim:
     12 training systems (tests every 20).
   - A third problem was found and fixed: a lineage with no own examples (nothing solved in the exam) now starts with none
     instead of stopping. All 24 real exam lineages have their examples file, so only the smoke copy was affected.
+
+### 22 December 01:45 UTC: islands that favour different terms: done; the pass rule fails (owner's item 2)
+
+**What was measured** (`term_islands.py`; design and pass rule logged 19 December before any run). Each equation had 5
+islands, each favouring one slice of the network's ranking (ranks 1-20, 21-40, 41-60, 61-80, 81-100; at least half the
+chance to be added, nothing banned). 3,000 tries per island; one answer per system, chosen from the data by the fair
+rule and judged once under the definition. 5,400 island searches, none stopped by the time limit; no system unjudgeable.
+
+**Results:**
+- **Systems solved: 217 of 270** (version a: 206; for reference b 218 and c 219, fair).
+  - Per lineage, a -> term islands: blend 24->25, 25->24, 23->23; matched 24->25, 22->23, 20->26; network alone 23->24,
+    25->24, 20->23.
+  - More in 6 lineages, fewer in 2. 17 systems were solved only by the term islands and 6 only by a (sign test
+    p = 0.035).
+- **Rule 1 (more than a in at least 6 of 9 lineages, and at least 213 of 270): passes** (6 lineages; 217).
+- **Rule 2 (at least 15 of version d's 40 systems): fails.** Term islands 8, version d 14. 2 systems were solved only by
+  the term islands and 8 only by d. (Fair scores on those 40: b 11, c 13.)
+- **Overall: fails.** No confirmation on new q43r systems is needed (owner: only if it passes).
+
+**Also reported (owner):**
+- **Variety:** different answers per equation averaged 1.53 (version b: 1.20). The counts were 0: 26 equations, 1: 623,
+  2: 305, 3: 95, 4: 18, 5: 13.
+- **The true equation:** some island's answer was the true equation in 934 of 1,080 equations (b: 883), and some island
+  tried it in 1,024 (b: 1,013).
+- **Did the islands explore their slices?** Slices 21-100 started with 0.1-0.7% of the network's weight. 40-45% of the
+  structures those islands tried contained a slice term (island 1, ranks 1-20: 76%).
+- **The data-only choice:** 208 systems had more than one candidate (b: 140). The true combination was among the
+  candidates in 147 systems, and the choice missed it in 6 (b: 4 of 122). So the choice cost little. Most solved systems
+  were solved with answers that differ in form from the true equation but pass the check.
+- **CPU and clock:** 1,225 CPU hours (b: 585). With the islands side by side, the slowest island's CPU per equation summed
+  to 391 h (a 137, b 157). Clock time with the islands side by side, summed over the equations, was 418 h. The run took
+  45.7 h of wall time on 30 workers, 20 December 04:00 to 22 December 01:45.
+
+**What it means, in plain terms.**
+- Favouring different slices of the network's ranking made the islands more varied (1.53 answers per equation against
+  1.20), and they found the true equation a little more often.
+- But it solved no more systems than plain islands (217 against 218), and it did worse than one long search on the
+  hardest systems (8 against 14).
+- On the systems where one search never even tried the true structure, spending the tries in one longer search still
+  works better than spreading them over 5 islands of 3,000 tries, even when those islands look in different places.
+- Islands of either kind are not adopted (rule as logged). The continued exam keeps its current search (owner).
+
+**The continued exam launched automatically at 01:45:35 UTC** (`SPACING=20 exam_cont_run.sh`; W=24, practice pools 3 x
+8, G2H_TIME_CAP=72000). The confirmation sets come first, then the 24 lineages.
