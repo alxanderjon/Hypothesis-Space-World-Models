@@ -14839,3 +14839,31 @@ stays bounded for at least one time constant).
 - **Asked the owner:** keep the flows confirmation sets as they are (today's rule), or draw them like test3 (keeping
   systems that blow up from some starts, judged with test3's retroactive rule), so that a confirmation tests the same
   kind of system as test3.
+
+### 22 December 15:10 UTC: the continued exam's pace; a side effect of the practice-queue fix (proposal to the owner)
+
+**Status.** The run is healthy: no errors, no anomaly, no search stopped by the time limit, memory and disks fine. All 24
+lineages finished searching their first 10 new training systems by 12:37 UTC (the shared 24-worker search pool took
+about 10 hours, with another user's jobs on most of the machine). All 24 are now in the practice step.
+
+**The side effect (found while checking).** The queue fix of 17 December hands a practice slot to the longest-waiting
+lineage after every 100 practice problems, and a lineage that gives up its slot goes to the back of the queue.
+- With 24 lineages queued for 3 slots, they take turns, 100 problems each. All 24 batches of 1,000 therefore finish at
+  about the same time: about 33 hours after the first began, near 22:00 UTC on 23 December. Each 100 takes 20-30 minutes
+  on 8 workers.
+- Meanwhile the 24 search workers sit idle.
+- Afterwards all 24 trainings queue for the free GPUs (about 4-5) at the same time, and then all their re-searches and
+  tests queue for the search pool together.
+- Before the fix, a lineage kept its slot for its whole batch. Batches then finished one after another, and finished
+  lineages trained, re-searched and tested while others were still practising.
+- Rough effect: about 2.5-3 days per round instead of about 1.5-2, so at least 6 rounds take about 16 days instead of
+  about 10.
+
+**Proposal (needs the owner's decision; nothing is changed while the run imports the code).**
+- (a) Serve each lineage's whole practice batch in waiting order: a lineage keeps its slot for its 1,000 problems, and
+  the next lineage in the queue gets it after. Nothing re-takes a slot out of turn, which was the exam's original
+  problem.
+- (b) Raise the practice slots from 3 to 5. The search workers are idle during practice, so the cores are there.
+- Both need the exam's process restarted. Lineages resume from their saved steps, but the practice problems built so far
+  in this round are lost: about 2.5 hours on 3 pools, about 60 CPU hours.
+- The alternative is to keep the current setup: slower, but nothing is lost.
