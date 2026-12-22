@@ -142,7 +142,8 @@ class FifoSemaphore:
     """A counting semaphore that serves waiting threads in the order they started waiting (owner, 17 Dec 2026). A released
     slot is handed straight to the longest-waiting thread, so the thread that released it cannot take it back first.
     threading.Semaphore allows that: in the exam one lineage kept a practice slot for its whole 1,000-problem batch
-    (released and re-taken every 100 problems) while others waited 25-45 h."""
+    (released and re-taken every 100 problems) while others waited 25-45 h. Since 22 Dec (owner) dream_map holds a slot
+    for a whole batch, taken once in waiting order."""
 
     def __init__(self, value):
         from collections import deque
@@ -212,14 +213,22 @@ def shared_teacher(rung, rnd, allowed, terms, d, n, new=None, max_k=None):
 
 
 def dream_map(jobs, what):
-    """rung_dream_job over jobs in fresh pools of DREAM_WORKERS, replaced every DREAM_CHUNK jobs; checks the yield."""
+    """rung_dream_job over jobs in fresh pools of DREAM_WORKERS, replaced every DREAM_CHUNK jobs; checks the yield.
+    Owner, 22 Dec 2026: a batch keeps its practice slot from its first problem to its last (the pool is still replaced
+    every DREAM_CHUNK problems); batches waiting for a slot are served in the order they started waiting. (17-22 Dec the
+    slot was handed on after every DREAM_CHUNK problems, so all waiting batches advanced together and finished together.)"""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
     out = []
-    for c in range(0, len(jobs), DREAM_CHUNK):
-        with _DREAM_SEM:
+    t_wait = time.time()
+    with _DREAM_SEM:
+        t0 = time.time()
+        for c in range(0, len(jobs), DREAM_CHUNK):
             with ProcessPoolExecutor(DREAM_WORKERS, mp_context=get_context("spawn")) as ex:
                 out += list(ex.map(rung_dream_job, jobs[c:c + DREAM_CHUNK]))
+    if jobs:
+        log(f"{what}: practice slot after {(t0 - t_wait) / 3600:.2f} h of waiting; {len(jobs)} problems in "
+            f"{(time.time() - t0) / 3600:.2f} h on {DREAM_WORKERS} workers")
     n_ex = sum(len(x) for x in out)
     if jobs and n_ex < MIN_EXAMPLES_PER_DREAM * len(jobs):
         raise RuntimeError(f"{what}: {n_ex} examples from {len(jobs)} dreams ({sum(bool(x) for x in out)} with examples): broken dream batch")

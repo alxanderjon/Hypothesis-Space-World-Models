@@ -14867,3 +14867,155 @@ lineage after every 100 practice problems, and a lineage that gives up its slot 
 - Both need the exam's process restarted. Lineages resume from their saved steps, but the practice problems built so far
   in this round are lost: about 2.5 hours on 3 pools, about 60 CPU hours.
 - The alternative is to keep the current setup: slower, but nothing is lost.
+
+### Owner, 22 December (evening): restart with whole-batch practice slots; flows tested on set A
+
+*"Decisions (record them in the log):*
+
+*1. Restart approved. Change the practice slots so that each lineage keeps its slot for its whole batch of 1,000
+problems, still served strictly in the order lineages started waiting, and use 5 slots instead of 3. Before restarting,
+confirm from the memory log that 5 slots fit with a safe margin; if they don't, use as many as fit. Resume every lineage
+from its saved steps.*
+
+*2. Flows test set: replace test3's flows part with a set of 40 flows systems that all stay bounded, following today's
+rule, so every test follows the same definition and no exception is needed. Use confirmation set A, which was drawn that
+way and has never been used. Reaction networks keep test3, since all of its systems already stay bounded.*
+- *Re-test every flows lineage's 30-task network on the new set. That score is the new starting point of its learning
+  curve, and the stopping rule's "new best" counts from it. Keep the test3 flows scores in the log as history.*
+- *Flows confirmation sets: bounded-only and never seen before: set B first, then newly drawn sets as needed.*
+- *Report only, change nothing: how many of the unused flows training systems blow up from some starting states. They
+  were drawn before the 23 November rule.*
+
+*Report in plain language once the exam is running again, with the new round timing."*
+
+### 22 December 21:20 UTC: the restart: memory check, what changed, the flows starting point (written before the launch)
+
+**Memory check for 5 practice slots: they fit, with a safe margin.**
+- **The exam's memory log** (12-17 December, 3,631 samples every 2 minutes): other users' processes peaked at 97 GB, and
+  95% of the time stayed under 52 GB. The machine's available memory never fell below 62 GB.
+- **The continued exam, measured just before the stop:** 46 GB in all, with 87 GB available:
+  - the main process 11 GB;
+  - 24 search workers 16 GB;
+  - 3 practice pools about 15 GB, so about 5 GB per pool of 8 workers.
+- **Two more pools** add about 10 GB.
+- **Margin:** if other users reached their recorded peak at the same time, about 30-40 GB would stay available, less
+  whatever the main process grows. In the exam it grew about 10 GB over 1.5 days. The warning line is 15 GB.
+- **The memory log** stopped with the exam on 17 December. It runs again from this restart
+  (`exam_cont_memlog.py`, g2h/exam_cont/memory.jsonl, every 2 minutes).
+
+**The stop.** At 20:42:49 UTC I stopped the continued exam's process group (pgid 41697): 50 processes, all mine. None
+was left behind, and no training was running.
+- **Practice lost:** all 24 lineages had searched their round-3 systems and were practising. Practice problems are kept
+  only once a whole batch is finished, so everything built since 12:37 UTC is lost: about 8 hours on 3 pools of 8
+  workers, about 190 CPU hours. That is more than the 60 CPU hours estimated at 15:10, because time passed before the
+  decision.
+- **What is kept:** each lineage's searched training systems (r3_wake.json) and its examples. The practice batch is
+  rebuilt from the same seeds.
+
+**What changed (the owner's three changes; then two fixes that change no result so far).**
+1. **Practice slots.**
+   - A lineage keeps its slot from the first to the last of its 1,000 problems.
+   - Lineages waiting for a slot are served strictly in the order they started waiting.
+   - There are 5 slots of 8 workers (before: 3). The workers are still replaced every 100 problems: the memory-map
+     limit found on 17 November.
+   - Each batch now logs how long it waited for its slot and how long it took.
+   - Test (`fifo_batch_test.py`, the real code with stand-in problems; 3 of 3 runs pass): with 2 slots and 6
+     lineages, never more than 2 batches were in progress, batches started in waiting order, and each lineage got its
+     own results back. The old code, run the same way, had up to 5 batches in progress at once.
+2. **Flows test set.**
+   - Flows is tested on confirmation set A: 40 flows systems that all stay bounded, judged with the horizon as written.
+     Reaction networks keep test3, judged exactly as before.
+   - Every 20 training systems, as before.
+   - Flows confirmation sets: B first, then C, D and so on, newly drawn (bounded only, fresh against every saved set).
+     Reaction networks: A, B, C and so on, as before.
+3. **Flows starting point (the stopping rule as it now reads for flows).**
+   - Before its first new round, every flows lineage (all 4 arms, 3 seeds) re-tests the exam's 30-task network on set
+     A. For the blend and the made-up control this includes their library at 30 tasks.
+   - The re-test uses the test's own budget: 3,000 tries per equation, cap 600, one answer per system (the search's),
+     judged with the horizon as written.
+   - That score is the first point of the lineage's learning curve, at 30 training systems. "New best" counts from it.
+   - A flows learner arm stops after three tests in a row that do not beat its best so far, counting from this score.
+   - If a starting score reaches 32 of 40, it is confirmed on set B straight away (the mastery rule).
+   - The test3 flows scores at 10 and 30 tasks stay in each lineage's record (test3_history) and in this log as
+     history. They no longer count for stopping.
+   - Reaction networks are unchanged: their best still counts from the exam's test3 scores at 10 and 30 tasks.
+   - The reference arms still follow their field and seed's learners (owner, 20 December).
+
+**Fixes (they change no result so far).**
+- **The judging switch.** Confirmation judging uses the horizon as written; test3 uses the retroactive rule. Before
+  this fix, a worker that had judged a confirmation set would have judged later test3 systems with the horizon as
+  written. Each confirmation judging now restores the worker's setting.
+  - No confirmation and no test has been judged since the continued exam began, so no result was affected.
+  - Reaction networks' test3 systems all stay bounded, and flows is now on set A, so the two rules would give the same
+    verdicts anyway.
+- **Freshness of reaction networks' confirmation set A.**
+  - The 19 December quick check drew its 2-system set with the same generator seeds as the real set A. The real draw's
+    freshness check did not read the quick check's folder, so draws 0 and 1 of set A were the quick check's 2 systems.
+  - Only the quick check's throwaway lineage (the smoke exam's network, 50 tries) searched them. No real lineage has
+    seen them, and set A has not been used.
+  - They are replaced by the next 2 draws in line (draws 40 and 41). Both were accepted, fresh, bounded from all 20
+    starts and judgeable. This is exactly the set the draw would have kept had it read the quick folder. Set A is now
+    draws 2-41; the old file is in g2h/exam_cont/confirm_replaced/.
+  - From now on, quick checks draw with their own seeds, and every draw checks freshness against the quick checks'
+    sets too. The 19 December quick folder is kept as exam_cont_quick_19dec.
+
+**Quick check (`exam_cont_check.py`; 14 minutes; tiny search budget; no training; its own folder): passed.**
+1. **Flows start.** The flows network-alone seed-1 lineage, from the exam's real 30-task state:
+   - its record starts with no test and keeps the exam's test3 scores (3 and 6) as history;
+   - its prior is the exam's 30-task network;
+   - its starting score was taken on set A (2-system quick sets drawn with quick seeds) and recorded at 30;
+   - its first confirmation went to set B.
+2. **Second confirmation.** It went to a newly drawn set C, never A.
+3. **A test round on set A.** It counted the tests since the last best correctly.
+4. **Judging.** The true structure of a set-A system passes the judging with the horizon as written, and the worker's
+   setting is restored afterwards.
+5. **Reaction networks.** They keep test3 (40 systems) and the exam's scores (19 and 26 for this lineage), and their
+   next confirmation set is A.
+6. **Freshness.** The quick sets overlap no saved set.
+
+The gate test and the waiting-order test of 17 December still pass.
+
+**Relaunched at 21:02:41 UTC.**
+- **Launch:** `SPACING=20 W=24 LADDER_DREAM_POOLS=5 exam_cont_run.sh`, pid 729004, under the 2 GB disk guard.
+- **Workers:** 24 search workers and 5 practice pools of 8.
+- **Resume:** every lineage resumed from its saved steps. The round-3 searches were read back, not redone.
+- **Reaction networks:** queued for the practice slots straight away.
+- **Flows:** the 12 lineages search set A first (their starting scores), then queue for practice.
+- **Memory log:** running (pid 732496). At 21:25: 92 GB available; the exam's 67 processes use 45 GB.
+
+**Report only (owner): how many flows training systems blow up from some starting states** (`flows_train_bounded.py`,
+nothing changed).
+- **Method:** each training system was checked the way new held-out sets are vetted: the true system integrated from
+  the 20 test starts it would be judged from, over 10 time constants.
+- **Still unused by every seed: 24 systems, 14 of them blow up from some starts** (10 stay bounded from all 20).
+- **Still to come for each seed** (positions 41-100 of its own order, the systems its lineages will train on next):
+
+  | Seed | Systems | Blow up from some starts |
+  |---|---|---|
+  | 1 | 60 | 38 |
+  | 2 | 60 | 39 |
+  | 3 | 60 | 35 |
+
+- **Already used by some seed:** 76 systems, 49 of them blow up.
+- **All 100 flows training systems:** 63 blow up from some starts, and 37 stay bounded from all 20, all of them judgeable.
+- **For comparison:** 70% of the new flows draws were dropped for set A.
+- So about two thirds of the flows systems the learners train on are of a kind the new test set does not contain.
+  Training on them is not judged by the rollout check (training uses the recordings only), so nothing changes; reported
+  as asked.
+
+**Round timing (estimate; to be checked against the practice-slot times the run now logs).**
+- **CPU per round, measured for 24 lineages:**
+  - searching 10 new training systems: about 210 CPU hours;
+  - practice: about 750 CPU hours (24 batches of about 31);
+  - Reanalyse: about 210 CPU hours;
+  - a test, every other round: about 830 CPU hours (the exam's 30-task test).
+- **This round also has the flows re-test:** about 480 CPU hours, as much as one flows test.
+- **The CPU we get:** with 64 of our workers busy and other users' jobs on about 18 cores, we get about 37 of the 48
+  cores.
+- **Estimate:**
+  - about 31 hours for a round without a test, about 54 hours for one with a test, so about 3.5 days per 20 training
+    systems;
+  - this round, about 39 more hours;
+  - before the restart: about 2.5-3 days per round.
+- **The practice slots are no longer what limits the pace; the machine's cores are.** Before, the search workers sat
+  idle during practice. Now finished lineages search while others practise.
