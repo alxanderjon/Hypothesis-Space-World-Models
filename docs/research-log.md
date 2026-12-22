@@ -14822,3 +14822,20 @@ rule and judged once under the definition. 5,400 island searches, none stopped b
 
 **The continued exam launched automatically at 01:45:35 UTC** (`SPACING=20 exam_cont_run.sh`; W=24, practice pools 3 x
 8, G2H_TIME_CAP=72000). The confirmation sets come first, then the 24 lineages.
+
+### 22 December 02:15 UTC: the flows confirmation sets differ from test3 (a caveat for the owner)
+
+The confirmation sets follow today's rules for new held-out sets. The true system must stay bounded from all 20 test
+starting states over the horizon, and its reference must be judgeable. test3 was drawn before 23 November and kept
+systems that blow up from some starts, judging them with the retroactive rule (each start counts while the true system
+stays bounded for at least one time constant).
+- **Reactions:** all 38 test3 systems seen in the exam's judging stay bounded from all starts. Confirmation sets A and B
+  drew 50 systems each, all bounded and judgeable.
+- **Flows:** only 6 of the 37 test3 systems seen in the exam's judging stay bounded from all starts. For confirmation set
+  A, 133 systems were drawn and 93 (70%) dropped as unbounded or unjudgeable before 40 bounded ones were kept.
+- **So for flows, a confirmation tests a different kind of system than test3** (only the about 30% that stay bounded).
+  Whether those are easier or harder for the learner is not known. No flows lineage is near the bar yet (best 28 of 40
+  at 30 tasks), so nothing depends on it now.
+- **Asked the owner:** keep the flows confirmation sets as they are (today's rule), or draw them like test3 (keeping
+  systems that blow up from some starts, judged with test3's retroactive rule), so that a confirmation tests the same
+  kind of system as test3.
