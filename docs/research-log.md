@@ -15019,3 +15019,34 @@ nothing changed).
   - before the restart: about 2.5-3 days per round.
 - **The practice slots are no longer what limits the pace; the machine's cores are.** Before, the search workers sat
   idle during practice. Now finished lineages search while others practise.
+
+### 23 December 09:10 UTC: first practice timings after the restart; round 3 timing revised
+
+- **Health:** no errors, anomalies or paused searches.
+- **Memory:** available memory has stayed between 60 and 95 GB.
+- **Load:** the machine is heavily loaded, about 90 runnable processes on 48 cores (our 64 plus other users' jobs).
+- **Practice batches (1,000 problems on 8 workers):** each of the five lineages that took the slots at the restart
+  (all reaction networks) got its slot without waiting.
+
+  | Lineage | Batch | Trained on a GPU |
+  |---|---|---|
+  | fresh-s2 | 1.9 h | 37 minutes after practice |
+  | fresh-s1 | 7.7 h | 38 minutes after |
+  | fresh-s3 | 8.5 h | 41 minutes after |
+  | net-s3 | 9.4 h | 41 minutes after |
+  | blend-s1 | 9.4 h | 36 minutes after |
+
+  - No training waited for a GPU.
+  - At this load a batch takes about 9 hours, where 20-30 minutes per 100 problems before the restart meant about 4.
+    Each worker gets about half a core.
+  - In all, we get about 34 cores against 24 before.
+- **Round 3, revised:**
+  - The flows lineages' starting-score searches (480 searches on set A, about 480 CPU hours) were submitted first,
+    so the search pool works through them before anything else.
+  - The 5 reaction-network lineages that have trained are therefore waiting for their re-search of unsolved training
+    systems, and the flows lineages practise only after their starting scores.
+  - Expected: reaction networks finish round 3 around midday on 24 December; flows around 25 December.
+  - The machine stays fully used in between, because reaction networks go on to round 4 meanwhile (each field and
+    seed follows its own learners).
+- **Pace overall:** about 1.4 days per round without a test, and about 2.4 days with one. That is about 3.8 days per
+  20 training systems, close to the earlier estimate of 3.5.
