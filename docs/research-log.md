@@ -15050,3 +15050,28 @@ nothing changed).
     seed follows its own learners).
 - **Pace overall:** about 1.4 days per round without a test, and about 2.4 days with one. That is about 3.8 days per
   20 training systems, close to the earlier estimate of 3.5.
+
+### 23 December 18:10 UTC: the continued exam's main process grows about 1 GB per learning step (watch item)
+
+**The growth.** From the memory log, the main process (the one that holds the 24 lineages) grew from 4.3 GB at the
+restart to 16.4 GB. It grows by about 1.1 GB each time a lineage finishes practising and training: 11 so far.
+- About 13 of the 16 GB sits in about 650 small anonymous memory regions, the per-thread memory pools of the C
+  library (29 threads).
+- That looks like memory kept by each lineage's thread after its practice problems were used, not memory still in use.
+  If so, it levels off once every lineage has trained once (about 30 GB for the main process).
+- If it is a real leak instead, it would add about 24 GB per round.
+
+**How it will be told apart.** In round 4, the lineages train for the second time. If the main process does not grow
+again by about 1 GB per training step, it has levelled off.
+
+**The margin.**
+- If it levels off at about 30 GB, the run's peak is about 75 GB: the main process, 24 search workers and 5 busy
+  practice pools.
+- With other users at their recorded peak (97 GB) at the same moment, that leaves about 15 GB available, the warning
+  line. With other users at their usual 50-65 GB, about 50 GB.
+- If it keeps growing, memory would get tight within 2-3 rounds.
+
+**Proposed remedy if needed (not done; it needs a restart and the owner's approval).** At the cheapest moment
+between steps, restart with the C library's per-thread memory pools limited (MALLOC_ARENA_MAX). This changes no
+result. No restart now: the flows starting-score searches are about two thirds done, and a restart would lose them
+(about 300 CPU hours).
