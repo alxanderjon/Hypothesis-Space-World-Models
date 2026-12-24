@@ -15132,3 +15132,24 @@ next pass on set A will be confirmed on set C.
   catches exactly this: every pass is confirmed on a newly drawn set.
 - **A check that changes nothing:** compare more lineages' scores on sets A and B. That would need set-B searches by
   lineages that have not reached the bar, which the owner's design does not include. Not run; reported for the owner.
+
+### 24 December 15:14 UTC: reaction networks' round 3 done (40 training systems); no test this round
+
+All 12 reaction-network lineages finished round 3 at 15:13, 42 hours after the restart (estimate: about midday). The
+flows starting scores were searched first in the shared queue.
+
+**Round 3: new training systems solved (of 10), and equations newly solved by the re-search of unsolved systems.**
+
+| Arm | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Blend | 8, +2 | 10, +3 | 8, +4 |
+| Network alone | 7, +2 | 8, +4 | 6, +8 |
+| Made-up control | 5, +2 | 9, +4 | 8, +5 |
+| Fresh network | 0, +15 | 8, +5 | 0, +20 |
+
+**Cost of round 3 (reaction networks, 12 lineages).**
+- Searching the new systems: 83 CPU hours.
+- Re-searching unsolved systems: 101 CPU hours.
+- Practice: 12 batches of 1,000 problems, 7.9 hours each on average on 8 workers.
+
+**The first test comes at 50 training systems (round 4).**
