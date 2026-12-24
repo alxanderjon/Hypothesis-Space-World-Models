@@ -15108,3 +15108,13 @@ the stopping rule's best counts from them. The test3 scores are history (owner).
   - Blend seed 2 is one short (31).
 - **Cost:** 423 CPU hours of search for the 12 re-tests. The fresh networks cost the most (55-73 each), the blend the
   least (18-20 each).
+
+### 24 December 14:23 UTC: flows blend seed 1's pass on set A not confirmed on set B (26 of 40)
+
+Flows blend seed 1 scored 34 of 40 on set A at 30 training systems. Under the mastery rule, that first pass was
+confirmed on flows set B: 40 new bounded systems, never seen, same search and judging.
+- **Result: 26 of 40 on set B, below the bar of 32. Not confirmed; the lineage keeps training.**
+- Its next score of 32 or more on set A will be confirmed on set C (newly drawn).
+- The gap of 8 between the two sets is about twice the test-retest spread measured on 20 December (4.1, on the same
+  set). Part of it may be that set A is easier, or simply luckier for this network, than a new set of the same kind.
+- Flows blend seed 3 (35 on set A) is still being confirmed.
