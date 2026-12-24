@@ -15118,3 +15118,17 @@ confirmed on flows set B: 40 new bounded systems, never seen, same search and ju
 - The gap of 8 between the two sets is about twice the test-retest spread measured on 20 December (4.1, on the same
   set). Part of it may be that set A is easier, or simply luckier for this network, than a new set of the same kind.
 - Flows blend seed 3 (35 on set A) is still being confirmed.
+
+**14:27 UTC: flows blend seed 3's pass not confirmed either: 22 of 40 on set B** (35 on set A). It keeps training; its
+next pass on set A will be confirmed on set C.
+
+**Both passes failed by a wide margin** (set A then set B: seed 1, 34 then 26; seed 3, 35 then 22).
+- **The two sets:** both are 40 bounded flows systems from the same generator, searched and judged the same way.
+- **Chance alone:** a gap of 8-13 is larger than chance usually gives between two sets of this size: about 4 for the
+  same set re-tested, more for two different sets.
+- **What it suggests:** set A, as drawn, may be easier than a typical set of its kind. It is the same set for every
+  flows lineage, so it shifts all flows scores up together. The flows learning curves and the stopping rule, which use
+  set A only, are not affected. But a score of 32 on set A may mean less than 32 on new systems. The mastery rule
+  catches exactly this: every pass is confirmed on a newly drawn set.
+- **A check that changes nothing:** compare more lineages' scores on sets A and B. That would need set-B searches by
+  lineages that have not reached the bar, which the owner's design does not include. Not run; reported for the owner.
