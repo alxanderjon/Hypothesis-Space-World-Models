@@ -15075,3 +15075,36 @@ again by about 1 GB per training step, it has levelled off.
 between steps, restart with the C library's per-thread memory pools limited (MALLOC_ARENA_MAX). This changes no
 result. No restart now: the flows starting-score searches are about two thirds done, and a restart would lose them
 (about 300 CPU hours).
+
+### 24 December 04:46 UTC: the flows starting scores on set A (the 30-task networks re-tested)
+
+Every flows lineage's 30-task network was re-tested on set A: 40 bounded flows systems, 3,000 tries per equation, one
+answer per system, judged with the horizon as written. These scores are the first points of the flows learning curves;
+the stopping rule's best counts from them. The test3 scores are history (owner).
+
+**Solved of 40 at 30 training systems: set A (test3 at 30 in brackets).**
+
+| Arm | Seed 1 | Seed 2 | Seed 3 | Mean |
+|---|---|---|---|---|
+| Blend | **34** (28) | 31 (23) | **35** (24) | 33.3 (25.0) |
+| Network alone | 16 (6) | 26 (19) | 22 (19) | 21.3 (14.7) |
+| Made-up control | 27 (14) | 19 (17) | 21 (14) | 22.3 (15.0) |
+| Fresh network | 3 (2) | 8 (3) | 2 (1) | 4.3 (2.0) |
+
+**What it shows.**
+- **Set A is easier than test3 for every flows lineage.** All 12 score higher, by 1 to 13 systems (mean +7). This is
+  the caveat of 22 December: the flows systems that stay bounded from all starts are a different, apparently easier,
+  kind than test3's mix.
+- **The order of the arms is the same as on test3:** blend first, then the made-up control and the network alone,
+  then the fresh network.
+  - The blend beats the made-up control in all 3 seeds, by 7, 12 and 14. That is the exam's flows transfer result
+    again, now on bounded systems.
+  - The blend beats the network alone by 18, 5 and 13.
+- **Two lineages reach the bar at their starting point: flows blend seed 1 (34) and seed 3 (35).**
+  - Under the mastery rule, each first pass is now confirmed on flows set B (40 new bounded systems, never seen,
+    judged the same way), before these lineages go on.
+  - 32 or more on set B confirms the bar; fewer means the lineage keeps training and is confirmed on set C at its next
+    pass.
+  - Blend seed 2 is one short (31).
+- **Cost:** 423 CPU hours of search for the 12 re-tests. The fresh networks cost the most (55-73 each), the blend the
+  least (18-20 each).
