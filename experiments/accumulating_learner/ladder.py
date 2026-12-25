@@ -197,6 +197,7 @@ class FifoSemaphore:
 
 
 _DREAM_SEM = FifoSemaphore(DREAM_POOLS)
+TRAIN_ATTEMPTS, TRAIN_RETRY_WAIT = 5, 120                        # owner, 25 Dec: a training pushed off its GPU tries again
 MIN_EXAMPLES_PER_DREAM = 2.0                                     # below this a dream batch is treated as broken: stop loudly
 SHARE_TEACHER_FROM = ("d", "e", "e12", "e3", "e4", "f", "g", "p8", "p10", "q23", "q31", "q33", "q41", "q43", "q43s", "cL5s", "cL6s", "cL7s", "a1wr", "a2r", "br", "cr", "e12r", "p8r", "p10r",
                       "q23r", "q31r", "q33gr", "q41r", "q43r")                # owner, 17 Nov: one teacher-dream set per round, shared by every lineage
@@ -689,12 +690,42 @@ def fantasy_job(args):
         return []
 
 
+def claim_gpu(gi, margin_gb=1.5, shared_gb=4.0, min_gb=2.0):
+    """Owner, 25 Dec 2026: "If you find a gpu open and you get on it first claim it and reserve it so that we dont get
+    booted off a gpu that we were at first." The training process claims its GPU's memory first thing: on a GPU that
+    was free, all but margin_gb (kept in PyTorch's cache for this process; the training's own allocations come out of
+    it); on one shared with another job under the sharing rule, shared_gb. Raises RuntimeError("GPU taken ...") when
+    less than min_gb could be claimed, so the caller tries the next free GPU. (claimed GB, GB in use before)"""
+    import torch
+    gb = 2 ** 30
+    torch.cuda.set_device(gi)
+    free, total = torch.cuda.mem_get_info(gi)
+    others = total - free                                        # includes this process's own context (~0.3-0.5 GB)
+    want = (free - margin_gb * gb) if others < 1.5 * gb else min(shared_gb * gb, free - 1.0 * gb)
+    if want < min_gb * gb:
+        raise RuntimeError(f"GPU taken: GPU {gi} has {free / gb:.1f} GB free, {others / gb:.1f} GB in use")
+    x = torch.empty(int(want), dtype=torch.uint8, device=f"cuda:{gi}")
+    del x                                                        # stays reserved by this process for its training
+    return round(want / gb, 1), round(others / gb, 1)
+
+
 def train_net_job(args):
-    """Further training from the previous network (or a new one); encodings saved for 2, 3 and 4 variables."""
-    paths, prev, out, gi, seed, steps = args
+    """Further training from the previous network (or a new one); encodings saved for 2, 3 and 4 variables.
+    Owner, 25 Dec 2026: with a 7th argument (a marker path), the GPU is claimed first (claim_gpu) and the job waits for
+    the marker, which the parent writes once the examples file is complete; the training is unchanged."""
+    paths, prev, out, gi, seed, steps = args[:6]
+    ready = args[6] if len(args) > 6 else None
     sys.path.insert(0, str(HERE))
     import numpy as np
     import torch
+    claimed = None
+    if ready is not None:
+        claimed = claim_gpu(gi)
+        t0 = time.time()
+        while not Path(ready).exists():
+            if time.time() - t0 > 4 * 3600:
+                raise RuntimeError(f"the examples file was not ready after 4 h ({ready})")
+            time.sleep(0.5)
     import movenet_g2 as MN
     import search_g1 as SG
     MN.SHORTLIST = int(os.environ["G2H_SHORTLIST"])
@@ -707,7 +738,7 @@ def train_net_job(args):
     for d in DIMS:
         np.save(f"{out}_d{d}.npy", MN.encode_vocabulary(net, tables[d], device=device))
     torch.save(net.cpu().state_dict(), out + ".pt")
-    return {"examples": len(ex), "last_loss": tl[-1]["loss"] if tl else None}
+    return {"examples": len(ex), "last_loss": tl[-1]["loss"] if tl else None, "claimed": claimed}
 
 
 def rung_dream_job(args):
@@ -1057,22 +1088,43 @@ class Lineage:
         p = (Path(TMP_TRAIN) / f"{self.rung}-{self.name}-{tag}_examples.pkl") if TMP_TRAIN else self.dir / f"{tag}_examples.pkl"
 
         def train(g):
+            # owner, 25 Dec: the training process starts at once and claims the GPU (claim_gpu) while the examples
+            # file is written; it trains once the ready marker exists
             import shutil
             from concurrent.futures import ProcessPoolExecutor
             from multiprocessing import get_context
-            blob = pickle.dumps(data)
-            while shutil.disk_usage(p.parent).free < len(blob) + 2 * 2 ** 30:
-                log(f"{self.rung} {self.name} {tag}: waiting for disk space on {p.parent}")
-                time.sleep(120)
-            p.write_bytes(blob)
-            del blob
+            ready = Path(str(p) + ".ready")
+            ready.unlink(missing_ok=True)
             try:
                 with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as one:
-                    return one.submit(train_net_job, ([str(p)], prev, out, g, stable(self.name, self.rung, tag), steps)).result(), g
+                    fut = one.submit(train_net_job, ([str(p)], prev, out, g, stable(self.name, self.rung, tag), steps, str(ready)))
+                    blob = pickle.dumps(data)
+                    while shutil.disk_usage(p.parent).free < len(blob) + 2 * 2 ** 30 and not fut.done():
+                        log(f"{self.rung} {self.name} {tag}: waiting for disk space on {p.parent}")
+                        time.sleep(120)
+                    if not fut.done():
+                        p.write_bytes(blob)
+                        ready.write_text("ready")
+                    del blob
+                    return fut.result(), g
             finally:
                 p.unlink(missing_ok=True)
-        info, g = self.gpus.run(train)
-        log(f"{self.rung} {self.name} {tag}: {what} on GPU {g}")
+                ready.unlink(missing_ok=True)
+        for attempt in range(1, TRAIN_ATTEMPTS + 1):
+            try:
+                info, g = self.gpus.run(train)
+                break
+            except Exception as ex:                              # owner, 25 Dec: pushed off a GPU -> the next free one
+                msg = f"{type(ex).__name__}: {ex}"
+                if attempt < TRAIN_ATTEMPTS and ("out of memory" in msg.lower() or "GPU taken" in msg):
+                    log(f"{self.rung} {self.name} {tag}: the training could not keep its GPU ({msg[:160]}); trying the next "
+                        f"free GPU in {TRAIN_RETRY_WAIT // 60} minutes (attempt {attempt + 1} of {TRAIN_ATTEMPTS})")
+                    time.sleep(TRAIN_RETRY_WAIT)
+                    continue
+                raise
+        claim = (info or {}).get("claimed")
+        log(f"{self.rung} {self.name} {tag}: {what} on GPU {g}"
+            + (f" (claimed {claim[0]} GB at once; {claim[1]} GB was in use)" if claim else ""))
 
     def hindsight_examples(self, tag):
         """Owner, 1 Dec: the round's hindsight dreams (hindsight.py) from its wake searches' failures (training systems

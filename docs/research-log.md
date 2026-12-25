@@ -15342,3 +15342,23 @@ booted off a gpu that we were at first. This should not happen again"*
    memory), it waits 2 minutes and tries the next free GPU, up to 5 times. Every claim and retry is logged.
 3. **Resuming ctrl-s1** needs a restart of the run's process. With practice saved every 100 problems, a restart now
    loses only the search steps in progress and at most 100 problems per batch.
+
+**19:01-19:02 UTC: the GPU claim deployed; the run restarted; ctrl-s1 resumed.**
+- **The change** (as written above, in ladder.py):
+  - `claim_gpu`: the training process reserves the GPU first thing.
+  - `train_net_job` waits for its examples file after claiming.
+  - `train_phase` starts the training process before writing the file, and retries up to 5 times, 2 minutes apart,
+    when the GPU was taken first.
+- **Test (`gpu_claim_test.py`, on free GPUs, a minute): passes.**
+  1. On free GPU 2, the claim reserved 14.0 GB at once; nvidia-smi showed 14.6 GB held by the test process.
+  2. A real training on 200 practice examples (10 updates) claimed 14.0 GB on GPU 3 before its examples file was
+     written, trained and cleaned up.
+  3. After a stand-in "CUDA out of memory" (as if another job had taken the GPU), the training was retried and
+     succeeded on the second try.
+- **The restart.** At 19:01 I stopped the run (process group 1877149, 68 processes, all mine; no training of ours on a
+  GPU).
+  - **What was lost:** the search steps in progress, two of them round-4 tests, and the practice chunk each of five
+    batches was building. Four batches had 1-8 chunks saved; ctrl-s1's batch was complete.
+  - **Tests on the deployed code:** `practice_resume_test.py` and `gate_test.py` pass.
+- **Relaunched at 19:02:11** (pid 3841176), with the same settings. Reaction networks ctrl-s1 resumes from its saved
+  practice batch, straight to its training.
