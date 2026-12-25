@@ -15320,3 +15320,25 @@ fired too early; that was fixed.
 
 **The first test of the continued exam:** reaction networks net-s1 at 50 training systems, **test3 30 of 40** (26 at
 30 tasks): a new best, 2 short of the bar.
+
+### 25 December 18:53 UTC: a training pushed off its GPU; the owner's rule
+
+**What happened.** At 18:52 the scheduler found GPU 0 free and gave it to reaction networks ctrl-s1's training. In the
+same minute another user's training job started on GPU 0 and took 14 GB of its 16 GB. When our training reached its
+own allocations it ran out of GPU memory and failed (18:53). The lineage stopped with the error; the other 23 went on.
+Its practice batch is fully saved (10 chunks), so resuming it loses none of it.
+
+**Owner, 25 December:** *"If you find a gpu open and you get on it first claim it and reserve it so that we dont get
+booted off a gpu that we were at first. This should not happen again"*
+
+**The change (written before it is made; it changes no result).**
+1. **Claim at once.** The training process starts the moment a GPU is chosen, and its first action is to claim the
+   GPU's memory, before the examples file is even written. Until now it was written first, a gap of a minute or
+   more.
+   - On a GPU that was free, all but 1.5 GB is reserved. The reserve stays with our process and the training uses it.
+   - On a GPU shared under the sharing rule, 4 GB is reserved (about twice what a training needs).
+   - The training then waits for its examples file, loads it and trains exactly as before (same data, same seed).
+2. **Retry.** If a training still fails because the GPU was taken first (too little memory free to claim, or out of
+   memory), it waits 2 minutes and tries the next free GPU, up to 5 times. Every claim and retry is logged.
+3. **Resuming ctrl-s1** needs a restart of the run's process. With practice saved every 100 problems, a restart now
+   loses only the search steps in progress and at most 100 problems per batch.
