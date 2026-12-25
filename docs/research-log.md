@@ -15293,3 +15293,30 @@ problem is fixed.*
   The practice slots are held until 02:34, then given in the saved waiting order.
 - **Memory per training** is reported from the log line "main process memory X GB, after the clean-up Y GB" over the
   next several trainings (owner, item 4).
+
+### 25 December 15:10 UTC: after the memory fixes: memory per training, GPU waits, the first test at 50
+
+**Main process memory per training since the restart.** The first trainings that used new practice batches, as logged
+after each clean-up:
+
+| Training | Before the clean-up | After it | Change since the previous training |
+|---|---|---|---|
+| Reaction networks fresh-s1, 12:51 | 8.90 GB | 8.13 GB | -0.33 GB |
+| Reaction networks net-s2, 13:57 | 9.80 GB | 7.99 GB | -0.14 GB |
+| Reaction networks fresh-s3, 15:08 | 9.52 GB | 8.30 GB | +0.31 GB |
+
+- **Before the fixes:** about +1.1 GB per training.
+- **Now:** flat at about 8 GB. Each clean-up gives back 0.8-1.8 GB.
+- **What the 8 GB holds:** the practice data of the batches still in progress (about 140 MB per saved chunk), held
+  until each batch trains. The small ups and downs follow those batches.
+- **Not counted:** the 02:24 and 12:18 lines followed trainings or library rebuilds of steps finished before the
+  restart, so they bring no new practice data.
+- More trainings will be added to this table.
+
+**GPU waits.** From 11:13 all 8 GPUs were taken by two other users' jobs. Three of our trainings waited more than 2
+hours: reaction networks net-s2 (2.4 h) and fresh-s3 (2.75 h), and flows blend-s3 (2.0 h). The owner was told
+(standing rule). All have trained since. A first version of the 2-hour watcher misread "+2 hours" as a time zone and
+fired too early; that was fixed.
+
+**The first test of the continued exam:** reaction networks net-s1 at 50 training systems, **test3 30 of 40** (26 at
+30 tasks): a new best, 2 short of the bar.
