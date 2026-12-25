@@ -15189,3 +15189,25 @@ under way). Every restart costs about this much without change 3.
 
 **Alternative:** keep running and restart only if available memory falls below 40 GB (the memory log and the check-ins
 watch it). The risk is an other-user spike at the wrong moment.
+
+### Owner, 25 December: memory fixes approved (option 1), with conditions
+
+*"Option 1 approved, on one condition: the restart must cost no more than about half a day of lost progress.*
+
+*1. First, run the few-minute test of the first two fixes (a forced memory clean-up after each training, with memory
+logged before and after, and a limit on how much memory the system keeps in reserve). If the test shows they don't stop
+the growth, make each training run as its own separate program instead, so the machine gets all of its memory back
+when the training ends. Test that the same way.*
+
+*2. Before restarting, estimate how long it will take to get back to where the exam is now.*
+- *If it's about half a day or less, restart.*
+- *If it's more, wait for a moment when less work is in progress, for example when the part-finished practice batches
+  complete, as long as free memory stays above 40 GB. Tell me the timing you chose.*
+
+*3. Include the third fix: save practice problems every 100, so any later restart or crash loses at most 100 per
+batch.*
+
+*4. After the restart, report memory growth per training for the next several trainings, so we can see whether the
+problem is fixed.*
+
+*None of this should change any result. Record it in the log."*
