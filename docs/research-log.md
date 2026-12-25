@@ -15266,3 +15266,30 @@ problem is fixed.*
   02:30-03:00 UTC, while free memory stays above 40 GB (75 GB now).
 - **The cost then:** the four or five batches then in progress, the oldest about 5 hours in, plus the search steps
   under way. About 5-6 hours to get back to where the exam is.
+
+**02:22-02:24 UTC: the restart.**
+- **The stop.** At 02:22, after reaction networks net-s1 and net-s3 had saved their round-4 trainings, I stopped the
+  continued exam (process group 729004, 68 processes, all mine; none left behind; no training running).
+- **What was lost:**
+  - five practice batches in progress, 0.5-4.4 hours in (reaction networks fresh-s1, fresh-s3 and net-s2; flows
+    blend-s1 and blend-s3);
+  - the search steps under way. These were round-4 searches of new training systems for 4 flows lineages and
+    re-searches for 5 lineages; their finished searches are kept only once a whole step is done. An estimated 50 CPU
+    hours.
+- **Estimated time to get back to where the exam was:** about 5 hours.
+- **Waiting times.** For the 13 lineages that were waiting for or holding a practice slot, the time each first started
+  waiting was saved (`seed_wait_times.py`).
+  - First run: two lineages, flows ctrl-s2 and fresh-s3, were wrongly counted as waiting since their round-3 practice.
+    They were still computing the examples of their newly solved systems, so their examples file was old.
+  - The rule now skips a lineage whose examples file is older than its round's search; their two entries were
+    removed before the launch.
+- **The deployed code:** ladder.py, exam_continue.py and exam_cont_run.sh, with the three fixes.
+- **Tests on the deployed files:**
+  - `practice_resume_test.py` passes 3 of 3. Its slot-order case now uses one slot, because with two slots granted at
+    the same instant the two lineages could record themselves in either order. That was the test's race, not the
+    code's.
+  - `gate_test.py` passes.
+- **Relaunched at 02:24:15** (pid 1877149): MALLOC_ARENA_MAX=4, practice pools 5 x 8, SPACING=20, G2H_TIME_CAP=72000.
+  The practice slots are held until 02:34, then given in the saved waiting order.
+- **Memory per training** is reported from the log line "main process memory X GB, after the clean-up Y GB" over the
+  next several trainings (owner, item 4).

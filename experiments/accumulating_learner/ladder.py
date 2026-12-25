@@ -146,25 +146,44 @@ class FifoSemaphore:
     for a whole batch, taken once in waiting order."""
 
     def __init__(self, value):
-        from collections import deque
         self._lock = threading.Lock()
         self._free = value
-        self._waiting = deque()
+        self._waiting = []                                       # heap of (since, n, event)
+        self._n = 0
+        self._open_at = 0.0
 
-    def acquire(self):
+    def hold_until(self, t):
+        """Owner, 25 Dec: after a restart, grant no slot before time t, so every resumed batch has queued with the time
+        it first started waiting; then slots go in that order."""
         with self._lock:
-            if self._free > 0 and not self._waiting:
+            self._open_at = t
+        threading.Timer(max(0.0, t - time.time()), self._grant).start()
+
+    def _grant(self):
+        import heapq
+        with self._lock:
+            while self._free > 0 and self._waiting and time.time() >= self._open_at:
+                self._free -= 1
+                heapq.heappop(self._waiting)[2].set()
+
+    def acquire(self, since=None):
+        """since: when this waiter first started waiting (a restarted batch passes its saved time); default now."""
+        import heapq
+        with self._lock:
+            if self._free > 0 and not self._waiting and time.time() >= self._open_at:
                 self._free -= 1
                 return True
             turn = threading.Event()
-            self._waiting.append(turn)
+            self._n += 1
+            heapq.heappush(self._waiting, (time.time() if since is None else float(since), self._n, turn))
         turn.wait()                                              # the slot is already ours when this returns
         return True
 
     def release(self):
+        import heapq
         with self._lock:
-            if self._waiting:
-                self._waiting.popleft().set()                    # hand the slot to the longest waiter
+            if self._waiting and time.time() >= self._open_at:
+                heapq.heappop(self._waiting)[2].set()            # hand the slot to the longest waiter
             else:
                 self._free += 1
 
@@ -212,27 +231,72 @@ def shared_teacher(rung, rnd, allowed, terms, d, n, new=None, max_k=None):
     return _TEACHER[(rung, rnd)]
 
 
-def dream_map(jobs, what):
+def _chunk_paths(save, c):
+    return Path(f"{save}_chunk{c:05d}.pkl"), Path(f"{save}_chunk{c:05d}.json")
+
+
+def drop_chunks(save):
+    """Delete a batch's saved chunks (once the training that used them is saved)."""
+    for p in Path(save).parent.glob(Path(save).name + "_chunk*"):
+        p.unlink(missing_ok=True)
+
+
+def dream_map(jobs, what, save=None):
     """rung_dream_job over jobs in fresh pools of DREAM_WORKERS, replaced every DREAM_CHUNK jobs; checks the yield.
     Owner, 22 Dec 2026: a batch keeps its practice slot from its first problem to its last (the pool is still replaced
     every DREAM_CHUNK problems); batches waiting for a slot are served in the order they started waiting. (17-22 Dec the
-    slot was handed on after every DREAM_CHUNK problems, so all waiting batches advanced together and finished together.)"""
+    slot was handed on after every DREAM_CHUNK problems, so all waiting batches advanced together and finished together.)
+    Owner, 25 Dec 2026: with `save` (a path prefix), every finished chunk is saved (<save>_chunkNNNNN.pkl: its examples
+    in order; then <save>_chunkNNNNN.json, which marks it finished), and a restarted batch reuses its finished chunks
+    and builds only the rest; a batch whose chunks are all saved needs no slot. The result is the same list either way
+    (chunks in order, problems in order within a chunk). drop_chunks(save) deletes them once the training is saved."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
-    out = []
-    t_wait = time.time()
-    with _DREAM_SEM:
-        t0 = time.time()
-        for c in range(0, len(jobs), DREAM_CHUNK):
-            with ProcessPoolExecutor(DREAM_WORKERS, mp_context=get_context("spawn")) as ex:
-                out += list(ex.map(rung_dream_job, jobs[c:c + DREAM_CHUNK]))
+    starts = list(range(0, len(jobs), DREAM_CHUNK))
+    done = {}
+    for c in starts:
+        if save is not None and _chunk_paths(save, c)[1].exists():
+            meta = json.loads(_chunk_paths(save, c)[1].read_text())
+            done[c] = (pickle.loads(_chunk_paths(save, c)[0].read_bytes()), meta["with_examples"])
+    todo = [c for c in starts if c not in done]
+    t_wait = t0 = time.time()
+    since = None
+    if save is not None:                                         # when this batch first started waiting, kept across restarts
+        wp = Path(f"{save}_chunkwait.json")
+        if wp.exists():
+            since = float(json.loads(wp.read_text())["since"])
+        else:
+            wp.write_text(json.dumps({"since": t_wait}))
+            since = t_wait
+    if todo:
+        _DREAM_SEM.acquire(since=since)
+        try:
+            t0 = time.time()
+            for c in todo:
+                with ProcessPoolExecutor(DREAM_WORKERS, mp_context=get_context("spawn")) as ex:
+                    part = list(ex.map(rung_dream_job, jobs[c:c + DREAM_CHUNK]))
+                flat, ok_c = [e for x in part for e in x], sum(bool(x) for x in part)
+                if save is not None:
+                    pk, js = _chunk_paths(save, c)
+                    tmp = pk.with_name(pk.name + ".tmp")
+                    tmp.write_bytes(pickle.dumps(flat))
+                    tmp.replace(pk)
+                    tmp = js.with_name(js.name + ".tmp")
+                    tmp.write_text(json.dumps({"problems": len(part), "with_examples": ok_c, "examples": len(flat)}))
+                    tmp.replace(js)
+                done[c] = (flat, ok_c)
+        finally:
+            _DREAM_SEM.release()
     if jobs:
-        log(f"{what}: practice slot after {(t0 - t_wait) / 3600:.2f} h of waiting; {len(jobs)} problems in "
-            f"{(time.time() - t0) / 3600:.2f} h on {DREAM_WORKERS} workers")
-    n_ex = sum(len(x) for x in out)
-    if jobs and n_ex < MIN_EXAMPLES_PER_DREAM * len(jobs):
-        raise RuntimeError(f"{what}: {n_ex} examples from {len(jobs)} dreams ({sum(bool(x) for x in out)} with examples): broken dream batch")
-    return [e for x in out for e in x], sum(bool(x) for x in out)
+        waited = t0 - (since if since is not None else t_wait)
+        log(f"{what}: practice slot after {waited / 3600:.2f} h of waiting; {len(jobs)} problems in "
+            f"{(time.time() - t0) / 3600:.2f} h on {DREAM_WORKERS} workers"
+            + (f" ({len(starts) - len(todo)} of {len(starts)} chunks saved before a restart)" if len(todo) < len(starts) else ""))
+    out = [e for c in starts for e in done[c][0]]
+    ok = sum(done[c][1] for c in starts)
+    if jobs and len(out) < MIN_EXAMPLES_PER_DREAM * len(jobs):
+        raise RuntimeError(f"{what}: {len(out)} examples from {len(jobs)} dreams ({ok} with examples): broken dream batch")
+    return out, ok
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -936,7 +1000,7 @@ class Lineage:
                         groups.setdefault(of.get(k, OTHER), []).append(k)
                 n_own = (R["own_dreams"] if not SMOKE else 4) if sum(len(v) for v in groups.values()) >= R["terms"][1] else 0
                 fant, ok = dream_map([(f"ladder-{self.rung}-{self.name}-{tag}-own", k, groups, R["terms"], self.d) for k in range(n_own)],
-                                     f"{self.rung} {self.name} {tag} own dreams")
+                                     f"{self.rung} {self.name} {tag} own dreams", save=self.dir / f"{tag}_own")
                 log(f"{self.rung} {self.name} {tag}: {n_own} piece-balanced own dreams from {sum(len(v) for v in groups.values())} used terms "
                     f"in {len(groups)} piece types ({ok} with examples; {len(fant)} examples)")
             else:
@@ -982,6 +1046,8 @@ class Lineage:
                     hx = data
                 self.train_phase(hx, base, out, n_x, tag + "x", f"hindsight: {n_x} more updates on {len(hx)} hindsight-dream examples")
         self.net = out
+        if Path(out + ".pt").exists():                           # owner, 25 Dec: the saved practice chunks are used up
+            drop_chunks(self.dir / f"{tag}_own")
         if self.arm in BLEND_LIKE:
             self.rebuild_library(tag)
 

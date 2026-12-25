@@ -28,6 +28,10 @@ def main():
                 continue
             since = (d / "examples.pkl").stat().st_mtime
             marker = d / f"{tag}_own_chunkwait.json"
+            if since < (d / f"r{rnd}_wake.json").stat().st_mtime:   # still computing its new examples: not yet waiting
+                if marker.exists() and "seeded" in json.loads(marker.read_text()):
+                    marker.unlink()
+                continue
             rows.append((since, f"{field}/{d.name}", tag, marker.exists()))
             if not dry and not marker.exists():
                 marker.write_text(json.dumps({"since": since, "seeded": "25 Dec restart: examples.pkl time"}))

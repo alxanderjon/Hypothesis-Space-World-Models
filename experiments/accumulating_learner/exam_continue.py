@@ -130,6 +130,18 @@ class ContinueLineage(XM.ExamLineage):
         self.dir.mkdir(parents=True, exist_ok=True)
         self.examples_path = self.dir / "examples.pkl"
 
+    def learn(self):
+        """The exam's learning step, then (owner, 25 Dec 2026) a memory clean-up: Python's garbage collection and the C
+        library asked to hand freed memory back to the system (malloc_trim), with the main process's memory logged
+        before and after. It changes no result."""
+        super().learn()
+        before = rss_gb()
+        import gc
+        gc.collect()
+        _LIBC.malloc_trim(0)
+        log(f"exam_cont {self.field} {self.name} learn{self.n_learn}: main process memory {before:.2f} GB, after the "
+            f"clean-up {rss_gb():.2f} GB")
+
     def save(self):
         (self.dir.parent / f"{self.name}.json").write_text(json.dumps(self.rec, default=float))
         st = {"sols": self.sols, "tried": self.tried, "net": self.net, "tables": self.tables, "record_files": self.rec_files,
@@ -367,6 +379,18 @@ class ContinueLineage(XM.ExamLineage):
         return ok, ok > best, cpu_of(t), since
 
 
+def rss_gb():
+    for line in open("/proc/self/status"):
+        if line.startswith("VmRSS:"):
+            return int(line.split()[1]) / 2 ** 20
+    return 0.0
+
+
+import ctypes                                                    # noqa: E402
+_LIBC = ctypes.CDLL("libc.so.6")
+SLOT_HOLD = 0 if QUICK else 600                                  # owner, 25 Dec: resumed batches queue in their waiting order
+
+
 def cpu_of(res):
     return sum((e.get("cpu_seconds") or 0) for y in res for e in y.get("equations", [])) / 3600
 
@@ -454,6 +478,8 @@ def main():
         if step == "quick":
             assert QUICK, "run the quick check with EXAM_CONT_QUICK=1 (its own output folder)"
         gpus = XM.XC.FreeGPUs(say=log)
+        if SLOT_HOLD:                                            # resumed batches queue first, by when they began waiting
+            LD._DREAM_SEM.hold_until(time.time() + SLOT_HOLD)
         log(f"exam_cont{' (QUICK)' if QUICK else ''}: fields {XM.FIELDS}, arms {XM.ARMS}, seeds {XM.SEEDS}; test every {SPACING} "
             f"training systems; stop after {MAX_SINCE} tests without a new best; bar {BAR} (confirmed on new sets); wake "
             f"{XM.WAKE}, test {XM.TEST}, Reanalyse {XM.REANALYSE}; time limit {LD.C.TIME_CAP:.0f} CPU-s per system; workers {workers}")
