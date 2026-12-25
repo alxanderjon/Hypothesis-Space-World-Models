@@ -15153,3 +15153,39 @@ flows starting scores were searched first in the shared queue.
 - Practice: 12 batches of 1,000 problems, 7.9 hours each on average on 8 workers.
 
 **The first test comes at 50 training systems (round 4).**
+
+### 25 December 00:10 UTC: the main process's memory still grows; proposal for the owner
+
+**The data (memory log).** The main process has grown from 4.3 GB at the restart to 28.4 GB, 51 hours and 22
+trainings later.
+- **Per training:** about 1.1 GB on average, though uneven: three trainings on 24 December added nothing, most added
+  1-1.3 GB.
+- **The first second training,** reaction networks fresh-s2 at 23:45, also added about 1 GB. So the growth does not
+  stop after each lineage's first training, as hoped on 23 December.
+- **No obvious cause in the code.** The practice problems and the training data are local to the learning step and
+  released after it. Whether the memory is still in use, or freed but kept by the C library, cannot be told from
+  outside.
+- **Now:** 78 GB available.
+
+**Projection if it continues.** Round 4 adds about 24 GB: the main process about 52 GB, the run about 100 GB, around
+27 December.
+- With other users at their usual 45-65 GB, 20-40 GB would remain.
+- At their recorded peak (97 GB), memory would run out: an out-of-memory kill, caused by our run.
+
+**Proposal (needs the owner's decision; changes no result).** A restart with three changes, after a minutes-scale
+check:
+1. After each training, run Python's garbage collection and ask the C library to hand freed memory back to the system
+   (`malloc_trim`), logging the main process's memory before and after. This also tells whether the growth is real
+   use or kept memory.
+2. Limit the C library's per-thread memory pools (MALLOC_ARENA_MAX=4).
+3. Save each batch's practice problems every 100, so a restart (or a kill) loses at most 100 problems per batch
+   instead of whole batches. The problems are made from fixed seeds, so saved and rebuilt ones are identical.
+
+**The quick check:** a stand-in for a training step in a test process, with and without changes 1 and 2, measuring
+memory.
+
+**Cost of a restart now:** the steps in progress, about 200 CPU hours (5 practice batches part-way, plus searches
+under way). Every restart costs about this much without change 3.
+
+**Alternative:** keep running and restart only if available memory falls below 40 GB (the memory log and the check-ins
+watch it). The risk is an other-user spike at the wrong moment.
