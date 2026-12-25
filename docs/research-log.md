@@ -15211,3 +15211,58 @@ batch.*
 problem is fixed.*
 
 *None of this should change any result. Record it in the log."*
+
+### 25 December 01:40 UTC: the memory test, the three fixes, and the restart timing (written before the restart)
+
+**1. The few-minute test of fixes 1 and 2 (`memfix_test.py`; a stand-in for the learning step, no search, no GPU).**
+- **The stand-in:** 8 lineage threads, each building 3 batches of 1,000 practice problems shaped like the real ones
+  (about 17 examples per problem, each about 80 KB at 4 variables). The examples arrive through short-lived worker
+  pools, as in the run. Each training writes and deletes the examples file and drops the data, and examples of newly
+  solved systems are kept among them, as the run keeps them.
+- **The deciding number:** resident memory at the end, when nothing is still in use.
+
+  | Fix | End memory |
+  |---|---|
+  | No fix | **18.0 GB** |
+  | Fix 2 alone (MALLOC_ARENA_MAX=4) | 9.4 GB |
+  | Fix 1 alone (garbage collection and `malloc_trim` after each training) | **0.43 GB** |
+  | Fixes 1 and 2 | **0.36 GB** |
+
+  With fix 1, each clean-up gave back 1.2-2 GB.
+- **So the growth is memory freed but kept by the C library, not a leak.** Fix 1 stops it, and fix 2 halves it on its
+  own. **Fixes 1 and 2 are adopted; the training does not need to run as its own program.**
+- **A first, smaller stand-in** (4 threads, 400 problems) did not show the effect (0.07 GB per training). The one above
+  is closer to the run.
+
+**2. The three changes (none changes a result).**
+1. **After every training:** garbage collection and `malloc_trim(0)`, with the main process's memory logged before and
+   after: "main process memory X GB, after the clean-up Y GB".
+2. **MALLOC_ARENA_MAX=4** for the run.
+3. **Practice saved every 100 problems.**
+   - Every finished chunk of 100 is saved in the lineage's folder (the examples, then a small file marking it
+     finished). A restarted batch reuses its finished chunks and builds only the rest; a batch with all chunks saved
+     needs no slot.
+   - The result is the same list in the same order (test: an interrupted batch, run again, returns exactly what an
+     uninterrupted one does).
+   - The files are deleted once the training that used them is saved. About 1.4 GB per batch.
+   - Also saved: when each batch first started waiting. After a restart, the slots are held for 10 minutes, then given
+     in that order, so a restart does not reshuffle the queue (owner, 22 December: "served strictly in the order
+     lineages started waiting").
+   - The code that ran before this restart did not save that time. For this restart, it is taken from the time each
+     waiting lineage's examples file was written, which is when its learning step turned to practice
+     (`seed_wait_times.py`).
+   - **Tests:**
+     - `practice_resume_test.py` passes: resumed equals uninterrupted; an all-saved batch takes no slot; slots are
+       given in the saved waiting order; the files are removed.
+     - `fifo_batch_test.py` and `gate_test.py` pass.
+     - The 17 December queue test fails at today's load (about 100 runnable processes on 48 cores) for the old and the
+       new code alike, because its 50 ms steps are shorter than the scheduling delays. With 0.5 s steps, both pass.
+
+**3. When to restart (owner: about half a day of lost progress at most).**
+- **Restarting at 01:20 would have cost about 10 hours.** The oldest practice batch in progress, reaction networks
+  net-s1's, was 9.6 hours in. Reaction networks net-s3 had just finished its batch and was training, so a restart
+  before that training is saved would lose its whole batch (10.2 hours).
+- **Chosen:** restart as soon as net-s1's batch has finished and both its and net-s3's trainings are saved, expected
+  02:30-03:00 UTC, while free memory stays above 40 GB (75 GB now).
+- **The cost then:** the four or five batches then in progress, the oldest about 5 hours in, plus the search steps
+  under way. About 5-6 hours to get back to where the exam is.
