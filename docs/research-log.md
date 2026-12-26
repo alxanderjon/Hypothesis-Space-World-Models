@@ -15426,3 +15426,19 @@ but those passes were never confirmed.
   05:11 (10.27 GB) ends a learning step whose training was done before the restart; its library rebuild waited about
   10 hours in the queue.
 - **GPU claim:** both new trainings claimed 14.0 GB at once.
+
+### 26 December 14:00 UTC: the memory problem is fixed (owner's item 4, answered)
+
+**Main process memory after each clean-up**, over the ten trainings on new practice batches since the fixes of 25
+December:
+
+8.13, 7.99, 8.30, 9.66, 9.68, 9.38, 9.47, 9.05, 8.74, 7.88 GB
+
+The last is reaction networks net-s1, round 5 (13:57).
+- **No growth from training to training.** Before the fixes, about +1.1 GB per training (4.3 to 28.4 GB over 22).
+- **The ups and downs** follow the practice data of the batches in progress and of the blend-like lineages waiting
+  for their library rebuilds.
+- **Each clean-up gives back** 0.8-3.6 GB.
+
+**The GPU claim:** all trainings since the 19:02 restart claimed their GPU at once (13.3-14.0 GB). None was pushed
+off, none retried, and none waited 2 hours.
