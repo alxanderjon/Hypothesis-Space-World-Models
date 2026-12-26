@@ -15393,3 +15393,36 @@ still waiting).
   practice data in memory meanwhile.
 - **Possible change, not made** (it needs a restart; for the owner): run these quick jobs in a small pool of their
   own, and release the practice data before the rebuild.
+
+### 26 December 05:18 UTC: the first confirmed bar: reaction networks, fresh network seed 2
+
+**Reaction networks fresh-s2** (the fresh network, a reference arm), at 50 training systems:
+- **test3: 37 of 40** (29 at 30 tasks, 0 at 10): a new best.
+- **Its first pass at the bar** was confirmed on reaction-network set A: 40 new systems, never seen, judged with the
+  horizon as written. **38 of 40: bar confirmed.** It goes on training (reaching the bar does not stop a lineage).
+
+**Reaction-network tests so far (test3, of 40, at 10, 30 and 50 training systems):**
+
+| Arm | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Blend | 23, 31, - | 17, 34, - | 27, 24, - |
+| Network alone | 19, 26, **30** | 23, 28, - | 15, 25, **30** |
+| Made-up control | 24, 24, - | 26, 30, - | 19, 33, - |
+| Fresh network | 0, 0, **4** | 0, 29, **37** (A: 38, confirmed) | 0, 1, - |
+
+"-": not yet tested at 50. The blend and made-up control lineages are behind because their library rebuilds wait in
+the search queue.
+
+**A gap for the owner.** At 30 tasks, in the exam, reaction networks blend-s2 (34) and ctrl-s3 (33) were at the bar,
+but those passes were never confirmed.
+- The continued exam confirms passes made in its own tests, and the flows starting scores.
+- It does not confirm the reaction-network scores it took over from the exam.
+- Both lineages will be confirmed at their next score of 32 or more.
+- Asked the owner whether to confirm those two exam passes now (on sets A and B), as the mastery rule of 19
+  December would suggest.
+
+**Other steps since 03:09.**
+- **Memory per training:** flows net-s3, 05:27, 9.68 GB after the clean-up. The reaction networks ctrl-s3 line at
+  05:11 (10.27 GB) ends a learning step whose training was done before the restart; its library rebuild waited about
+  10 hours in the queue.
+- **GPU claim:** both new trainings claimed 14.0 GB at once.
