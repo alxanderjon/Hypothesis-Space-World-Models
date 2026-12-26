@@ -15362,3 +15362,34 @@ booted off a gpu that we were at first. This should not happen again"*
   - **Tests on the deployed code:** `practice_resume_test.py` and `gate_test.py` pass.
 - **Relaunched at 19:02:11** (pid 3841176), with the same settings. Reaction networks ctrl-s1 resumes from its saved
   practice batch, straight to its training.
+
+### 26 December 03:10 UTC: memory per training (continued); the GPU claim at work; library rebuilds queue behind tests
+
+**Main process memory after each clean-up** (trainings on new practice batches since the 25 December fixes):
+
+| Training | After the clean-up |
+|---|---|
+| Reaction networks fresh-s1, 25 Dec 12:51 | 8.13 GB |
+| Reaction networks net-s2, 13:57 | 7.99 GB |
+| Reaction networks fresh-s3, 15:08 | 8.30 GB |
+| Flows fresh-s3, 26 Dec 03:05 | 9.66 GB (11.43 before the clean-up) |
+
+- **Why the last figure is higher.** Six blend-like lineages have trained since 19:35 (the blend and the made-up
+  control): reaction networks ctrl-s1, ctrl-s2, blend-s1, blend-s2 and blend-s3, and flows ctrl-s3. They are still
+  inside their learning step, waiting for their library rebuild, and each still holds its practice data (about 1
+  GB). That data is in use, not kept by the C library; it is freed and handed back when each step finishes.
+- **Before the fixes:** 28 GB after 22 trainings, about +1.1 GB each.
+- **Not counted:** the line for flows blend-s1 at 03:07 (9.68 GB) is the end of a learning step whose training was
+  done before the restart.
+
+**The GPU claim at work.** Since the 19:02 restart, 9 trainings ran. Each claimed 14.0 GB at once on a free GPU. None
+was pushed off, none retried, and none waited 2 hours.
+
+**Library rebuilds wait behind the tests.** A blend-like lineage's library rebuild takes minutes to compute, but it
+joins the same first-come queue as the 40-system test searches. Since the restart these rebuilds have waited about 3
+hours (flows blend-s1, 19:02 to 03:07) and about 6 hours so far for reaction networks ctrl-s1 (trained at 19:35,
+still waiting).
+- It changes no result: every arm gets the same training. But it slows the blend arms' rounds and keeps their
+  practice data in memory meanwhile.
+- **Possible change, not made** (it needs a restart; for the owner): run these quick jobs in a small pool of their
+  own, and release the practice data before the rebuild.
