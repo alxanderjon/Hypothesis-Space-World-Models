@@ -15473,3 +15473,13 @@ for the library rebuild in the shared search queue:
 - **Restart cost:** the searches in progress and at most 100 practice problems per batch (they are saved every 100),
   about 3-5 hours of progress.
 - **Gain:** about 0.5-1 day per blend-like round.
+
+### Owner, 27 December: a quick-job pool approved; the two old passes are not confirmed now
+
+*"Decision 1: yes. Give library rebuilds, and the examples computed for newly solved systems, a small pool of 4 workers
+of their own, so they never wait behind searches. Take them from free cores where possible, rather than from the 24
+search workers. Restart when the loss is about 3-5 hours, as you estimated. Record it in the log, and after the restart
+report the rebuild waits and round times so we can see the gain.*
+
+*Decision 2: no. Don't confirm the two old reaction-network passes now. Those lineages will be confirmed at their next
+score of 32 or more, like any other pass."*
