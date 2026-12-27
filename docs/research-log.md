@@ -15571,3 +15571,17 @@ the 03:59 restart, 49 minutes in.
   at once, they could not have taken longer than 5.3 hours, so at least 2.2 hours was spent waiting for search workers.
   Four confirmation sets are being searched and judged in the same queue now.
 - One round is not yet a measure; more will be added as blend-like rounds finish.
+
+### 27 December 19:10 UTC: two reaction-network confirmations on set A
+
+| Lineage | Test3 at 50 | Set A | Result |
+|---|---|---|---|
+| ctrl-s2 | 34 | 28 | Not confirmed; it keeps training (its next pass goes to set B) |
+| ctrl-s3 | 32 | 32 | **Bar confirmed** |
+
+- **Ctrl-s3** is one of the two old passes (33 at 30), confirmed at its next pass as the owner decided on 27 December.
+- **Confirmed bars in reaction networks so far:** fresh-s2 (38 of 40 on A, 26 December) and ctrl-s3. Both are
+  reference arms; no learner arm has confirmed yet.
+- **Still in confirmation on A:** blend-s1 (35 on test3) and blend-s2 (32).
+- **Ctrl-s2** is the third first pass that did not hold on new systems. The other two were flows blend s1 and s3 on set
+  B (34 and 35 on set A, then 26 and 22).
