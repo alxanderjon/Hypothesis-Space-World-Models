@@ -989,7 +989,7 @@ class Lineage:
         out = str(self.dir / tag)
         # examples are rebuilt whenever a system's set of solved equations changes (e.g. an equation Reanalyse rescued)
         new = [s for s in self.sols if self.examples.get(s, {}).get("eqs") != sorted(self.sols[s])]
-        futs = {s: self.pool.submit(examples_job, (self.recs[s]["bursts"], [self.sols[s].get(i) for i in range(len(self.recs[s]["structure"]))],
+        futs = {s: self.quick().submit(examples_job, (self.recs[s]["bursts"], [self.sols[s].get(i) for i in range(len(self.recs[s]["structure"]))],
                                                    stable(s, "examples", sorted(self.sols[s])))) for s in new}
         for s, f in futs.items():
             self.examples[s] = {"eqs": sorted(self.sols[s]), "ex": f.result()}
@@ -1158,6 +1158,11 @@ class Lineage:
             f"({dict(verdicts)}); {len(ex)} examples; {cpu:.0f} CPU-s in all, {per:.0f} per usable dream")
         return ex
 
+    def quick(self):
+        """Owner, 27 Dec 2026: the quick jobs (examples of newly solved systems, canonical forms, library tables) go to
+        a small pool of their own when the run gives one (self.quick_pool), so they never wait behind searches."""
+        return getattr(self, "quick_pool", None) or self.pool
+
     def rebuild_library(self, tag):
         import canon_check as CN
         todo = {}
@@ -1165,7 +1170,7 @@ class Lineage:
             for eq, keys in eqs.items():
                 if (s, eq, tuple(sorted(keys))) not in self.canon:
                     todo.setdefault(s, {})[str(eq)] = keys
-        futs = {s: self.pool.submit(CN.canon_job, (self.recs[s], d)) for s, d in todo.items()}
+        futs = {s: self.quick().submit(CN.canon_job, (self.recs[s], d)) for s, d in todo.items()}
         for s, f in futs.items():
             for eq, e in f.result()["equations"].items():
                 self.canon[(s, int(eq), tuple(sorted(e["raw"])))] = e["canon_plus"]
@@ -1173,7 +1178,7 @@ class Lineage:
         for d in sorted({self.d, 2}):
             p = self.dir / f"library_{tag}_d{d}.npy"
             if not p.exists():
-                self.pool.submit(table_job, (eqs, str(p), d)).result()
+                self.quick().submit(table_job, (eqs, str(p), d)).result()
             self.tables[d] = str(p)
 
     def strict(self, rnd, t, test):

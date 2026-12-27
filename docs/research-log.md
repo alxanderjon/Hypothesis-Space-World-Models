@@ -15483,3 +15483,32 @@ report the rebuild waits and round times so we can see the gain.*
 
 *Decision 2: no. Don't confirm the two old reaction-network passes now. Those lineages will be confirmed at their next
 score of 32 or more, like any other pass."*
+
+**The quick-job pool (written before the restart; changes no result).**
+- **The change:**
+  - In ladder.py, `Lineage.quick()` returns the run's quick pool if it has one, else the search pool.
+  - Three quick jobs use it: the examples of newly solved systems at the start of each learning step, the canonical
+    forms of solved equations, and the library tables of a rebuild.
+  - In exam_continue.py, the run starts a second pool of 4 workers (`EXAM_QUICK_WORKERS`) beside the 24 search
+    workers, which are unchanged. These are 4 extra processes on free cores, mostly idle between bursts of short jobs.
+- **Test (`quickpool_test.py`; two real solved training systems; the search pool replaced by one that fails if used):
+  passes.**
+  - A library rebuild made 8 canonical forms and both tables in the quick pool.
+  - The examples of a solved system (16) were made there too.
+  - The search pool was never used.
+  - Without a quick pool, the old route still works.
+- **Restart timing.** At 03:50, the searches in progress were:
+  - 4 round-4 test judgings, their searches already saved;
+  - round-5 and round-6 searches of new training systems for about 8 lineages;
+  - about 6 re-searches.
+
+  A restart loses the finished part of each and at most one 100-problem chunk per practice batch. That is an estimated
+  2-4 hours of progress, within the owner's 3-5. The restart waits only for reaction networks net-s2's training, on
+  a GPU since 03:29, to be saved.
+- **The restart (03:58).** I waited for reaction networks net-s2's training to be saved (03:57:54), then stopped the
+  run: process group 3841176, 34 processes, all mine; none left behind; no training of ours on a GPU.
+- **Tests on the deployed files:** `quickpool_test.py`, `practice_resume_test.py` and `gate_test.py` pass.
+- **Relaunched at 03:59:51** (pid 601297): 24 search workers, 4 quick-job workers, practice pools 5 x 8,
+  MALLOC_ARENA_MAX=4, SPACING=20, G2H_TIME_CAP=72000.
+- **To be reported** (owner): the rebuild waits (from a blend-like lineage's training to the end of its learning
+  step) and the round times, against the waits of 5.8-28.4 hours before.

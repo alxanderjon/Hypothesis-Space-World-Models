@@ -388,6 +388,7 @@ def rss_gb():
 
 import ctypes                                                    # noqa: E402
 _LIBC = ctypes.CDLL("libc.so.6")
+QUICK_WORKERS = int(os.environ.get("EXAM_QUICK_WORKERS", "4"))    # owner, 27 Dec: examples, canonical forms, tables
 SLOT_HOLD = 0 if QUICK else 600                                  # owner, 25 Dec: resumed batches queue in their waiting order
 
 
@@ -482,13 +483,17 @@ def main():
             LD._DREAM_SEM.hold_until(time.time() + SLOT_HOLD)
         log(f"exam_cont{' (QUICK)' if QUICK else ''}: fields {XM.FIELDS}, arms {XM.ARMS}, seeds {XM.SEEDS}; test every {SPACING} "
             f"training systems; stop after {MAX_SINCE} tests without a new best; bar {BAR} (confirmed on new sets); wake "
-            f"{XM.WAKE}, test {XM.TEST}, Reanalyse {XM.REANALYSE}; time limit {LD.C.TIME_CAP:.0f} CPU-s per system; workers {workers}")
-        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+            f"{XM.WAKE}, test {XM.TEST}, Reanalyse {XM.REANALYSE}; time limit {LD.C.TIME_CAP:.0f} CPU-s per system; workers {workers} "
+            f"(and {QUICK_WORKERS} for quick jobs)")
+        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool, \
+                ProcessPoolExecutor(QUICK_WORKERS, mp_context=get_context("spawn")) as quick_pool:
             if step == "quick":
                 lins = [ContinueLineage(a, 1, os.environ.get("QUICK_FIELD", "reactions_L1"), pool, gpus)
                         for a in os.environ.get("QUICK_ARMS", "net").split(",")]
             else:
                 lins = [ContinueLineage(arm, s, f, pool, gpus) for f in XM.FIELDS for s in XM.SEEDS for arm in XM.ARMS]
+            for x in lins:                                       # owner, 27 Dec: quick jobs in a pool of their own
+                x.quick_pool = quick_pool
             for x in lins:                                       # resume: the learner arms' progress, for the gate
                 rp = CONT / x.field / f"{x.name}.json"
                 if x.arm in LEARNER_ARMS and rp.exists():
