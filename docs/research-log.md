@@ -15550,3 +15550,24 @@ Test3 scores (40 systems, option B, one answer per system):
   - My alert watcher caught only the round summaries, so it missed ctrl-s2 and ctrl-s3 at the 06:09 and 09:09
     check-ins.
   - It now also catches the test lines, and each flows judgment file as soon as it is written.
+
+### 27 December 18:20 UTC: the first blend-like round since the quick pool
+
+**Reaction networks ctrl-s1, round 5** (60 training systems, no test): **15.0 hours** (03:10 to 18:08), including
+the 03:59 restart, 49 minutes in.
+
+| Phase | From | To | Time |
+|---|---|---|---|
+| Search of the 10 new systems (redone after the restart) | 03:59 | 04:35 | 0.6 h |
+| Examples (quick pool) and practice (1,000 problems) | 04:35 | 10:01 | 5.4 h |
+| Training (GPU 2, claimed at once) | 10:01 | 10:34 | 0.6 h |
+| Library rebuild (quick pool) | 10:34 | 10:40 | 0.1 h |
+| Reanalyse (19 systems re-searched, 5.3 CPU-hours) | 10:40 | 18:08 | 7.5 h |
+
+- **Before the change,** the library-rebuild wait alone was 5.8-28.4 hours.
+- **For scale:** rounds at 60 without a test took 23.6-30.6 hours before the change, in net and fresh lineages. Those
+  lineages have no library rebuild, and each of those rounds included one restart.
+- **Where the time goes now:** Reanalyse took 7.5 hours for 5.3 CPU-hours of search. Even if all 19 searches had started
+  at once, they could not have taken longer than 5.3 hours, so at least 2.2 hours was spent waiting for search workers.
+  Four confirmation sets are being searched and judged in the same queue now.
+- One round is not yet a measure; more will be added as blend-like rounds finish.
