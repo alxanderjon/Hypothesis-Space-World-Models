@@ -15512,3 +15512,18 @@ score of 32 or more, like any other pass."*
   MALLOC_ARENA_MAX=4, SPACING=20, G2H_TIME_CAP=72000.
 - **To be reported** (owner): the rebuild waits (from a blend-like lineage's training to the end of its learning
   step) and the round times, against the waits of 5.8-28.4 hours before.
+
+### 27 December 10:55 UTC: the quick-job pool's gain, first measurements
+
+**Rebuild waits** (from a blend-like lineage's training to the end of its learning step):
+
+| Lineage | Trained | Step done | Wait |
+|---|---|---|---|
+| Reaction networks ctrl-s1, round 5 | 10:34:47 | 10:40:31 | **5.7 minutes** |
+| Flows blend-s3, round 4 | 10:48:44 | 10:51:22 | **2.6 minutes** |
+
+- **Before the change:** 5.8-28.4 hours.
+- **The two waiting at the restart** (flows blend-s1 and ctrl-s1) finished 7 minutes after it.
+- **Round times** will be reported when rounds run fully under the new setup. The rounds in progress began before the
+  restart and lost searches in it.
+- **Memory** stays flat (6.9 and 7.6 GB after these clean-ups).
