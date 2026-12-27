@@ -15527,3 +15527,26 @@ score of 32 or more, like any other pass."*
 - **Round times** will be reported when rounds run fully under the new setup. The rounds in progress began before the
   restart and lost searches in it.
 - **Memory** stays flat (6.9 and 7.6 GB after these clean-ups).
+
+### 27 December 12:10 UTC: four more reaction-network lineages at the bar at 50 training systems
+
+Test3 scores (40 systems, option B, one answer per system):
+
+| Lineage | At 10 | At 30 | At 50 |
+|---|---|---|---|
+| blend-s1 | 23 | 31 | **35** (new best) |
+| ctrl-s2 | 26 | 30 | **34** (new best) |
+| blend-s2 | 17 | 34 | **32** |
+| ctrl-s3 | 19 | 33 | **32** |
+
+- **Each is now being confirmed** on reaction networks set A: 40 newly drawn systems it has never been tested on.
+  - The two old passes (blend-s2 and ctrl-s3) are among them, as the owner decided on 27 December: "Those lineages
+    will be confirmed at their next score of 32 or more, like any other pass."
+  - Start times: ctrl-s2 03:13 (restarted with the run at 04:00), ctrl-s3 04:00, blend-s2 09:49, blend-s1 11:09.
+  - Fresh-s2's confirmation took about 10 hours.
+- **Flows net-s2** at 50: 18 of 40 on set A, below its start of 26 (tests without a new best: 1).
+- **Watcher fix.**
+  - A test's own line comes before its confirmation; the round summary comes after it.
+  - My alert watcher caught only the round summaries, so it missed ctrl-s2 and ctrl-s3 at the 06:09 and 09:09
+    check-ins.
+  - It now also catches the test lines, and each flows judgment file as soon as it is written.
