@@ -15442,3 +15442,34 @@ The last is reaction networks net-s1, round 5 (13:57).
 
 **The GPU claim:** all trainings since the 19:02 restart claimed their GPU at once (13.3-14.0 GB). None was pushed
 off, none retried, and none waited 2 hours.
+
+### 27 December 01:50 UTC: the library-rebuild waits keep growing (proposal to the owner, restated with numbers)
+
+**How long blend-like lineages waited** between training and the end of their learning step, which is mostly the wait
+for the library rebuild in the shared search queue:
+
+| Lineage | Wait |
+|---|---|
+| Reaction networks blend-s2 | 5.8 h |
+| Reaction networks ctrl-s2 | 11.3 h |
+| Reaction networks ctrl-s1 | 12.8 h |
+| Reaction networks blend-s1 | 17.4 h |
+| Flows ctrl-s3 | 19.7 h |
+| **Reaction networks blend-s3** | **28.4 h** (ended 01:49) |
+
+- **Still waiting:** flows ctrl-s2 since 26 December 03:08 (about 23 h), flows blend-s2 since 09:34, flows ctrl-s1
+  since 13:32, flows blend-s1 since 23:53.
+- **Why it grows:** the rebuild takes minutes, but it queues behind every search already submitted. The queue keeps
+  refilling with 40-system tests and new rounds' searches.
+- **The cost:** each blend-like round is about 0.5-1 day longer than it needs to be. The blend is a learner arm that
+  decides when its group stops, so the whole exam slows with it.
+- **Also:** at the start of each learning step, the examples of newly solved systems are computed in the same queue,
+  which delays every arm's practice.
+- **Results are not affected:** every arm gets the same training, and tests compare at equal experience.
+
+**Proposal (needs the owner's decision and a restart; changes no result).**
+- **The change:** give these quick jobs (library rebuilds, examples of solved systems) a small pool of their own, 4
+  workers beside the 24 search workers, so they never wait behind searches.
+- **Restart cost:** the searches in progress and at most 100 practice problems per batch (they are saved every 100),
+  about 3-5 hours of progress.
+- **Gain:** about 0.5-1 day per blend-like round.
