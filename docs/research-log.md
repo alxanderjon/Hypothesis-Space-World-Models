@@ -15585,3 +15585,18 @@ the 03:59 restart, 49 minutes in.
 - **Still in confirmation on A:** blend-s1 (35 on test3) and blend-s2 (32).
 - **Ctrl-s2** is the third first pass that did not hold on new systems. The other two were flows blend s1 and s3 on set
   B (34 and 35 on set A, then 26 and 22).
+
+### 27 December 20:40 UTC: flows fresh-s1 confirms the bar on set B (the first in flows)
+
+- **Flows fresh-s1** (fresh network, a reference arm):
+  - Set A at 50 training systems: **35 of 40**, up from 3 at 30. Judged at 02:46 today.
+  - Confirmation on set B (40 newly drawn systems it had never seen): **34 of 40, bar confirmed** (20:35).
+- **Confirmed bars so far:** reaction networks fresh-s2 (38 on A) and ctrl-s3 (32 on A), and flows fresh-s1 (34 on B).
+  All three are reference arms; no learner arm (blend or net) has confirmed yet.
+- **A reporting miss.**
+  - Fresh-s1's 35 was not reported at the 03:09 to 18:09 check-ins.
+  - A flows score is written only to its judgment file until the confirmation that follows it ends.
+  - The flows watcher added at 12:10 reported only files written after it started; fresh-s1's was from 02:46.
+  - A scan of every lineage now finds no other unreported score:
+    - flows ctrl-s3 (37 on A at 50) is being confirmed on B;
+    - reaction networks blend-s1 and blend-s2 have finished their confirmation searches on A and are being judged.
