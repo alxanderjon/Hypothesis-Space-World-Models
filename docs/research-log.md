@@ -15863,3 +15863,18 @@ waiting in the shared queue.
   - **so far holds** for neither reference arm. They keep training with their learners, and fresh-s1 is at 31 at 70.
 - **Not a transfer result.** That needs the seed-by-seed comparison against both references (logged at 02:30).
 - **Reaction networks blend-s2, round 5** (60, no test) took 21.8 hours, including the 16:28 restart.
+
+### 28 December 23:20 UTC: reaction networks net-s3 confirms; the network-alone arm has the confirmed bar in all 3 seeds
+
+- **Reaction networks net-s3:** test3 35 of 40 at 70 training systems; set A **39 of 40, bar confirmed.**
+- **Reaction networks, seeds with the confirmed bar:**
+
+  | Arm | Seeds | At |
+  |---|---|---|
+  | blend | 2 of 3 | 50 |
+  | network alone | **3 of 3** | 70 |
+  | made-up control | 1 of 3 | 50 |
+  | fresh network | 1 of 3 | 50 |
+
+- **Flows ctrl-s2, round 5:** library rebuild 12.8 minutes after training (23:01:43 to 23:14:32). The quick pool was also
+  judging the last two network confirmations.
