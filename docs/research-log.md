@@ -15630,3 +15630,24 @@ the 03:59 restart, 49 minutes in.
 - **Still in confirmation:** reaction networks blend-s1 (35 on test3) on set A, and flows ctrl-s3 (37 on set A) on
   set B. If blend-s1 confirms, the blend arm has the confirmed bar at 50 training systems in 2 of 3 seeds of reaction
   networks (the rung mastery rule's 2 of 3).
+
+### 28 December 02:30 UTC: reaction networks, the blend arm has the confirmed bar in 2 of 3 seeds at 50
+
+- **Reaction networks blend-s1:** test3 35 of 40 at 50 training systems; set A **32 of 40, bar confirmed.**
+- **Reaction networks at 50 training systems** (test3 of 40, then the confirmation on set A):
+
+  | Arm | s1 | s2 | s3 | Seeds with the confirmed bar |
+  |---|---|---|---|---|
+  | blend (learner) | 35, A 32 confirmed | 32, A 36 confirmed | 30 | **2 of 3** |
+  | network alone (learner) | 30 | 31 | 30 | 0 of 3 |
+  | made-up control (reference) | 27 | 34, A 28 not confirmed | 32, A 32 confirmed | 1 of 3 |
+  | fresh network (reference) | 4 | 37, A 38 confirmed | 10 | 1 of 3 |
+
+- **What this measures.** The rung mastery rule (the bar in at least 2 of 3 seeds, each first pass confirmed on newly
+  drawn systems) holds for the blend arm on reaction networks at 50 training systems. It holds for no other arm.
+- **Not a transfer result.** Seed by seed on test3 at 50, blend beats both the fresh network and the made-up control
+  only in seed 1: in seed 2 both score higher, and in seed 3 the made-up control does.
+- **What is next:**
+  - every lineage keeps training until its stopping rule (reaching the bar does not stop a lineage);
+  - the learning curves, the training systems each arm needed and the forgetting test are reported at the end, as
+    designed.
