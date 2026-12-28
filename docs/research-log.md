@@ -15651,3 +15651,37 @@ the 03:59 restart, 49 minutes in.
   - every lineage keeps training until its stopping rule (reaching the bar does not stop a lineage);
   - the learning curves, the training systems each arm needed and the forgetting test are reported at the end, as
     designed.
+
+### 28 December 10:20 UTC: flows confirmations and tests since 06:00; quick-pool rebuild waits
+
+- **Flows ctrl-s3:** set A 37 of 40 at 50 training systems (21 at 30); set B **25 of 40, not confirmed**; it keeps
+  training.
+- **Flows on set B so far:**
+
+  | Lineage | Set A | Set B |
+  |---|---|---|
+  | blend-s1 | 34 (at 30) | 26 |
+  | blend-s3 | 35 (at 30) | 22 |
+  | fresh-s1 | 35 (at 50) | **34, confirmed** |
+  | ctrl-s3 | 37 (at 50) | 25 |
+
+- **Two flows first passes wait for a new set C** (drawn since 06:24; fresh against every saved set, bounded,
+  judgeable):
+  - blend-s1: 34 on A at 50 (its best stays 34);
+  - blend-s3: 33 on A at 50 (its best stays 35).
+- **Flows ctrl-s1:** 28 of 40 on A at 50, a new best (27 at 30).
+- **Library-rebuild waits since the quick pool** (from a blend-like lineage's training to the end of its learning
+  step):
+
+  | Lineage | Wait |
+  |---|---|
+  | Reaction networks ctrl-s1, round 5 | 5.7 min |
+  | Flows blend-s3, round 4 | 2.6 min |
+  | Reaction networks ctrl-s1, round 6 | 9.5 min |
+  | Reaction networks ctrl-s3, round 5 | 8.3 min |
+  | Reaction networks ctrl-s2, round 5 | 4.3 min |
+
+  Before the change these waits were 5.8-28.4 hours.
+- **Round times:**
+  - Flows net-s1's round 5, the first full round since the restart (no library), took 22.8 hours.
+  - The first full blend-like rounds (reaction networks ctrl-s1, round 6, and ctrl-s3, round 5) are in Reanalyse.
