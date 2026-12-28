@@ -15779,3 +15779,47 @@ waiting in the shared queue.
 >
 > Record it in the log. After the restart, report how long the flows set C draw took and when the five waiting
 > confirmations started.
+
+### 28 December 17:30 UTC: restart with the confirmation-set fix; flows set C drawn in 53 minutes
+
+- **The fix** (exam_continue.py, ladder.py; deployed after the stop at 16:28):
+  - New confirmation sets are drawn and vetted in the quick pool (4 workers). Each set is written whole before it can
+    be read.
+  - The confirmation lock is taken only while a set must be drawn; a saved set is read at once.
+  - Each confirmation now logs when it starts.
+- **Also moved to the quick pool, under the owner's rule for short jobs:**
+  - The judging of tests and confirmations (`strict`, `judge_full`): median 52 s per system, 90th percentile
+    83-116 s, from the 2,816 rows judged since 22 December.
+  - The drawing of more training systems (`more_tasks`).
+  - The size tables (already built; never run now).
+- **Test (`confirm_lock_test.py`, on the staged files): passes.**
+  - **A** (stand-ins, no search). One lineage drew a new set (5 s). A lineage whose set was saved started after 0.5 s.
+    One needing the same new set waited and started at 5.0 s. The set was drawn once.
+  - **B** (search pool replaced by one that fails if used). These ran in the quick pool, and the search pool was never
+    used:
+    - a 2-system set draw (216 s);
+    - the judging of 2 solved training systems by both judges (152 s);
+    - 2 more training systems (11 s).
+  - On the deployed files, quickpool_test.py, practice_resume_test.py and gate_test.py pass.
+- **The stop (16:28:04).** Process group 601297: 78 processes, all mine, none left, no GPU of ours held. The memory log
+  kept running.
+  - Lost: the searches in progress, and three trainings.
+  - The three trainings (reaction networks fresh-s3 and blend-s3, flows blend-s2) were redone by 17:07 from fully saved
+    practice.
+- **Relaunched at 16:29:37** (pid 3271903) with the same settings: SPACING=20, W=24, 4 quick-job workers, practice
+  pools 5 x 8, MALLOC_ARENA_MAX=4, G2H_TIME_CAP=72000.
+- **The draw of flows set C took 53.3 minutes** (3,198 s) in the quick pool.
+  - 139 drawn, 99 unbounded or unjudgeable, 40 kept, no clashes with earlier sets.
+  - Before the fix it ran 10 hours in the search queue (06:24 until the stop) without finishing.
+- **The five waiting confirmations started:**
+
+  | Lineage | Score | Set | Started |
+  |---|---|---|---|
+  | Reaction networks net-s1 | 32 on test3 at 70 | A (saved) | 16:30:11 |
+  | Reaction networks net-s2 | 33 on test3 at 70 | A (saved) | 16:30:11 |
+  | Reaction networks net-s3 | 35 on test3 at 70 | A (saved) | 16:30:11 |
+  | Flows blend-s1 | 34 on set A at 50 | C (newly drawn) | 17:24:37 |
+  | Flows blend-s3 | 33 on set A at 50 | C (newly drawn) | 17:24:37 |
+
+- **Library rebuilds** ran while the draw shared the pool: flows blend-s2 waited 10.3 min, reaction networks blend-s3
+  11.6 min.

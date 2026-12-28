@@ -920,7 +920,7 @@ class Lineage:
             p = OUT / "size" / f"size_d{d}.npy"
             if not p.exists():
                 p.parent.mkdir(parents=True, exist_ok=True)
-                self.pool.submit(table_job, ([], str(p), d)).result()
+                self.quick().submit(table_job, ([], str(p), d)).result()
             out[d] = str(p)
         return out
 
@@ -1196,7 +1196,7 @@ class Lineage:
                     for e in y["equations"]:
                         sol[int(e["eq"])] = e["solution"]
                     jobs.append((by[y["id"]], self.rung, self.seed, int(y["id"].rsplit("-", 1)[1]), {(self.name, rnd): sol}))
-            rows = [x for part in self.pool.map(RC.check_job, jobs) for x in part]
+            rows = [x for part in self.quick().map(RC.check_job, jobs) for x in part]   # owner, 28 Dec: quick pool
             p.write_text(json.dumps(rows, default=float))
         passed = {r["id"] for r in rows if r.get("passes")}
         for y in t:

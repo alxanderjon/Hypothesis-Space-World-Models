@@ -113,7 +113,9 @@ def draw_set(field, name, pool, n=N_SET):
                 continue
             if len(kept) < n:
                 kept.append(r)
-    p.write_text(json.dumps(kept))
+    tmp = p.with_name(p.name + ".tmp")                           # written whole, then renamed: a reader never sees half
+    tmp.write_text(json.dumps(kept))
+    tmp.replace(p)
     log(f"confirmation set {field}-{name}: {len(kept)} systems kept; {stats} ({time.time() - t0:.0f}s)")
     return kept
 
@@ -207,7 +209,7 @@ class ContinueLineage(XM.ExamLineage):
                     for e in y["equations"]:
                         sol[int(e["eq"])] = e["solution"]
                     jobs.append((by[y["id"]], self.rung, self.seed, int(by[y["id"]]["k"]), {(self.name, tag): sol}))
-            rows = [x for part in self.pool.map(confirm_judge_job, jobs) for x in part]
+            rows = [x for part in self.quick().map(confirm_judge_job, jobs) for x in part]   # owner, 28 Dec: quick pool
             path.write_text(json.dumps(rows, default=float))
         passed = {r["id"] for r in rows if r.get("passes") and r.get("tag") != "reference"}
         for y in t:
@@ -253,7 +255,7 @@ class ContinueLineage(XM.ExamLineage):
                 return
             old = saved_keys()
             k0 = 100 + len(have)
-            recs = [r for r in self.pool.map(GD.job, [("train", self.field, k) for k in range(k0, k0 + n)])
+            recs = [r for r in self.quick().map(GD.job, [("train", self.field, k) for k in range(k0, k0 + n)])
                     if r.get("status") == "accepted" and LD.data_key(r["bursts"]) not in old]
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(json.dumps(have + recs))
@@ -262,8 +264,15 @@ class ContinueLineage(XM.ExamLineage):
     def confirm(self, rnd, tasks):
         seen = {c["set"] for c in self.rec["confirmations"]} | ({TEST_SET[self.field]} - {"test3"})   # flows: A is the test set
         name = next(chr(c) for c in range(ord("A"), ord("Z") + 1) if chr(c) not in seen)
-        with _SETS_LOCK:
-            recs = draw_set(self.field, name, self.pool)
+        p, t0 = CONT / "confirm" / f"{self.field}-{name}.json", time.time()
+        if p.exists():                                           # owner, 28 Dec: a saved set is read at once, no lock
+            recs, how = json.loads(p.read_text()), "saved"
+        else:                                                    # only a set that must be drawn takes the lock;
+            with _SETS_LOCK:                                     # drawn and vetted in the quick pool (owner, 28 Dec)
+                recs = draw_set(self.field, name, self.quick())
+            how = f"ready after {(time.time() - t0) / 60:.1f} min"
+        log(f"exam_cont {self.field} {self.name}: confirmation on set {name} started at {tasks} training systems "
+            f"(set {how})")
         for r in recs:
             self.recs[r["id"]] = r
         t = self.search(self.dir / f"confirm{name}_test.json", recs, *XM.TEST)
