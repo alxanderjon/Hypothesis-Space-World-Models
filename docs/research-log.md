@@ -15752,3 +15752,13 @@ the 03:59 restart, 49 minutes in.
 
 As with ctrl-s3 (18.8 hours), the two searches take most of the round (14.4 hours for 6.6 CPU-hours of search work),
 waiting in the shared queue.
+
+### 28 December 15:55 UTC: reaction networks net-s2 at the bar at 70; five lineages now wait behind the draw of flows set C
+
+- **Reaction networks net-s2:** test3 **33 of 40** at 70 (31 at 50), a new best and at the bar. All three
+  network-alone seeds of reaction networks are now at the bar at 70 (net-s1 32, net-s2 33, net-s3 35).
+- **Waiting behind the draw of flows set C** (since 06:24, 9.5 hours):
+  - flows blend-s1 and blend-s3 (need set C);
+  - reaction networks net-s1, net-s2 and net-s3 (their set A is saved; they need only the lock).
+- **Owner messaged** (push, 15:55): the fix needs a restart, costing about 3-5 hours of progress across all lineages.
+  The decision is the owner's.
