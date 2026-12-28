@@ -15612,3 +15612,21 @@ the 03:59 restart, 49 minutes in.
   about 20 hours for a practice slot and 17.5 and 28.4 hours for library rebuilds). They do not measure the quick pool.
 - **After the 03:59 restart,** both spent about 20 hours in Reanalyse, the test search and its judging. For flows
   blend-s2: Reanalyse 04:00 to 08:13, test search to 16:09, judging of the 40 test systems to 00:23 (8.2 hours).
+
+### 28 December 00:50 UTC: the first learner-arm confirmation (reaction networks blend-s2)
+
+- **Reaction networks blend-s2:** test3 32 of 40 at 50 training systems (34 at 30). Set A, 40 newly drawn systems it
+  had never seen: **36 of 40, bar confirmed.**
+  - It is the other old pass (34 at 30), confirmed at its next pass as the owner decided on 27 December.
+- **Confirmed bars so far:**
+
+  | Field | Lineage | Arm | Confirmation |
+  |---|---|---|---|
+  | Reaction networks | fresh-s2 | fresh network (reference) | A, 38 of 40 |
+  | Reaction networks | ctrl-s3 | made-up control (reference) | A, 32 of 40 |
+  | Reaction networks | blend-s2 | blend (learner) | A, 36 of 40 |
+  | Flows | fresh-s1 | fresh network (reference) | B, 34 of 40 |
+
+- **Still in confirmation:** reaction networks blend-s1 (35 on test3) on set A, and flows ctrl-s3 (37 on set A) on
+  set B. If blend-s1 confirms, the blend arm has the confirmed bar at 50 training systems in 2 of 3 seeds of reaction
+  networks (the rung mastery rule's 2 of 3).
