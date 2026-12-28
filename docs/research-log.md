@@ -15723,3 +15723,17 @@ the 03:59 restart, 49 minutes in.
 - **Where the time goes now:** the two searches took 14.3 hours of the 18.8 for 6.3 CPU-hours of search work. Even
   run one after another on one worker they would need only 6.3 hours, so at least 8 hours was spent waiting for
   search workers. The shared queue now holds most of every round.
+
+### 28 December 14:50 UTC: reaction networks tests at 70; the draw of flows set C now holds up four lineages
+
+- **Test3 at 70 training systems:**
+
+  | Lineage | At 50 | At 70 | |
+  |---|---|---|---|
+  | net-s1 | 30 | **32** | New best, at the bar; to be confirmed on set A |
+  | net-s3 | 30 | **35** | New best, at the bar; to be confirmed on set A |
+  | fresh-s2 | 37 | 37 | Not a new best (bar confirmed on 26 December) |
+
+- **Waiting behind the draw of flows set C** (since 06:24): flows blend-s1 and blend-s3, and reaction networks net-s1 and
+  net-s3. The two reaction-network confirmations need only the lock; their set (A) is saved.
+- The fix proposed at 11:30 awaits the owner's decision; no restart without it.
