@@ -15762,3 +15762,20 @@ waiting in the shared queue.
   - reaction networks net-s1, net-s2 and net-s3 (their set A is saved; they need only the lock).
 - **Owner messaged** (push, 15:55): the fix needs a restart, costing about 3-5 hours of progress across all lineages.
   The decision is the owner's.
+
+### 28 December 16:15 UTC: owner's decision, restart with the confirmation-set fix (logged verbatim)
+
+> Restart approved, with the fix:
+>
+> 1. Draw and check new confirmation sets in the quick pool of 4 workers, the same pool as the library rebuilds, so a
+>    draw never waits behind searches.
+> 2. Take the confirmation lock only while a set actually has to be drawn. A lineage whose confirmation set is already
+>    on disk starts its confirmation at once.
+>
+> Restart now; the loss of about 3-5 hours of progress is acceptable. Resume every lineage from its saved steps.
+>
+> Going forward, any short job of this kind (minutes of work that other steps wait on) goes in the quick pool, not the
+> search line. If you find another one, tell me rather than waiting for it to stall.
+>
+> Record it in the log. After the restart, report how long the flows set C draw took and when the five waiting
+> confirmations started.
