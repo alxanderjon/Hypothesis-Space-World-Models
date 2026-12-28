@@ -15685,3 +15685,22 @@ the 03:59 restart, 49 minutes in.
 - **Round times:**
   - Flows net-s1's round 5, the first full round since the restart (no library), took 22.8 hours.
   - The first full blend-like rounds (reaction networks ctrl-s1, round 6, and ctrl-s3, round 5) are in Reanalyse.
+
+### 28 December 11:30 UTC: a confirmation-set draw holds up three lineages (timing only; proposal for the next restart)
+
+- **What happens.**
+  - Since 06:24, flows blend-s1's confirmation has been drawing the new flows set C.
+  - The draw's jobs (candidate systems, then their references for vetting) wait in the shared search queue. Earlier
+    draws took 1-26 minutes, but the queue was empty then.
+  - The draw holds the single lock that every confirmation takes (`_SETS_LOCK` in `exam_continue.confirm`). Two more
+    lineages wait behind it:
+    - flows blend-s3 (33 on set A at 50), which needs set C too;
+    - reaction networks net-s1 (32 on test3 at 70, judged 10:24), although its set (reaction networks A) is already
+      saved.
+  - These three lineages make no progress until the draw ends. It saves only at the end, so its progress cannot be
+    seen.
+- **Results are not affected,** only timing.
+- **Proposed fix (owner's decision), for the next restart rather than a restart of its own:**
+  - draw and vet new confirmation sets in the quick-job pool;
+  - take the lock only when a set must be drawn, so a saved set is read at once.
+  - A restart now would cost about 3-5 hours of progress across all lineages.
