@@ -15600,3 +15600,15 @@ the 03:59 restart, 49 minutes in.
   - A scan of every lineage now finds no other unreported score:
     - flows ctrl-s3 (37 on A at 50) is being confirmed on B;
     - reaction networks blend-s1 and blend-s2 have finished their confirmation searches on A and are being judged.
+
+### 28 December 00:25 UTC: two blend tests at 50
+
+| Lineage | Earlier | At 50 | |
+|---|---|---|---|
+| Flows blend-s2 (set A) | 31 at 30 | 30 | Not a new best (tests without a new best: 1) |
+| Reaction networks blend-s3 (test3) | 27 at 10, 24 at 30 | 30 | New best |
+
+- **Round times:** both rounds began on 24 December under the old setup (82.0 and 74.5 hours, including waits of
+  about 20 hours for a practice slot and 17.5 and 28.4 hours for library rebuilds). They do not measure the quick pool.
+- **After the 03:59 restart,** both spent about 20 hours in Reanalyse, the test search and its judging. For flows
+  blend-s2: Reanalyse 04:00 to 08:13, test search to 16:09, judging of the 40 test systems to 00:23 (8.2 hours).
