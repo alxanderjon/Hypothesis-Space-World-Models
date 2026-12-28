@@ -15831,3 +15831,16 @@ waiting in the shared queue.
   20:01:22). Before the change, judgings waited 6.5-8.2 hours in the search queue.
 - **The round** (round 6, with the test) took 25.9 hours. It is not a clean measure: the restart at 16:28 lost about
   3 hours of its test search.
+
+### 28 December 22:05 UTC: reaction networks net-s2 confirms the bar (the first network-alone confirmation)
+
+- **Reaction networks net-s2:** test3 33 of 40 at 70 training systems; set A **33 of 40, bar confirmed.**
+- **Timing:** started 16:30:11; the search took 5.15 hours (to 21:39); the judging took 22 minutes in the quick pool.
+- **Reaction networks, seeds with the confirmed bar:**
+
+  | Arm | Seeds | Where |
+  |---|---|---|
+  | blend | 2 of 3 | s1, s2 at 50 |
+  | network alone | 1 of 3 so far | s2 at 70; s1 (32) and s3 (35) are being confirmed |
+  | made-up control | 1 of 3 | s3 at 50 |
+  | fresh network | 1 of 3 | s2 at 50 |
