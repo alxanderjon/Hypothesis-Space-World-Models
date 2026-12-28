@@ -15704,3 +15704,22 @@ the 03:59 restart, 49 minutes in.
   - draw and vet new confirmation sets in the quick-job pool;
   - take the lock only when a set must be drawn, so a saved set is read at once.
   - A restart now would cost about 3-5 hours of progress across all lineages.
+
+### 28 December 14:20 UTC: the first full blend-like round under the quick pool (no restart inside)
+
+**Reaction networks ctrl-s3, round 5** (60 training systems, no test): **18.8 hours**, from 19:09 on 27 December to
+13:58 on 28 December.
+
+| Phase | From | To | Time | Search work |
+|---|---|---|---|---|
+| Search of the 10 new systems | 19:09 | 01:57 | 6.8 h | 2.7 CPU-hours |
+| Examples (quick pool) and practice (1,000 problems) | 01:57 | 05:51 | 3.9 h | |
+| Training (GPU 3, claimed at once) | 05:51 | 06:21 | 0.5 h | |
+| Library rebuild (quick pool) | 06:21 | 06:29 | 0.1 h | |
+| Reanalyse (11 systems re-searched) | 06:29 | 13:58 | 7.5 h | 3.6 CPU-hours |
+
+- **Before the change,** the library rebuild alone waited 5.8-28.4 hours. No blend-like round without a test or a
+  restart ran under the old setup, so there is no clean round time to compare with.
+- **Where the time goes now:** the two searches took 14.3 hours of the 18.8 for 6.3 CPU-hours of search work. Even
+  run one after another on one worker they would need only 6.3 hours, so at least 8 hours was spent waiting for
+  search workers. The shared queue now holds most of every round.
