@@ -15844,3 +15844,22 @@ waiting in the shared queue.
   | network alone | 1 of 3 so far | s2 at 70; s1 (32) and s3 (35) are being confirmed |
   | made-up control | 1 of 3 | s3 at 50 |
   | fresh network | 1 of 3 | s2 at 50 |
+
+### 28 December 23:05 UTC: reaction networks, the network-alone arm also has the confirmed bar in 2 of 3 seeds (at 70)
+
+- **Reaction networks net-s1:** test3 32 of 40 at 70 training systems; set A **35 of 40, bar confirmed.**
+  - Search 6.4 hours (16:30 to 22:52); judging 8 minutes in the quick pool.
+- **Reaction networks, the confirmed bar by arm:**
+
+  | Arm | s1 | s2 | s3 | Seeds confirmed |
+  |---|---|---|---|---|
+  | blend (learner) | 50: 35, A 32 | 50: 32, A 36 | 50: 30 | **2 of 3, at 50** |
+  | network alone (learner) | 70: 32, A 35 | 70: 33, A 33 | 50: 30; 70: 35, on A now | **2 of 3, at 70** |
+  | made-up control (reference) | 70: 29 | 50: 34, A 28 (not confirmed) | 50: 32, A 32 | 1 of 3 |
+  | fresh network (reference) | 70: 31 | 50: 37, A 38 | 50: 10 | 1 of 3 |
+
+- **The rung mastery rule** (the bar in at least 2 of 3 seeds, each first pass confirmed on newly drawn systems):
+  - **holds** for the blend arm at 50 training systems and the network-alone arm at 70;
+  - **so far holds** for neither reference arm. They keep training with their learners, and fresh-s1 is at 31 at 70.
+- **Not a transfer result.** That needs the seed-by-seed comparison against both references (logged at 02:30).
+- **Reaction networks blend-s2, round 5** (60, no test) took 21.8 hours, including the 16:28 restart.
