@@ -15737,3 +15737,18 @@ the 03:59 restart, 49 minutes in.
 - **Waiting behind the draw of flows set C** (since 06:24): flows blend-s1 and blend-s3, and reaction networks net-s1 and
   net-s3. The two reaction-network confirmations need only the lock; their set (A) is saved.
 - The fix proposed at 11:30 awaits the owner's decision; no restart without it.
+
+### 28 December 15:10 UTC: the second full blend-like round under the quick pool
+
+**Reaction networks ctrl-s2, round 5** (60 training systems, no test): **20.0 hours** (19:06 on 27 December to 15:07).
+
+| Phase | Time | Search work |
+|---|---|---|
+| Search of the 10 new systems | 7.0 h | 3.8 CPU-hours |
+| Examples (quick pool) and practice | 5.1 h | |
+| Training (claimed at once) | 0.5 h | |
+| Library rebuild (quick pool) | 0.07 h (4.3 min) | |
+| Reanalyse (8 systems) | 7.4 h | 2.8 CPU-hours |
+
+As with ctrl-s3 (18.8 hours), the two searches take most of the round (14.4 hours for 6.6 CPU-hours of search work),
+waiting in the shared queue.
