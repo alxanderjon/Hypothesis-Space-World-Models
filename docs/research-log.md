@@ -15823,3 +15823,11 @@ waiting in the shared queue.
 
 - **Library rebuilds** ran while the draw shared the pool: flows blend-s2 waited 10.3 min, reaction networks blend-s3
   11.6 min.
+
+### 28 December 20:05 UTC: the first test judged in the quick pool
+
+- **Reaction networks ctrl-s1, test3 at 70:** 29 of 40, a new best (27 at 50), below the bar.
+- **Judging** of its 29 solved test systems in the quick pool took **10.6 minutes** (search saved 19:50:46, judged
+  20:01:22). Before the change, judgings waited 6.5-8.2 hours in the search queue.
+- **The round** (round 6, with the test) took 25.9 hours. It is not a clean measure: the restart at 16:28 lost about
+  3 hours of its test search.
