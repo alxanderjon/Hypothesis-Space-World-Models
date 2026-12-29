@@ -15897,3 +15897,14 @@ waiting in the shared queue.
   | fresh-s1 | 35 (50) | **B 34, confirmed** |
 
   Scores on the new sets run 8-13 below set A, except fresh-s1 (1 below).
+
+### 29 December 04:30 UTC: flows blend-s1 not confirmed on set C
+
+- **Flows blend-s1:** set A 34 of 40 at 50 training systems; set C **28 of 40, not confirmed**; it keeps training.
+  - Its second failed confirmation: set B gave 26 after 34 on A at 30.
+- **The five confirmations that waited behind the draw of set C have all finished:**
+  - reaction networks net-s1 35, net-s2 33 and net-s3 39 on A: confirmed;
+  - flows blend-s1 28 and blend-s3 25 on C: not confirmed.
+- **Confirmations so far:**
+  - reaction networks: 7 of 8 held (only ctrl-s2 failed);
+  - flows: 1 of 6 held (only fresh-s1).
