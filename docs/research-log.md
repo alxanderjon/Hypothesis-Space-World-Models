@@ -15878,3 +15878,22 @@ waiting in the shared queue.
 
 - **Flows ctrl-s2, round 5:** library rebuild 12.8 minutes after training (23:01:43 to 23:14:32). The quick pool was also
   judging the last two network confirmations.
+
+### 29 December 03:50 UTC: flows blend-s3 not confirmed on set C
+
+- **Flows blend-s3:** set A 33 of 40 at 50 training systems (best 35 at 30). Set C, newly drawn: **25 of 40, not
+  confirmed**; it keeps training.
+  - Its second failed confirmation: set B gave 22 after 35 on A at 30.
+  - Search 10.1 hours (17:24 to 03:32); judging 13 minutes in the quick pool.
+- **Flows confirmations so far:**
+
+  | Lineage | On set A | Confirmation |
+  |---|---|---|
+  | blend-s1 | 34 (30) | B 26 |
+  | blend-s1 | 34 (50) | C, still searching |
+  | blend-s3 | 35 (30) | B 22 |
+  | blend-s3 | 33 (50) | C 25 |
+  | ctrl-s3 | 37 (50) | B 25 |
+  | fresh-s1 | 35 (50) | **B 34, confirmed** |
+
+  Scores on the new sets run 8-13 below set A, except fresh-s1 (1 below).
