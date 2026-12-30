@@ -15941,3 +15941,20 @@ waiting in the shared queue.
 
   The searches waited longer than in the rounds of 28 December (18.8 and 20.0 hours), because the shared queue also
   held the five confirmations (200 systems at 3,000 tries).
+
+### 30 December 13:50 UTC: a full flows blend round under the quick pool
+
+**Flows blend-s3, round 5** (60 training systems, no test): **34.0 hours** (03:46 on 29 December to 13:44 on
+30 December), with no restart inside.
+
+| Phase | Time | Search work |
+|---|---|---|
+| Search of the 10 new systems | 13.2 h | 9.4 CPU-hours |
+| Practice (1,000 problems; 0.5 h waiting for a slot) | 8.7 h | |
+| Training | 0.5 h | |
+| Library rebuild (quick pool) | 3 min | |
+| Reanalyse (20 systems) | 11.4 h | 8.6 CPU-hours |
+
+- **The searches take most of the round:** 24.6 hours for 18 CPU-hours of search work. That is about 2.5 times the
+  search work of a reaction-network round, and the server has been oversubscribed (load 90-100 on 48 cores).
+- **The library rebuild,** the step the quick pool was for, took 3 minutes. Before the change it waited 5.8-28.4 hours.
