@@ -15972,3 +15972,12 @@ waiting in the shared queue.
   test (at 90 training systems) unless that test beats its best.
 - **Flows blend-s1, round 5** (60 training systems, no test, no restart inside) took 34.3 hours, like blend-s3's 34.0.
 - **One training waited 24 minutes for a GPU** (flows fresh-s1, 13:57): weyl held 7 of the 8 GPUs.
+
+### 30 December 21:00 UTC: flows blend-s2 at the bar at 70; the longest quick-pool rebuild wait so far
+
+- **Flows blend-s2:** set A **34 of 40** at 70 training systems, a new best (31 at 30, 30 at 50).
+  - Its confirmation on set B started at once (20:44:11; the set was saved).
+  - Set B so far: blend-s1 26, blend-s3 22, ctrl-s3 25, fresh-s1 34.
+- **Reaction networks ctrl-s3, round 7:** the library rebuild took **15.0 minutes** after training (20:33 to 20:48).
+  - It waited behind the judging of flows blend-s2's test in the same 4-worker quick pool.
+  - Longest so far; the others were 2.6-12.8 minutes. Before the quick pool these waits were 5.8-28.4 hours.
