@@ -15958,3 +15958,17 @@ waiting in the shared queue.
 - **The searches take most of the round:** 24.6 hours for 18 CPU-hours of search work. That is about 2.5 times the
   search work of a reaction-network round, and the server has been oversubscribed (load 90-100 on 48 cores).
 - **The library rebuild,** the step the quick pool was for, took 3 minutes. Before the change it waited 5.8-28.4 hours.
+
+### 30 December 15:10 UTC: tests at 70 since 06:00; two learner lineages one test from stopping
+
+| Field | Lineage | Score (of 40) | Best | Tests without a new best |
+|---|---|---|---|---|
+| Flows | fresh-s2 | 24 on A | 28 (50) | 1 |
+| Flows | net-s2 | 25 on A | 26 (30) | **2** |
+| Reaction networks | ctrl-s2 | 31 on test3 | 34 (50) | 1 |
+| Reaction networks | blend-s2 | 32 on test3 | 34 (30) | **2** (bar confirmed at 50) |
+
+- **One test from stopping:** flows net-s2 and reaction networks blend-s2, both learner arms. Each stops after its next
+  test (at 90 training systems) unless that test beats its best.
+- **Flows blend-s1, round 5** (60 training systems, no test, no restart inside) took 34.3 hours, like blend-s3's 34.0.
+- **One training waited 24 minutes for a GPU** (flows fresh-s1, 13:57): weyl held 7 of the 8 GPUs.
