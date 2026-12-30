@@ -15908,3 +15908,36 @@ waiting in the shared queue.
 - **Confirmations so far:**
   - reaction networks: 7 of 8 held (only ctrl-s2 failed);
   - flows: 1 of 6 held (only fresh-s1).
+
+### 30 December 01:30 UTC: the exam from 06:09 on 29 December to 01:21 on 30 December (a gap in my check-ins)
+
+- **My check-ins stopped** for those 19 hours: this session was not running, and the exam ran unattended.
+- **Checked now:**
+  - no errors, anomalies, paused searches or stops;
+  - memory never below 80.8 GB available;
+  - all 11 trainings claimed their GPU at once.
+- **New test scores:**
+
+  | Field | Lineage | Before | Now | |
+  |---|---|---|---|---|
+  | Reaction networks | fresh-s3 | 10 at 50 | 21 at 70 | New best |
+  | Flows | fresh-s1 | 35 at 50 | 36 at 70 | New best (bar confirmed on B, 27 December) |
+  | Flows | net-s3 | 24 at 50 | 26 at 70 | New best |
+  | Flows | fresh-s3 | 13 at 50 | 20 at 70 | New best |
+  | Flows | net-s1 | 27 at 50 | 23 at 70 | Tests without a new best: 1 |
+
+- **No new confirmations:** no lineage without a confirmed bar reached 32.
+- **Library-rebuild waits:** 3.6-7.2 minutes (5 rebuilds).
+- **The first full blend-like round since the 28 December restart:** reaction networks ctrl-s1, round 7 (80 training
+  systems, no test), **25.6 hours.**
+
+  | Phase | Time | Search work |
+  |---|---|---|
+  | Search of the 10 new systems | 9.4 h | 3.3 CPU-hours |
+  | Practice (1,000 problems) | 7.4 h | |
+  | Training | 0.6 h | |
+  | Library rebuild | 0.1 h | |
+  | Reanalyse (17 systems) | 11.2 h | 4.6 CPU-hours |
+
+  The searches waited longer than in the rounds of 28 December (18.8 and 20.0 hours), because the shared queue also
+  held the five confirmations (200 systems at 3,000 tries).
