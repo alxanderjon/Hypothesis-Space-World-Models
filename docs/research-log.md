@@ -15981,3 +15981,22 @@ waiting in the shared queue.
 - **Reaction networks ctrl-s3, round 7:** the library rebuild took **15.0 minutes** after training (20:33 to 20:48).
   - It waited behind the judging of flows blend-s2's test in the same 4-worker quick pool.
   - Longest so far; the others were 2.6-12.8 minutes. Before the quick pool these waits were 5.8-28.4 hours.
+
+### 31 December 06:10 UTC: tests at 70 since 21:00; three confirmations running
+
+| Field | Lineage | Score (of 40) | Best before | Next |
+|---|---|---|---|---|
+| Reaction networks | blend-s3 | 34 on test3 | 30 (50) | **Confirmation on set A**, started 22:18 |
+| Reaction networks | blend-s1 | 37 on test3 | 35 (50) | New best; bar already confirmed |
+| Flows | ctrl-s2 | 28 on A | 30 (50) | Tests without a new best: 1 |
+| Flows | ctrl-s1 | 29 on A | 28 (50) | New best |
+| Flows | ctrl-s3 | 35 on A | 37 (50) | **Confirmation on set C**, started 06:01 (B gave 25) |
+
+- **Running:**
+  - flows blend-s2 on set B (since 20:44);
+  - reaction networks blend-s3 on set A;
+  - flows ctrl-s3 on set C.
+
+  If blend-s3 confirms, the blend arm has the confirmed bar in 3 of 3 reaction-network seeds.
+- **Every confirmation started the moment its test was judged:** each set was already saved, so none waited for the
+  lock.
