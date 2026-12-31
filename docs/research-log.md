@@ -16000,3 +16000,20 @@ waiting in the shared queue.
   If blend-s3 confirms, the blend arm has the confirmed bar in 3 of 3 reaction-network seeds.
 - **Every confirmation started the moment its test was judged:** each set was already saved, so none waited for the
   lock.
+
+### 31 December 08:30 UTC: flows blend-s2 not confirmed on set B
+
+- **Flows blend-s2:** set A 34 of 40 at 70 training systems; set B **24 of 40, not confirmed**; it keeps training.
+  - The search took 10.8 hours (20:44 to 07:33).
+  - The judging took 55 minutes in the quick pool. Single flows judgments can take up to about 38 minutes.
+- **Flows confirmations: 1 of 7 held,** only fresh-s1 (34 on B).
+
+  | Lineage | Score on A | Confirmation |
+  |---|---|---|
+  | blend-s1 | 34 | 26 on B, then 28 on C |
+  | blend-s2 | 34 | 24 on B |
+  | blend-s3 | 35 | 22 on B, then 25 on C |
+  | ctrl-s3 | 37 | 25 on B; C running |
+
+  The new sets keep scoring 6-13 below set A.
+- **Flows net-s1, round 7** (80 training systems): 4 of 10 new systems solved; no test.
