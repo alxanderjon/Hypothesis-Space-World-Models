@@ -16038,3 +16038,16 @@ waiting in the shared queue.
   - blend: only in s1 (s2 below the fresh network, s3 tied with the made-up control);
   - network alone: in s1 and s3, but below the fresh network in s2.
 - The test-retest spread of one test is about 4 systems (19-20 December).
+
+### 31 December 16:05 UTC: flows ctrl-s3 confirms the bar on set C; a second gap in my check-ins (09:37-16:03)
+
+- **My check-ins stopped again** from 09:37 to 16:03: this session was not running.
+  - **Checked now:** no errors, anomalies, paused searches, GPU waits or stops; memory never below 85.6 GB available;
+    all 4 trainings claimed their GPU at once.
+- **Flows ctrl-s3** (made-up control, a reference arm): set A 35 of 40 at 70 training systems; set C, newly drawn:
+  **33 of 40, bar confirmed** (15:42).
+  - Its first pass, 37 on A at 50, failed on B with 25.
+  - Flows confirmations so far: 2 of 8 held, both in reference arms (fresh-s1 34 on B, ctrl-s3 33 on C).
+- **Reaction networks fresh-s2:** test3 38 of 40 at 90 training systems, a new best (37 at 70); bar already confirmed.
+- **Library-rebuild waits:** 2.4, 5.2 and 2.4 minutes (flows blend-s3 and blend-s1, reaction networks blend-s2).
+- **/home:** 60 GB free, down from 77 GB at 09:37. Other users' files; the exam writes only to /SSD.
