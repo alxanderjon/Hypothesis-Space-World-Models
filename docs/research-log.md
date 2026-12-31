@@ -16017,3 +16017,24 @@ waiting in the shared queue.
 
   The new sets keep scoring 6-13 below set A.
 - **Flows net-s1, round 7** (80 training systems): 4 of 10 new systems solved; no test.
+
+### 31 December 09:30 UTC: reaction networks, both learner arms have the confirmed bar in 3 of 3 seeds
+
+- **Reaction networks blend-s3:** test3 34 of 40 at 70 training systems; set A **38 of 40, bar confirmed.**
+- **Reaction networks at 70 training systems** (test3 of 40; confirmations on set A):
+
+  | Arm | s1 | s2 | s3 | Seeds with the confirmed bar |
+  |---|---|---|---|---|
+  | blend (learner) | 37 (A 32 at 50) | 32 (A 36 at 50) | 34 (A 38 at 70) | **3 of 3** (2 of 3 at 50) |
+  | network alone (learner) | 32 (A 35) | 33 (A 33) | 35 (A 39) | **3 of 3** (all at 70) |
+  | made-up control (reference) | 29 | 31 (A 28 at 50, not confirmed) | 34 (A 32 at 50) | 1 of 3 |
+  | fresh network (reference) | 31 | 37 (A 38 at 50) | 21 | 1 of 3 |
+
+- **Training systems each arm needed** for the confirmed bar in at least 2 of 3 seeds (the rung mastery rule):
+  - blend 50;
+  - network alone 70;
+  - neither reference arm so far.
+- **Not a transfer result.** Seed by seed on test3 at 70, a learner beats both references only sometimes:
+  - blend: only in s1 (s2 below the fresh network, s3 tied with the made-up control);
+  - network alone: in s1 and s3, but below the fresh network in s2.
+- The test-retest spread of one test is about 4 systems (19-20 December).
