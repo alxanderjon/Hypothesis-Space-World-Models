@@ -16064,3 +16064,11 @@ waiting in the shared queue.
 - **Since 18:09:** no errors, GPU waits or stops; memory never below 100 GB available.
 - **Library rebuild:** flows ctrl-s2's took 2.9 minutes.
 - **/home** (other users) fell to 48 GB at 20:30, and is now 51 GB.
+
+### 31 December 23:10 UTC: reaction networks fresh-s1 at the bar at 90
+
+- **Reaction networks fresh-s1** (fresh network, a reference arm): test3 **35 of 40** at 90 training systems.
+  - Earlier: 0 at 10, 0 at 30, 4 at 50, 31 at 70.
+  - Its confirmation on set A started at once (22:54; the set was saved).
+- **If it confirms,** the fresh-network arm has the confirmed bar in 2 of 3 reaction-network seeds at 90 training
+  systems. That compares with 50 for blend and 70 for the network alone.
