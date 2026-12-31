@@ -16051,3 +16051,16 @@ waiting in the shared queue.
 - **Reaction networks fresh-s2:** test3 38 of 40 at 90 training systems, a new best (37 at 70); bar already confirmed.
 - **Library-rebuild waits:** 2.4, 5.2 and 2.4 minutes (flows blend-s3 and blend-s1, reaction networks blend-s2).
 - **/home:** 60 GB free, down from 77 GB at 09:37. Other users' files; the exam writes only to /SSD.
+
+### 31 December 21:10 UTC: reaction-network tests at 90 training systems
+
+| Lineage | At 70 | At 90 | |
+|---|---|---|---|
+| fresh-s2 | 37 | 38 | New best (bar confirmed at 50) |
+| net-s1 | 32 | 35 | New best (bar confirmed at 70) |
+| net-s2 | 33 | 32 | Tests without a new best: 1 (bar confirmed at 70) |
+| ctrl-s1 | 29 | 31 | New best, below the bar |
+
+- **Since 18:09:** no errors, GPU waits or stops; memory never below 100 GB available.
+- **Library rebuild:** flows ctrl-s2's took 2.9 minutes.
+- **/home** (other users) fell to 48 GB at 20:30, and is now 51 GB.
