@@ -16196,3 +16196,17 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
   stayed at 40-56 GB. 86 GB is available now.
 - **/home** (other users) is at 15 GB free. /SSD has 178 GB free.
 - **Still one test from stopping:** flows net-s2 and reaction networks blend-s2 (their tests at 90 are pending).
+
+### 1 January 20:25 UTC: flows blend-s3 confirms the bar (34 of 40 on set D at 70), the first flows learner to do so
+
+- **Flows blend-s3:** **34 of 40** on the new set D at 70 training systems. **Bar confirmed.**
+  - Its test was 32 on A at 70. Its earlier first passes failed on B (22, at 30) and C (25, at 50).
+  - The confirmation search took 13.3 hours (06:50 to 20:11). Judging in the quick pool took 11 minutes.
+- **Round 6** (70 training systems) took 54.7 hours, including the set D draw and the confirmation. Training solved 6
+  of 10, and Reanalyse newly solved 3 equations.
+  - Its best is still 35 (at 30), so this is its second test without a new best. It is now one test from stopping.
+- **Flows, confirmed:** fresh-s1 (at 50), ctrl-s3 (at 70), blend-s3 (at 70). Flows confirmations held 3 of 9.
+- **Not a transfer result:** in seed 3, the made-up-systems control (ctrl-s3) also confirmed at 70. In seed 1 the fresh
+  network confirmed at 50; blend-s1 (34 on A at 70) is being confirmed on D.
+- **Library rebuild:** reaction networks blend-s2's took 14.2 minutes (20:08 to 20:22), because it waited behind this
+  confirmation's judging in the quick pool. Its training claimed GPU 2 at once.
