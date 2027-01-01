@@ -16210,3 +16210,12 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
   network confirmed at 50; blend-s1 (34 on A at 70) is being confirmed on D.
 - **Library rebuild:** reaction networks blend-s2's took 14.2 minutes (20:08 to 20:22), because it waited behind this
   confirmation's judging in the quick pool. Its training claimed GPU 2 at once.
+
+### 1 January 21:35 UTC: flows fresh-s1 35 on A at 90
+
+- **Flows fresh-s1, round 8** (90 training systems): **35 of 40** on A. Its best is 36 (at 70), so this is its first
+  test without a new best. It is already confirmed (B 34 at 50), so no confirmation follows.
+  - Training solved 9 of 10, and Reanalyse newly solved 2 equations.
+  - The round took 44.9 hours (31 December 00:38 to 21:30).
+- **Other:** flows ctrl-s2's practice started without waiting (1,000 problems in 5.5 hours).
+- **Still confirming:** flows blend-s1 on D (since 12:38) and flows net-s3 on B (since 19:01).
