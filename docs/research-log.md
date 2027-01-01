@@ -16239,3 +16239,15 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
      then removed.
 - **Free space now:** /home 37 GB, /SSD 150 GB. The exam was not interrupted.
 - The script is `overflow_swap.sh` in the session scratchpad. Its output is in `/SSD/alex/ssd_overflow_copy.log`.
+
+### 1 January 22:50 UTC: reaction networks ctrl-s3 30 on test3 at 90; two rounds finished
+
+- **Reaction networks ctrl-s3, round 8** (90 training systems): **30 of 40** on test3 (30 on the recordings). Its best
+  is 34 (at 70), so this is its first test without a new best. It is already confirmed (A 32 at 50).
+  - Training solved 7 of 10, and Reanalyse newly solved 3 equations.
+  - The round took 39.9 hours (31 December 06:42 to 22:34).
+- **Flows ctrl-s3, round 7** (80 training systems; no test): training solved 7 of 10, and Reanalyse newly solved 2
+  equations. The round took 30.6 hours (31 December 15:42 to 22:21).
+- **Library rebuild:** flows ctrl-s2's took 4.0 minutes (22:04 to 22:08). Its training claimed GPU 2 at once.
+- **Other:** reaction networks net-s3's practice slot waited 3.35 hours.
+- **Memory and disks:** 123 GB of memory available. /home 40 GB free, /SSD 152 GB.
