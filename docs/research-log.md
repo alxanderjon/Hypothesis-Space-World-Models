@@ -16138,3 +16138,12 @@ waiting in the shared queue.
 - **Confirmations still running:**
   - reaction networks fresh-s1 on set A, since 22:54 yesterday;
   - flows blend-s3 on set D, since 06:50.
+
+### 1 January 09:50 UTC: another memory dip (11 GB free at 09:48, another user's jobs); owner messaged
+
+- **At 09:48** 11 GB was available, with swap full. weyl's processes held 132 GB (the largest 25 GB).
+- **By 09:49** they were down to 107 GB, and 38 GB was available. The exam stayed flat at 48 GB and was not harmed.
+- This is the fourth dip today (04:53, 08:13, 08:49, 09:48), all from weyl's jobs. Owner messaged (push).
+- **/home** (other users) is at 17 GB free, falling about 6 GB an hour since 09:10.
+- **The server is oversubscribed:** load 116 on 48 cores (68 of our processes running, 39 of weyl's). Rounds may run
+  slower.
