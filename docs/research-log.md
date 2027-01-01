@@ -16094,3 +16094,11 @@ waiting in the shared queue.
   user's job (13.9 GB free), under the owner's sharing rule.
 - **Still confirming:** reaction networks fresh-s1 (35 on test3 at 90) on set A, since 22:54.
 - **/home** (other users) is at 38 GB free.
+
+### 1 January 06:55 UTC: flows set D drawn in 45 minutes; blend-s3's confirmation on D started
+
+- **Flows set D:** drawn and vetted in the quick pool in 44.5 minutes (2,670 s).
+  - 126 drawn, 86 unbounded or unjudgeable, 0 clashes with earlier sets, 40 kept.
+  - Flows blend-s3's confirmation on D started at 06:50:54 (its test: 32 on A at 70).
+- **Reaction networks blend-s3, round 7:** trained on a GPU shared with another user's job (4 GB claimed). Its library
+  rebuild took 6.9 minutes; it finished as the set D draw ended in the same quick pool.
