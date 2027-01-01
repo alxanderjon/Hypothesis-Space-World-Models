@@ -16072,3 +16072,12 @@ waiting in the shared queue.
   - Its confirmation on set A started at once (22:54; the set was saved).
 - **If it confirms,** the fresh-network arm has the confirmed bar in 2 of 3 reaction-network seeds at 90 training
   systems. That compares with 50 for blend and 70 for the network alone.
+
+### 1 January 04:55 UTC: server memory low because of another user's jobs (watch item)
+
+- **At 04:50** available memory fell to 34.6 GB, and to 27 GB by 04:52, with swap full.
+  - weyl's processes held 113 GB, one of them 47.5 GB and growing (26.8 GB at 04:36).
+  - The exam was flat at about 49 GB: main process 10.0 GB, 71 processes.
+- **Owner messaged** (push). No action on other users' processes.
+- **If the exam is killed for memory,** the standing rule of 12 December applies: the memory log shows the exam did not
+  cause this, so resume right away and tell.
