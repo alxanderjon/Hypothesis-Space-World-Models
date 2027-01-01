@@ -16126,3 +16126,15 @@ waiting in the shared queue.
 - **/home** (other users) is at 19 GB free, below the 20 GB alert line. The exam writes only to /SSD (179 GB free).
   Our own files on that disk total about 2.4 GB: the repository 0.24 GB, session files 0.14 GB, and 2.0 GB of old
   scratch data from November and December, which can be deleted if needed.
+
+### 1 January 09:15 UTC: check-in; no new tests; two confirmations running
+
+- **No errors** since the restart of 28 December. No stopped searches. The exam and its memory log are alive.
+- **Memory:** 74 GB available (weyl's processes at 67 GB, ours 46 GB).
+- **Disks:** /SSD has 179 GB free and /home 20 GB.
+- **Round times:** reaction networks blend-s1, round 7: 25.2 hours. Flows ctrl-s1, round 7: 26.5 hours.
+- **Library rebuild:** reaction networks ctrl-s2's took 7.1 minutes (08:31 to 08:38).
+- **No new test scores** since flows blend-s3's 32 on A at 06:06.
+- **Confirmations still running:**
+  - reaction networks fresh-s1 on set A, since 22:54 yesterday;
+  - flows blend-s3 on set D, since 06:50.
