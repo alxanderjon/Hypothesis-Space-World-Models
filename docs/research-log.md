@@ -16219,3 +16219,23 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
   - The round took 44.9 hours (31 December 00:38 to 21:30).
 - **Other:** flows ctrl-s2's practice started without waiting (1,000 problems in 5.5 hours).
 - **Still confirming:** flows blend-s1 on D (since 12:38) and flows net-s3 on B (since 19:01).
+
+### 1 January 21:55 UTC: /home below 10 GB (other users); our 29 GB of old outputs moved back to /SSD
+
+- **/home** (filled by other users, about 3 GB an hour today) fell to 8.5 GB free at 21:48.
+  - The exam writes only to /SSD, but this repository and the session files are on /home.
+- **The fix:** our old stage and rung directories were moved back to /SSD. They had been moved to
+  `/home/alex/ssd_overflow/g2h/` on 26 November and 1 December (entries above), when /SSD was short.
+  - The directories: `run1`, `run2`, `stageX`, `step2`, `stageA`, `pilot`, `ladder/q41`, `ladder/q43`, and the q43r
+    backup of 3 December.
+  - None had been written since 3 December, and no process had them open.
+- **Nothing deleted before it was copied and checked:**
+  1. Copied to `/SSD/alex/ssd_overflow/g2h/` with rsync: 3,635 files, 29.06 GB, in 2.3 minutes.
+  2. Checked: a second rsync pass found no differences, and the file counts match.
+  3. The 8 symlinks under `g2h/` on /SSD now point to the copy. Each was replaced in one step, so a reader never saw a
+     missing path. Each link lists the same files as before, and 40 sampled JSON files read correctly through the
+     repository's paths.
+  4. The /home originals were replaced by symlinks to the copy, in case any path was resolved before the switch, and
+     then removed.
+- **Free space now:** /home 37 GB, /SSD 150 GB. The exam was not interrupted.
+- The script is `overflow_swap.sh` in the session scratchpad. Its output is in `/SSD/alex/ssd_overflow_copy.log`.
