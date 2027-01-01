@@ -16102,3 +16102,15 @@ waiting in the shared queue.
   - Flows blend-s3's confirmation on D started at 06:50:54 (its test: 32 on A at 70).
 - **Reaction networks blend-s3, round 7:** trained on a GPU shared with another user's job (4 GB claimed). Its library
   rebuild took 6.9 minutes; it finished as the set D draw ended in the same quick pool.
+
+### 1 January 08:15 UTC: server memory down to 15 GB free (another user's jobs); owner messaged
+
+- **At 08:13** 15 GB was available, with swap full.
+  - weyl's processes held 124 GB (the largest 45 GB, plus new jobs).
+  - The exam was flat at 49 GB (main process 8.5 GB).
+- **Owner messaged** (push). No action on other users' processes.
+- **If the exam is killed for memory,** it is resumed at once under the rule of 12 December, since the memory log shows
+  it did not cause this.
+- **/home** (other users) is at 22 GB free.
+- **Also:** reaction networks ctrl-s2's training waited 31 minutes for a GPU (07:25 to 07:56). Flows ctrl-s3's library
+  rebuild took 5.3 minutes.
