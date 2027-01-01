@@ -16081,3 +16081,16 @@ waiting in the shared queue.
 - **Owner messaged** (push). No action on other users' processes.
 - **If the exam is killed for memory,** the standing rule of 12 December applies: the memory log shows the exam did not
   cause this, so resume right away and tell.
+
+### 1 January 06:10 UTC: flows blend-s3 at the bar again at 70 (set D being drawn); memory recovered
+
+- **Flows blend-s3:** set A **32 of 40** at 70 training systems (best 35 at 30).
+  - Its earlier first passes failed on B (22) and C (25).
+  - This one is confirmed on a new set, **D**, drawn and vetted in the quick pool since 06:06.
+- **Memory:** the low point was 24.7 GB available at 04:53 (another user's job).
+  - It is 44 GB now.
+  - The exam reached about 59 GB while two trainings and the set D draw ran at once (usually 49-54 GB).
+- **GPUs:** one training waited 15 minutes (05:52 to 06:07) with every GPU busy. It then shared GPU 2 with another
+  user's job (13.9 GB free), under the owner's sharing rule.
+- **Still confirming:** reaction networks fresh-s1 (35 on test3 at 90) on set A, since 22:54.
+- **/home** (other users) is at 38 GB free.
