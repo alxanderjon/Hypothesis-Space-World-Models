@@ -16114,3 +16114,15 @@ waiting in the shared queue.
 - **/home** (other users) is at 22 GB free.
 - **Also:** reaction networks ctrl-s2's training waited 31 minutes for a GPU (07:25 to 07:56). Flows ctrl-s3's library
   rebuild took 5.3 minutes.
+
+### 1 January 08:55 UTC: server memory down to 4 GB free, then back to 66 GB; /home below 20 GB; owner messaged
+
+- **At 08:49** only 4 GB was available, with swap full.
+  - weyl's processes held 141 GB.
+  - The exam was flat at 45 GB (main process 7.9 GB).
+- **By 08:52** weyl's processes were down to 76 GB, and 66 GB was available.
+- **The exam was not killed,** and no process of ours was lost.
+- **Owner messaged** (two pushes: the low point, then the recovery). No action on other users' processes.
+- **/home** (other users) is at 19 GB free, below the 20 GB alert line. The exam writes only to /SSD (179 GB free).
+  Our own files on that disk total about 2.4 GB: the repository 0.24 GB, session files 0.14 GB, and 2.0 GB of old
+  scratch data from November and December, which can be deleted if needed.
