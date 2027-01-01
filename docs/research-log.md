@@ -16147,3 +16147,52 @@ waiting in the shared queue.
 - **/home** (other users) is at 17 GB free, falling about 6 GB an hour since 09:10.
 - **The server is oversubscribed:** load 116 on 48 cores (68 of our processes running, 39 of weyl's). Rounds may run
   slower.
+
+### 1 January 10:00 UTC: reaction networks fresh-s1 confirms the bar (34 of 40 on set A at 90)
+
+- **Reaction networks fresh-s1:** **34 of 40** on set A at 90 training systems. **Bar confirmed.**
+  - Its first pass was 35 on test3 at 90. The confirmation search took 11.1 hours (22:54 to 10:00).
+  - Its round 8 ended at the same time: training solved 10 of 10; test3 35 (new best).
+- **Reaction networks, confirmed:**
+  - blend 3 of 3 (at 50, 50, 70);
+  - network alone 3 of 3 (all at 70);
+  - ctrl-s3 (at 50);
+  - fresh-s2 (at 50);
+  - fresh-s1 (at 90).
+- **Confirmations held:** reaction networks 9 of 10 (only ctrl-s2's failed, 28 on A). Flows 2 of 8.
+- **Not a transfer result:** seed by seed, the learners reach the bar first only in seed 1.
+  - Seed 1: blend at 50, network at 70, fresh at 90.
+  - Seed 2: blend and fresh both at 50.
+  - Seed 3: ctrl at 50, before blend and network (70).
+
+### 1 January 20:10 UTC: session paused 10:00 to 20:07 (check-ins at 12:09, 15:09 and 18:09 missed); caught up
+
+The monitoring session was not running from about 10:01 to 20:07. The check-ins at 12:09, 15:09 and 18:09 fired but
+were not handled, and the alerts monitor was off from about 10:12. Caught up from the logs at 20:07.
+
+- **No errors or stopped searches.** The exam and its memory log stayed alive, and no GPU was lost.
+- **New test scores:**
+  - **flows blend-s1: 34 of 40 on A at 70** (its third pass: B 26 at 30, C 28 at 50). Its confirmation on set D
+    started at 12:38 (set saved, drawn for blend-s3);
+  - **flows net-s3: 34 of 40 on A at 90** (its first pass; 26 at 70). Its confirmation on set B started at 19:01
+    (set saved);
+  - flows fresh-s3: 20 on A at 90 (one test without a new best);
+  - reaction networks fresh-s3: 27 on test3 at 90 (new best; 30 on the recordings).
+- **Confirming now:**
+  - flows blend-s3 on D (since 06:50);
+  - flows blend-s1 on D (since 12:38);
+  - flows net-s3 on B (since 19:01).
+- **Round times (blend-like):**
+  - reaction networks blend-s3, round 7: 34.5 hours (it shared a GPU; its practice slot waited 2.2 hours);
+  - flows blend-s2, round 7: 31.0 hours.
+  - Reference arms took 30.9 to 42.2 hours. Reaction networks fresh-s1's round took 54.7 hours, including its
+    11.1-hour confirmation.
+  - The server is oversubscribed (load about 116 on 48 cores, with weyl's jobs).
+- **Library rebuild:** reaction networks ctrl-s1's took 6.8 minutes (16:03 to 16:10). Its training shared GPU 3 with
+  another user's job (at once, no wait).
+- **Other:** practice slots waited 1.7 to 4.4 hours (hours-long jobs, not short ones). 50 more reaction-network
+  training systems were drawn at 19:00.
+- **Memory:** one more dip, to 13.9 GB available at 10:52 (weyl's jobs; back above 29 GB within 6 minutes). The exam
+  stayed at 40-56 GB. 86 GB is available now.
+- **/home** (other users) is at 15 GB free. /SSD has 178 GB free.
+- **Still one test from stopping:** flows net-s2 and reaction networks blend-s2 (their tests at 90 are pending).
