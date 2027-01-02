@@ -16297,3 +16297,11 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
 - **No new test scores.** Flows net-s3's confirmation on B has been running since 19:01.
 - **Memory:** lowest 97.5 GB available since 00:09, with the server load at about 60.
 - **Disks:** /home 39 GB free, /SSD 153 GB.
+
+### 2 January 03:45 UTC: flows net-s1 27 on A at 90 (one test from stopping)
+
+- **Flows net-s1, round 8** (90 training systems): **27 of 40** on A.
+  - Its tests: 16 at 30, 27 at 50, 23 at 70, 27 at 90. Its best is 27 (at 50), so this is its second test without a
+    new best. It is one test from stopping.
+  - Training solved 6 of 10, and Reanalyse newly solved 4 equations.
+  - The round took 43.2 hours (31 December 08:26 to 2 January 03:40).
