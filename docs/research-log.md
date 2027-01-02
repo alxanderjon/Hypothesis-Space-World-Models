@@ -16410,3 +16410,17 @@ confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on averag
     vary by chance over 64 to 77.
   - The owner was told at once. The test is still twice as large, which halves the luck in a single score. Whether
     passes on the 80 hold will show on the new confirmation sets.
+
+### 2 January 09:10 UTC: check-in after the restart
+
+- **No errors since the restart.** No stopped searches. The exam (pid 3629756) and its memory log are alive.
+- **Starting scores on the 80:** none judged yet. The searches on E have been running since 06:50: six for the starts,
+  plus the tests at 90 of flows net-s2, ctrl-s2 and fresh-s2.
+- **Saved practice worked across the restart.** Two batches resumed from their saved chunks (7 of 10 each):
+  - reaction networks fresh-s3 (1.78 hours) and flows blend-s2 (2.44 hours);
+  - the trainings that followed claimed their GPUs at once.
+- **First round finished after the restart:** reaction networks fresh-s1, round 9 (100 training systems; no test):
+  training solved 10 of 10, and Reanalyse newly solved 1 equation. The round took 23.0 hours.
+- **Memory:** 97 GB available (lowest 83 GB since 06:09). Our processes hold 59 GB, with more practice batches
+  resumed at once.
+- **Disks:** /home (other users) is falling again: 34 GB at 06:57, 23 GB at 09:09. /SSD has 150 GB free.
