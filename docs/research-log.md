@@ -16424,3 +16424,15 @@ confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on averag
 - **Memory:** 97 GB available (lowest 83 GB since 06:09). Our processes hold 59 GB, with more practice batches
   resumed at once.
 - **Disks:** /home (other users) is falling again: 34 GB at 06:57, 23 GB at 09:09. /SSD has 150 GB free.
+
+### 2 January 10:55 UTC: reaction networks ctrl-s2 34 on test3 at 90; confirmation on set B started
+
+- **Reaction networks ctrl-s2, round 8** (90 training systems): **34 of 40** on test3 (34 on the recordings).
+  - Its first pass failed on set A (28, at 50), so under the rule it is confirmed on the next set it has not seen.
+    Its confirmation on **set B** (saved since 22 December) started at 10:54:36.
+- **Also:**
+  - reaction networks net-s3, round 9 (100; no test): training solved 9 of 10, and Reanalyse newly solved 1 equation;
+    34.3 hours with the searches redone after the restart;
+  - flows blend-s2's library rebuild took 5.1 minutes (09:34 to 09:39).
+- **Set E searches:** none finished yet (running since 06:50).
+- **Disks:** /home (other users) is at 20 GB free.
