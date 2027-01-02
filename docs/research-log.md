@@ -16443,3 +16443,14 @@ confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on averag
   - This is a new best (its tests: 17, 34, 32, 32, 35 at 10 to 90). Its count of tests without a new best is back to
     0; it had been one test from stopping. It is already confirmed (A 36 at 50).
   - Training solved 8 of 10, and Reanalyse newly solved 3 equations.
+
+### 2 January 11:20 UTC: /home below 20 GB again (other users); 1.6 GB of my old scratch data moved to /SSD
+
+- **/home** (other users, about 5 GB an hour this morning) fell to 19 GB free at 11:14.
+- **Moved to /SSD:** seven of my session-scratch folders from 1 to 8 November (old scratch checks, not used by any
+  running process): `ceiling_refcache`, `g1`, `t31_data`, `dl`, `t31_gen`, `practice_b`, `t28_hist`.
+  - 10,616 files, 1.6 GB, now in `/SSD/alex/scratch_archive/session-9a225413/`.
+  - Each was copied, checked (no differences, same file counts), replaced by a symlink, and only then removed from
+    /home.
+- **What is left:** nothing large of ours on /home except the Python environment the exam runs on (22 GB, in use).
+  /home 20 GB free, /SSD 149 GB. The exam writes only to /SSD. Owner messaged.
