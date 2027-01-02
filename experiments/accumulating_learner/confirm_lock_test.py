@@ -108,12 +108,20 @@ def main():
         ok["judge"] = Forbidden.used == 0 and (tmp / "jf_rollout.json").exists() and (tmp / "r99_rollout.json").exists()
         print(f"B2. judging of {len(pick)} solved training systems in the quick pool ({time.time() - tq:.0f} s): judge_full "
               f"{n_full} pass, strict {n_strict} pass; search pool used {Forbidden.used} times -> {'ok' if ok['judge'] else 'FAIL'}")
+        # 2 Jan 2027: the freshness check covers the extra training systems already drawn, so the temporary folder starts
+        # from a copy of the real ones (the draw then continues after them, as the exam's would)
+        extra = tmp / "train_extra" / "reactions_L1.json"
+        real_extra = LD.G2H / "exam_cont" / "train_extra" / "reactions_L1.json"
+        extra.parent.mkdir(parents=True, exist_ok=True)
+        if real_extra.exists():
+            extra.write_text(real_extra.read_text())
+        n0 = len(json.loads(extra.read_text())) if extra.exists() else 0
         tq = time.time()
         x.more_tasks(n=2)
-        extra = tmp / "train_extra" / "reactions_L1.json"
-        ok["more"] = Forbidden.used == 0 and extra.exists() and len(json.loads(extra.read_text())) >= 1
+        n1 = len(json.loads(extra.read_text())) if extra.exists() else 0
+        ok["more"] = Forbidden.used == 0 and n1 > n0
         print(f"B3. more training systems in the quick pool ({time.time() - tq:.0f} s): "
-              f"{len(json.loads(extra.read_text())) if extra.exists() else 0} drawn; search pool used {Forbidden.used} times "
+              f"{n1 - n0} drawn after the {n0} already there; search pool used {Forbidden.used} times "
               f"-> {'ok' if ok['more'] else 'FAIL'}")
     good = all(ok.values())
     print("PASS" if good else "FAIL")

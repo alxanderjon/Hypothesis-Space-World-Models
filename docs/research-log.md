@@ -16337,3 +16337,53 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
 **The set-A history up to the switch** (flows tests on A, 40 systems, bar 32), kept as history per item 6. The
 confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on average on the new sets (entries of
 1-2 January above).
+
+### 2 January 06:27 UTC: the owner's flows change deployed; the exam restarted
+
+**What changed** (`exam_continue.py`; reaction networks unchanged):
+- **Flows is tested on A plus E**, 80 systems, bar 64 (the same share as 32 of 40).
+  - Set E: 40 new flows systems, drawn the same way as set A (`draw_set`: bounded from all 20 test starts, judgeable,
+    fresh against every saved set). It is drawn once, in the quick pool, when the first lineage needs it.
+  - The freshness check now also covers the training systems the continued exam drew from the fields' generators
+    (`train_extra`: 50 reaction-network systems so far), so E is fresh against every lineage's data.
+  - In each test, the A half and the E half are searched at once. Each half is cached and judged in its own files
+    (`r<round>_test.json` / `r<round>_rollout.json` for A, `r<round>_testE.json` / `r<round>_rolloutE.json` for E), and
+    the score is their sum.
+- **Starting score on the 80, from one network per lineage:**
+  - Six lineages ended their last round with a test and still have that network (the state is saved at the end of a
+    round): blend-s1 and blend-s3 (tested at 70); net-s1, net-s3, fresh-s1 and fresh-s3 (at 90). Each has that
+    network tested on E, and its start is its set-A score plus its set-E score.
+  - Six lineages are in the middle of the round that ends with their test at 90: blend-s2, net-s2, ctrl-s1, ctrl-s2,
+    ctrl-s3 and fresh-s2. Their start is that test, on A plus E.
+  - Either way, both halves of a start come from the same network. So the A against E comparison the owner asked for
+    is like for like, and no extra A re-tests are needed.
+- **The stopping rule** counts only scores on the 80. The set-A scores are kept in each lineage's record as history.
+  So the four lineages that were one test from stopping on A (flows net-s2, blend-s3, blend-s1, net-s1) start their
+  count afresh on the 80.
+- **Confirmation:**
+  - A pass of 64 or more on the 80 is confirmed on 40 new systems the lineage has not seen, bar 32. E is never a
+    confirmation set, so the next new set is F.
+  - A network that already had its confirmation at that round (flows net-s3, B; blend-s1, D) gets no second one for
+    the same network. The three confirmed flows lineages (fresh-s1, ctrl-s3, blend-s3) keep their confirmations.
+- **The report** marks the switch in the flows learning curves ("A ... | A+E ...").
+
+**Tests before the restart** (staging copies; no search, except small real draws):
+- `flows80_test.py` passed all 7 parts: the start from one network; a start of 64 confirmed on F (E skipped); a lineage
+  mid-round waits for its test; both halves searched at once and summed; the stopping count on the 80 only (a
+  lineage two tests from stopping on A starts afresh); reaction networks unchanged; set E drawn once with three
+  lineages asking at once; and a real 2-system draw in the quick pool with the search pool never used.
+- `gate_test`, `quickpool_test` and `practice_resume_test` passed.
+- `confirm_lock_test` failed once in part B3, because of the test and not the code. It drew "more training systems"
+  into an empty temporary folder, which starts again at system 100: exactly the 50 real extras already drawn, which the
+  new freshness check rightly rejects. The test now starts from a copy of the real extras, as the exam does (it
+  continues at system 150), and passed.
+
+**The restart:**
+- The exam (process group 3271903, 65 processes, all mine) was stopped at 06:26:42. Nothing was left behind, and no
+  orphaned workers.
+- It was relaunched at 06:26:43 (pid 3629756) with the same settings (SPACING=20, W=24, practice pools 5 x 8, quick
+  pool 4, G2H_TIME_CAP=72000, MALLOC_ARENA_MAX=4).
+- Every lineage resumed from its saved steps. Finished searches and trained networks are cached. The searches in flight
+  (about 20, several queued for hours) and one practice batch's unsaved part are redone.
+- Restarting at once kept the old rule from acting after the owner's decision: flows net-s2's test on A at 90 was in
+  flight, one test from stopping under the old rule.

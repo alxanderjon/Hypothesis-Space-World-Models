@@ -13,6 +13,12 @@ exam's tests at 10 and 30 tasks, for flows from the set-A score at 30 tasks). Wh
 its test set (or again after a failed confirmation), it is tested once on the next confirmation set of its field it has
 not seen (reaction networks A, B, C, ...; flows B, C, ...: 40 newly drawn systems from test3's generator, bounded and
 judgeable, judged with the full horizon); 32 or more confirms the bar. Reaching the bar does not stop a lineage.
+Owner, 2 Jan 2027: flows is tested on set A plus a new set E (40 more systems drawn the same way, in the quick pool):
+80 systems, bar 64 of 80. Each flows lineage gets a starting score on the 80 from one network: a lineage whose last
+round ended with a test has that network tested on E (its set-A score plus its set-E score); a lineage in the middle
+of a test round gets it from that round's test. From then on the stopping rule's best counts only scores on the 80
+(the set-A scores before the switch are kept as history). A pass of 64 or more on the 80 is confirmed on 40 new systems
+that lineage has not seen (E is never a confirmation set), bar 32. Reaction networks are unchanged.
 Outputs in g2h/exam_cont/ (the exam's own outputs are read, never written).
 Usage: exam_continue.py <workers> <sets|run|report|quick>   (SPACING in the environment, default 10)"""
 import json
@@ -35,6 +41,9 @@ CONT = LD.G2H / ("exam_cont_quick" if QUICK else "exam_cont")
 SPACING = int(os.environ.get("SPACING", "10"))
 BAR, N_SET, MAX_SINCE = (0, 2, 3) if QUICK else (32, 40, 3)          # quick check: any score triggers a confirmation
 TEST_SET = {"reactions_L1": "test3", "flows_L1": "A"}                # owner, 22 Dec: flows is tested on set A
+EXTRA_TEST = {"flows_L1": "E"}                                   # owner, 2 Jan 2027: ... plus set E (80 systems)
+TEST_BAR = {"reactions_L1": BAR, "flows_L1": 2 * BAR}                # the same share: 32 of 40, 64 of 80
+SWITCH = "2 Jan 2027"
 _SETS_LOCK, _TRAIN_LOCK = threading.Lock(), threading.Lock()
 
 
@@ -71,17 +80,19 @@ def confirm_judge_job(args):
 
 
 def saved_keys():
-    """Every saved set (confirm_mastery.all_keys) plus every confirmation set of the continued exam and of its quick
-    checks (22 Dec: the 19 Dec quick check's sets were missing here)."""
+    """Every saved set (confirm_mastery.all_keys) plus every confirmation and test set of the continued exam and of its
+    quick checks (22 Dec: the 19 Dec quick check's sets were missing here), and (2 Jan 2027) the training systems the
+    continued exam drew from the fields' generators (train_extra), so a new set is fresh against every lineage's data."""
     import confirm_mastery as CM
     keys = CM.all_keys()
-    for p in sorted(LD.G2H.glob("exam_cont*/confirm/*.json")):
+    for p in sorted(LD.G2H.glob("exam_cont*/confirm/*.json")) + sorted(LD.G2H.glob("exam_cont*/train_extra/*.json")):
         keys |= {LD.data_key(r["bursts"]) for r in json.loads(p.read_text())}
     return keys
 
 
-def draw_set(field, name, pool, n=N_SET):
-    """Confirmation set `name` (A, B, C, ...) of a field: drawn, fresh, vetted (bounded from all 20 test starts, judgeable)."""
+def draw_set(field, name, pool, n=N_SET, what="confirmation set"):
+    """Confirmation set `name` (A, B, C, ...) of a field: drawn, fresh, vetted (bounded from all 20 test starts, judgeable).
+    Flows' test set E (owner, 2 Jan 2027) is drawn the same way (what="test set")."""
     import g2h_draw as GD
     p = CONT / "confirm" / f"{field}-{name}.json"
     if p.exists():
@@ -116,7 +127,7 @@ def draw_set(field, name, pool, n=N_SET):
     tmp = p.with_name(p.name + ".tmp")                           # written whole, then renamed: a reader never sees half
     tmp.write_text(json.dumps(kept))
     tmp.replace(p)
-    log(f"confirmation set {field}-{name}: {len(kept)} systems kept; {stats} ({time.time() - t0:.0f}s)")
+    log(f"{what} {field}-{name}: {len(kept)} systems kept; {stats} ({time.time() - t0:.0f}s)")
     return kept
 
 
@@ -189,8 +200,80 @@ class ContinueLineage(XM.ExamLineage):
             return LD.C.records("test3", self.field)[:XM.N_TEST]
         return json.loads((CONT / "confirm" / f"{self.field}-{TEST_SET[self.field]}.json").read_text())
 
+    def test_name(self):
+        """The field's test set: test3, or (flows, owner 2 Jan 2027) A+E."""
+        base = TEST_SET[self.field]
+        return f"{base}+{EXTRA_TEST[self.field]}" if self.field in EXTRA_TEST else base
+
     def test_label(self):
-        return "test3" if TEST_SET[self.field] == "test3" else f"test {TEST_SET[self.field]}"
+        return "test3" if TEST_SET[self.field] == "test3" else f"test {self.test_name()}"
+
+    def test_names(self):
+        """The field's test sets among the lettered sets (flows: A and E), never used as confirmation sets."""
+        return {TEST_SET[self.field], EXTRA_TEST.get(self.field)} - {"test3", None}
+
+    def curve(self):
+        """The tests the stopping rule counts: reaction networks every test on test3 (with the exam's at 10 and 30
+        tasks); flows (owner, 2 Jan 2027) only the scores on A plus E, the set-A scores before the switch kept as
+        history in the same list (no "of")."""
+        if self.field in EXTRA_TEST:
+            return [x for x in self.rec["tests"] if x.get("set") == self.test_name()]
+        return self.rec["tests"]
+
+    def extra_records(self):
+        """Flows' set E (owner, 2 Jan 2027): 40 systems drawn the same way as set A (bounded from all 20 test starts,
+        judgeable, fresh against every saved set and every lineage's training systems), drawn once, in the quick pool."""
+        name = EXTRA_TEST[self.field]
+        p, t0 = CONT / "confirm" / f"{self.field}-{name}.json", time.time()
+        if p.exists():
+            recs = json.loads(p.read_text())
+        else:
+            with _SETS_LOCK:
+                recs = draw_set(self.field, name, self.quick(), what="test set")
+            log(f"exam_cont {self.field} {self.name}: test set {name} ready after {(time.time() - t0) / 60:.1f} min")
+        for r in recs:
+            self.recs[r["id"]] = r
+        return recs
+
+    def search_parts(self, parts, budget):
+        """Several searches at once (flows' A and E halves), each cached in its own file: [(path, records), ...]."""
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(len(parts)) as tp:
+            futs = [tp.submit(self.search, path, recs, *budget) for path, recs in parts]
+            return [f.result() for f in futs]
+
+    def start_80(self):
+        """Owner, 2 Jan 2027: flows' starting score on A plus E, from one network. A lineage whose last round ended with a
+        test still has that round's network (the state is saved at the end of a round): it is tested on E, and its
+        set-A score plus its set-E score starts the curve on the 80. A lineage in the middle of a test round gets its
+        first score on the 80 from that round's test, at the end of the round. If the start is 64 or more, it is
+        confirmed as any pass (unless that network already had its confirmation at that round, or the bar is confirmed)."""
+        last = self.rec["rounds"][-1] if self.rec["rounds"] else None
+        if last is None or "test_solved" not in last:
+            nxt = (last or {}).get("tasks", XM.POINTS[-1]) + 10
+            log(f"exam_cont {self.field} {self.name}: moves to {self.test_label()} (owner, {SWITCH}); its first score on the "
+                f"80 comes from the test at the end of this round ({nxt} training systems)")
+            return
+        rnd, tasks, a = last["round"], last["tasks"], last["test_solved"]
+        E = self.extra_records()
+        name = EXTRA_TEST[self.field]
+        tE, = self.search_parts([(self.dir / f"r{rnd}_test{name}.json", E)], XM.TEST)
+        e = self.judge_full(self.dir / f"r{rnd}_rollout{name}.json", tE, E, f"{rnd}{name}")
+        n_a = len(self.test_records())
+        ok, of = a + e, n_a + len(E)
+        self.rec["tests"].append({"tasks": tasks, "solved": ok, "of": of, "set": self.test_name(), "A": a, name: e,
+                                  "round": rnd, "cpu_hours": cpu_of(tE),
+                                  "from": f"owner, {SWITCH}: the network of the round-{rnd} test (on A) tested on set {name}"})
+        self.rec["test_switch"] = {"owner": SWITCH, "at_tasks": tasks, "round": rnd, "test_set": self.test_name(),
+                                   "bar": TEST_BAR[self.field], "of": of}
+        self.save_rec()
+        log(f"exam_cont {self.field} {self.name}: starting score on {self.test_name()} {ok} of {of} at {tasks} training "
+            f"systems (A {a} of {n_a}, {name} {e} of {len(E)}; the network of the round-{rnd} test)")
+        confirmed = any(c["confirmed"] for c in self.rec["confirmations"])
+        tried_here = [c for c in self.rec["confirmations"] if c["round"] == rnd]
+        if ok >= TEST_BAR[self.field] and not confirmed and not tried_here:
+            self.confirm(rnd, tasks)
+            self.save_rec()
 
     def save_rec(self):
         (self.dir.parent / f"{self.name}.json").write_text(json.dumps(self.rec, default=float))
@@ -262,7 +345,7 @@ class ContinueLineage(XM.ExamLineage):
             log(f"exam_cont {self.field}: {len(recs)} more training systems drawn from the field's generator")
 
     def confirm(self, rnd, tasks):
-        seen = {c["set"] for c in self.rec["confirmations"]} | ({TEST_SET[self.field]} - {"test3"})   # flows: A is the test set
+        seen = {c["set"] for c in self.rec["confirmations"]} | self.test_names()   # flows: A and E are the test set
         name = next(chr(c) for c in range(ord("A"), ord("Z") + 1) if chr(c) not in seen)
         p, t0 = CONT / "confirm" / f"{self.field}-{name}.json", time.time()
         if p.exists():                                           # owner, 28 Dec: a saved set is read at once, no lock
@@ -300,6 +383,8 @@ class ContinueLineage(XM.ExamLineage):
             self.recs[r["id"]] = r
         if not self.rec["tests"]:                                # flows (owner, 22 Dec): the 30-task network on set A first
             self.start_score(test)
+        if self.field in EXTRA_TEST and not self.curve():        # flows (owner, 2 Jan 2027): the start on A plus E
+            self.start_80()
         rnd = 2 + len(self.rec["rounds"])
         while True:
             tasks = self.all_tasks()
@@ -346,16 +431,19 @@ class ContinueLineage(XM.ExamLineage):
                    "reanalyse": {"re_searched": len(pool_), "new_equations": new_eq},
                    "cpu_hours": {"wake": cpu_of(w), "reanalyse": cpu_of(ra)}}
             if (n_tasks - XM.POINTS[-1]) % SPACING == 0:
-                ok, new_best, cpu, since = self.run_test(rnd, n_tasks, test)
-                rec.update(test_solved=ok, new_best=new_best, tests_without_new_best=since)
+                ok, new_best, cpu, since, parts = self.run_test(rnd, n_tasks, test)
+                rec.update(test_solved=ok, new_best=new_best, tests_without_new_best=since, test_set=self.test_name(),
+                           test_of=self.curve()[-1].get("of", len(test)), **parts)
                 rec["cpu_hours"]["test"] = cpu
             rec["seconds"] = time.time() - t_round
             self.rec["rounds"].append(rec)
             self.save()
+            split = ", ".join(f"{k} {rec[k]}" for k in ("A", EXTRA_TEST.get(self.field)) if k and k in rec)
             log(f"exam_cont {self.field} {self.name} round {rnd} ({n_tasks} training systems): training solved "
                 f"{rec['wake_solved']} of {rec['wake']}; Reanalyse {len(pool_)} re-searched, {new_eq} equations newly solved"
-                + (f"; {self.test_label()} {rec['test_solved']} of {len(test)}{' (new best)' if rec['new_best'] else ''}; tests "
-                   f"without a new best {rec['tests_without_new_best']}" if "test_solved" in rec else "; no test this round"))
+                + (f"; {self.test_label()} {rec['test_solved']} of {rec['test_of']}{f' ({split})' if split else ''}"
+                   f"{' (new best)' if rec['new_best'] else ''}; tests without a new best {rec['tests_without_new_best']}"
+                   if "test_solved" in rec else "; no test this round"))
             if self.arm in LEARNER_ARMS and rec.get("tests_without_new_best", 0) >= MAX_SINCE:
                 self.rec["stopped"] = f"three tests in a row without a new best (at {n_tasks} training systems)"
                 self.rec["stopped_at"] = n_tasks
@@ -368,24 +456,41 @@ class ContinueLineage(XM.ExamLineage):
 
     def run_test(self, rnd, n_tasks, test):
         """One test on the field's test set: searched, judged (one answer per system), a confirmation if the lineage
-        first reaches the bar, and the tests since the last new best. (score, new best?, CPU hours, tests since)"""
-        t = self.search(self.dir / f"r{rnd}_test.json", test, *XM.TEST)
+        first reaches the bar, and the tests since the last new best on that test set. Flows (owner, 2 Jan 2027): A and
+        E searched at once, each half cached and judged in its own files, the score is their sum (of 80, bar 64).
+        (score, new best?, CPU hours, tests since, {half: score})"""
+        parts, halves = [(self.dir / f"r{rnd}_test.json", test)], {}
+        if self.field in EXTRA_TEST:
+            name = EXTRA_TEST[self.field]
+            E = self.extra_records()
+            parts.append((self.dir / f"r{rnd}_test{name}.json", E))
+        res = self.search_parts(parts, XM.TEST)
+        t = res[0]
         if TEST_SET[self.field] == "test3":
             ok = self.strict(rnd, t, test)                       # as in the exam (retroactive rule; all bounded)
         else:
             ok = self.judge_full(self.dir / f"r{rnd}_rollout.json", t, test, rnd)
-        best = max(x["solved"] for x in self.rec["tests"])
-        self.rec["tests"].append({"tasks": n_tasks, "solved": ok, "round": rnd})
+        entry = {"tasks": n_tasks, "solved": ok, "round": rnd}
+        if self.field in EXTRA_TEST:
+            e = self.judge_full(self.dir / f"r{rnd}_rollout{name}.json", res[1], E, f"{rnd}{name}")
+            halves = {TEST_SET[self.field]: ok, name: e}
+            entry = {"tasks": n_tasks, "solved": ok + e, "of": len(test) + len(E), "set": self.test_name(), **halves,
+                     "round": rnd}
+        cur = self.curve()
+        best = max([x["solved"] for x in cur] or [-1])
+        self.rec["tests"].append(entry)
+        score = entry["solved"]
         confirmed = any(c["confirmed"] for c in self.rec["confirmations"])
         tried_since = [c for c in self.rec["confirmations"] if c["round"] == rnd]
-        if ok >= BAR and not confirmed and not tried_since:
+        if score >= TEST_BAR[self.field] and not confirmed and not tried_since:
             self.confirm(rnd, n_tasks)
+        cur = self.curve()
         since = 0
-        for x in self.rec["tests"][::-1]:
-            if x["solved"] > max([y["solved"] for y in self.rec["tests"][:self.rec["tests"].index(x)]] or [-1]):
+        for i in range(len(cur) - 1, -1, -1):
+            if cur[i]["solved"] > max([y["solved"] for y in cur[:i]] or [-1]):
                 break
             since += 1
-        return ok, ok > best, cpu_of(t), since
+        return score, score > best, sum(cpu_of(x) for x in res), since, halves
 
 
 def rss_gb():
@@ -458,8 +563,9 @@ GATE = GroupGate()
 
 def report():
     import statistics as stt
-    print(f"== The exam continued: held-out systems solved (of 40) after every {SPACING} training systems; reaction networks "
-          f"on test3, flows on set A (from 22 Dec; test3 history in brackets)")
+    print(f"== The exam continued: held-out systems solved after every {SPACING} training systems; reaction networks on "
+          f"test3 (of 40, bar {TEST_BAR['reactions_L1']}), flows on set A (of 40, 22 Dec to {SWITCH}) and then on A+E (of 80, "
+          f"bar {TEST_BAR['flows_L1']}; owner, {SWITCH}: the switch is marked '|'); test3 history in brackets")
     for f in XM.FIELDS:
         for arm in XM.ARMS:
             for s in XM.SEEDS:
@@ -469,14 +575,21 @@ def report():
                 r = json.loads(p.read_text())
                 if not r["tests"]:
                     continue
-                curve = " ".join(f"{x['tasks']}:{x['solved']}" for x in r["tests"])
+                now = [x for x in r["tests"] if x.get("set") == "A+E"] if f in EXTRA_TEST else r["tests"]
+                before = [x for x in r["tests"] if x not in now]
+                curve = " ".join(f"{x['tasks']}:{x['solved']}" for x in before)
+                if f in EXTRA_TEST:
+                    curve = (f"A {curve} | A+E " + " ".join(f"{x['tasks']}:{x['solved']} (A {x['A']}, E {x['E']})" for x in now)
+                             if now else f"A {curve} | A+E not yet")
                 old = " ".join(f"{x['tasks']}:{x['solved']}" for x in r.get("test3_history") or [])
                 hist = f" [test3 {old}]" if old else ""
-                best = max(r["tests"], key=lambda x: (x["solved"], -x["tasks"]))
-                bar = next((x["tasks"] for x in r["tests"] if x["solved"] >= BAR), None)
+                counted = now or before
+                best = max(counted, key=lambda x: (x["solved"], -x["tasks"]))
+                bar_at = TEST_BAR[f] if (f not in EXTRA_TEST or now) else BAR
+                bar = next((x["tasks"] for x in counted if x["solved"] >= bar_at), None)
                 conf = next((c["tasks"] for c in r["confirmations"] if c["confirmed"]), None)
-                print(f"{f} {arm}-s{s}: {curve}{hist}; best {best['solved']} at {best['tasks']}; bar on the test set at {bar}; "
-                      f"bar confirmed at {conf}; confirmations {[(c['set'], c['solved']) for c in r['confirmations']]}; "
+                print(f"{f} {arm}-s{s}: {curve}{hist}; best {best['solved']} at {best['tasks']}; bar {bar_at} on the test set at "
+                      f"{bar}; bar confirmed at {conf}; confirmations {[(c['set'], c['solved']) for c in r['confirmations']]}; "
                       f"{r['stopped'] or 'running'}")
 
 
