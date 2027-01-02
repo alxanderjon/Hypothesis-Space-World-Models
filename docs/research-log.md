@@ -16436,3 +16436,10 @@ confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on averag
   - flows blend-s2's library rebuild took 5.1 minutes (09:34 to 09:39).
 - **Set E searches:** none finished yet (running since 06:50).
 - **Disks:** /home (other users) is at 20 GB free.
+
+### 2 January 11:15 UTC: reaction networks blend-s2 35 on test3 at 90 (a new best)
+
+- **Reaction networks blend-s2, round 8** (90 training systems): **35 of 40** on test3 (36 on the recordings).
+  - This is a new best (its tests: 17, 34, 32, 32, 35 at 10 to 90). Its count of tests without a new best is back to
+    0; it had been one test from stopping. It is already confirmed (A 36 at 50).
+  - Training solved 8 of 10, and Reanalyse newly solved 3 equations.
