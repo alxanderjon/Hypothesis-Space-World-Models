@@ -16280,3 +16280,20 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
     searches (11 to 13 hours each in the shared search line) failed. Mastery is decided only on the new sets, so the
     verdicts themselves are unaffected.
   - **No change is made.** Changing the test set or the rule mid-exam needs the owner's decision.
+
+### 2 January 03:10 UTC: check-in; three rounds finished (no tests due); rebuilds 3.6 and 5.4 minutes
+
+- **No errors.** No stopped searches. The exam and its memory log are alive.
+- **Rounds finished** (100 training systems; no test due at 100):
+
+  | Lineage | Round | Length | Training solved | Reanalyse newly solved |
+  |---|---|---|---|---|
+  | reaction networks net-s2 | 9 | 30.3 hours | 10 of 10 | 0 equations |
+  | reaction networks ctrl-s1 | 9 | 30.2 hours | 7 of 10 | 3 equations |
+  | reaction networks net-s1 | 9 | 29.7 hours | 9 of 10 | 2 equations |
+
+- **Library rebuilds:** flows ctrl-s1 3.6 minutes, reaction networks blend-s1 5.4 minutes. Both trainings claimed
+  GPU 2 at once, and both practice slots started without waiting.
+- **No new test scores.** Flows net-s3's confirmation on B has been running since 19:01.
+- **Memory:** lowest 97.5 GB available since 00:09, with the server load at about 60.
+- **Disks:** /home 39 GB free, /SSD 153 GB.
