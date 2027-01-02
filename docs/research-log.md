@@ -16315,3 +16315,25 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
 - **Flows confirmations held 3 of 11.** The change from the pass on A is -6.9 on average (median -8).
   - By set: B -8.8 (6 confirmations), C -5.3 (3), D -3.5 (2).
   - This is the pattern logged at 00:15 (reaction networks: +0.6). No change is made; the owner decides.
+
+### Owner, 2 January 2027 (decision, verbatim): a bigger flows test set (A plus a new set E)
+
+> Decision: make the flows test set bigger, because set A has come out easier than typical flows systems (it has the
+> fewest 4-term equations, and only 3 of 11 passes on it held on new sets). The training systems don't change; only the
+> test set does. Record this in the log.
+>
+> 1. Draw 40 new flows systems (set E) the same way as set A: bounded, judgeable, and never seen by any lineage. Draw it
+>    in the quick pool.
+> 2. The flows test set becomes A plus E, 80 systems. The bar stays at the same share: 64 of 80.
+> 3. Test every flows lineage's current network on set E, so each has a starting score on the full 80. From then on, the
+>    stopping rule's "new best" counts only scores on the 80, and testing stays every 20 training systems.
+> 4. Confirmation: a pass of 64 or more on the 80 is confirmed on 40 newly drawn flows systems that lineage has never
+>    seen, with the bar at 32.
+> 5. Reaction networks stay as they are, since test3 matches its new sets.
+> 6. Keep the old set-A scores in the log as history, and note in the flows learning curves where the switch happened.
+>
+> Report the starting scores on the 80 alongside each lineage's set-A score, so we can see how much easier set A was.
+
+**The set-A history up to the switch** (flows tests on A, 40 systems, bar 32), kept as history per item 6. The
+confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on average on the new sets (entries of
+1-2 January above).
