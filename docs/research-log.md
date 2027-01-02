@@ -16305,3 +16305,13 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
     new best. It is one test from stopping.
   - Training solved 6 of 10, and Reanalyse newly solved 4 equations.
   - The round took 43.2 hours (31 December 08:26 to 2 January 03:40).
+
+### 2 January 05:45 UTC: flows net-s3's first pass not confirmed on set B (25 of 40)
+
+- **Flows net-s3:** 34 of 40 on A at 90 training systems (its first pass and a new best; 22, 24, 26 before), but
+  **25 of 40** on set B. **Not confirmed;** it keeps training.
+  - The confirmation search took 10.4 hours (19:01 to 05:28), and judging took 14 minutes.
+  - **Round 8** (90 training systems): training solved 8 of 10, and Reanalyse newly solved 2 equations.
+- **Flows confirmations held 3 of 11.** The change from the pass on A is -6.9 on average (median -8).
+  - By set: B -8.8 (6 confirmations), C -5.3 (3), D -3.5 (2).
+  - This is the pattern logged at 00:15 (reaction networks: +0.6). No change is made; the owner decides.
