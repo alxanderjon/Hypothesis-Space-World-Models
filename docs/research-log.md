@@ -16251,3 +16251,32 @@ were not handled, and the alerts monitor was off from about 10:12. Caught up fro
 - **Library rebuild:** flows ctrl-s2's took 4.0 minutes (22:04 to 22:08). Its training claimed GPU 2 at once.
 - **Other:** reaction networks net-s3's practice slot waited 3.35 hours.
 - **Memory and disks:** 123 GB of memory available. /home 40 GB free, /SSD 152 GB.
+
+### 2 January 00:15 UTC: flows blend-s1's pass not confirmed on set D (25 of 40); flows passes on A keep dropping on new sets
+
+- **Flows blend-s1:** 34 of 40 on A at 70 training systems, but **25 of 40** on set D. **Not confirmed;** it keeps
+  training.
+  - The confirmation search took 11.4 hours (12:38 to 00:04), and judging took 10 minutes.
+  - **Round 6** (70 training systems) took 57.5 hours with the confirmation. Training solved 8 of 10, and Reanalyse
+    newly solved 5 equations.
+  - Its tests on A were 34, 34, 34 (at 30, 50 and 70), so this is its second test without a new best. It is one test
+    from stopping.
+  - Its three confirmations all failed: B 26, C 28, D 25.
+- **Flows confirmations held 3 of 10.**
+- **An observation (counts only; no held-out system shown):**
+
+  | Field | Test set → confirmation sets | Confirmations | Held | Change from the pass (mean) | Change (median) |
+  |---|---|---|---|---|---|
+  | Reaction networks | test3 → set A | 10 | 9 | +0.6 | +0.5 |
+  | Flows | set A → B, C, D | 10 | 3 | -6.7 | -8.0 |
+
+  - By set: B -8.8 (5 confirmations), C -5.3 (3), D -3.5 (2).
+  - All four flows sets are 4-variable systems with 3 or 4 terms per equation. Set A has the fewest 4-term equations:
+    65 of 160, against 77 in B, 71 in C and 74 in D. Mean terms per system: A 13.6, B 13.9, C 13.8, D 13.9.
+  - So set A may be somewhat easier than the new sets. A pass is also picked on A's own luck, which would lower the
+    next score by a little even on equal sets. This is a possible cause, not yet a diagnosis: the reaction-network
+    passes, picked the same way, did not drop.
+  - **What it means:** in flows, a pass on A is a weak sign of a pass on a new set. 7 of the 10 flows confirmation
+    searches (11 to 13 hours each in the shared search line) failed. Mastery is decided only on the new sets, so the
+    verdicts themselves are unaffected.
+  - **No change is made.** Changing the test set or the rule mid-exam needs the owner's decision.
