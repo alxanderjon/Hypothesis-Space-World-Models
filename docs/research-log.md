@@ -16387,3 +16387,26 @@ confirmations were: 11 of them, 3 held; the passes on A dropped by 6.9 on averag
   (about 20, several queued for hours) and one practice batch's unsaved part are redone.
 - Restarting at once kept the old rule from acting after the owner's decision: flows net-s2's test on A at 90 was in
   flight, one test from stopping under the old rule.
+
+### 2 January 06:50 UTC: set E drawn in 23 minutes; its makeup is like set A's
+
+- **Set E** (flows, drawn the same way as A, in the quick pool): 40 systems kept in 22.9 minutes. 125 were drawn, 84
+  were unbounded or unjudgeable, and there were 0 clashes with earlier sets.
+  - The six lineages that had been waiting for it started their searches on E at 06:50: blend-s1, blend-s3, net-s1,
+    net-s3, fresh-s1 and fresh-s3.
+  - So did flows ctrl-s2 and fresh-s2: their round-8 searches were already finished (cached), so they went straight
+    to their test at 90 on A plus E.
+- **Its makeup** (counts only):
+
+  | Set | 4-term equations (of 160) | Mean terms per system |
+  |---|---|---|
+  | A | 65 | 13.62 |
+  | B | 77 | 13.93 |
+  | C | 71 | 13.78 |
+  | D | 74 | 13.85 |
+  | E | 64 | 13.60 |
+
+  - By this measure, E is as light as A, so A plus E is no harder than A alone. The five sets, all drawn the same way,
+    vary by chance over 64 to 77.
+  - The owner was told at once. The test is still twice as large, which halves the luck in a single score. Whether
+    passes on the 80 hold will show on the new confirmation sets.
